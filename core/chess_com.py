@@ -77,3 +77,32 @@ def fetch_all_games(username):
                 all_games.append(parsed)
 
     return all_games
+
+def get_current_rapid_rating(username):
+
+    url = f"{BASE_URL}/{username}/stats"
+
+    headers = {
+        "User-Agent": "ChessMentor/1.0"
+    }
+
+    response = requests.get(
+        url,
+        headers=headers,
+        timeout=20
+    )
+
+    response.raise_for_status()
+
+    stats = response.json()
+
+    rapid_data = stats.get("chess_rapid", {})
+
+    last_game = rapid_data.get("last", {})
+
+    rating = last_game.get("rating")
+
+    if rating is None:
+        raise ValueError("Could not find your Rapid rating.")
+
+    return rating

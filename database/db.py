@@ -116,3 +116,24 @@ def get_game_count():
         return connection.execute(
             "SELECT COUNT(*) FROM games"
         ).fetchone()[0]
+def get_recent_games(limit=10):
+
+    with get_connection() as connection:
+
+        games = connection.execute("""
+            SELECT
+                id,
+                chess_com_game_id,
+                white_player,
+                black_player,
+                result,
+                pgn,
+                played_at,
+                white_rating,
+                black_rating
+            FROM games
+            ORDER BY id DESC
+            LIMIT ?
+        """, (limit,)).fetchall()
+
+    return games
