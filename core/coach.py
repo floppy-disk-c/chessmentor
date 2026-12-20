@@ -1,5 +1,7 @@
 import chess
 
+from core.evaluation import candidate_is_eligible, candidate_score_key
+
 
 def assess_teaching_value(board, move):
 
@@ -48,11 +50,7 @@ def select_coaching_move(board, candidates, target_rating):
     if not candidates:
         raise ValueError("No candidate moves provided")
 
-    candidates = sorted(
-        candidates,
-        key=lambda x: x["evaluation"],
-        reverse=True
-    )
+    candidates = sorted(candidates, key=candidate_score_key, reverse=True)
 
     best_move = candidates[0]
 
@@ -69,11 +67,7 @@ def select_coaching_move(board, candidates, target_rating):
 
     for candidate in candidates:
 
-        evaluation_loss = (
-            best_move["evaluation"] - candidate["evaluation"]
-        )
-
-        if evaluation_loss <= max_loss:
+        if candidate_is_eligible(best_move, candidate, max_loss):
 
             move = board.parse_san(candidate["move"])
 
@@ -87,7 +81,7 @@ def select_coaching_move(board, candidates, target_rating):
 
     selected_move = max(
         suitable_moves,
-        key=lambda x: (x["teaching_score"], x["evaluation"])
+        key=lambda x: (x["teaching_score"], candidate_score_key(x))
     )
 
     return {
@@ -95,6 +89,8 @@ def select_coaching_move(board, candidates, target_rating):
         "recommended_move": selected_move["move"],
         "engine_evaluation": best_move["evaluation"],
         "recommended_evaluation": selected_move["evaluation"],
+        "engine_score": best_move.get("score"),
+        "recommended_score": selected_move.get("score"),
         "target_rating": target_rating,
         "teaching_reasons": selected_move["teaching_reasons"]
     }

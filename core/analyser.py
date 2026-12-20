@@ -4,20 +4,14 @@ import chess.engine
 import io
 
 from core.engine import STOCKFISH_PATH
+from core.evaluation import (
+    classify_centipawn_loss,
+    compare_evaluations,
+    describe_score
+)
 
 def classify_move(centipawn_loss):
-
-    if centipawn_loss < 50:
-        return "Good"
-
-    elif centipawn_loss < 100:
-        return "Inaccuracy"
-
-    elif centipawn_loss < 200:
-        return "Mistake"
-
-    else:
-        return "Blunder"
+    return classify_centipawn_loss(centipawn_loss)
 
 def analyse_game(pgn_text, depth=12):
 
@@ -50,14 +44,19 @@ def analyse_game(pgn_text, depth=12):
             for candidate in before_results:
 
                 candidate_move = candidate["pv"][0]
+                candidate_score = describe_score(
+                    candidate["score"],
+                    player
+                )
 
                 candidate_moves.append({
                     "move": board.san(candidate_move),
                     "evaluation": (
-                        candidate["score"]
-                        .pov(player)
-                        .score(mate_score=10000) / 100
-                    )
+                        candidate_score["value"] / 100
+                        if candidate_score["type"] == "cp"
+                        else None
+                    ),
+                    "score": candidate_score
                 })
 
             board.push(move)
@@ -67,21 +66,32 @@ def analyse_game(pgn_text, depth=12):
                 chess.engine.Limit(depth=depth)
             )
 
-            before_score = before["score"].pov(player).score(mate_score=10000)
-            after_score = after["score"].pov(player).score(mate_score=10000)
-
-            loss = before_score - after_score
-
-            centipawn_loss = max(0, loss)
-
-            classification = classify_move(centipawn_loss)
+            evaluation = compare_evaluations(
+                before["score"],
+                after["score"],
+                player
+            )
+            centipawn_loss = evaluation["centipawn_loss"]
+            classification = evaluation["classification"]
+            before_value = evaluation["score_before"]["value"]
+            after_value = evaluation["score_after"]["value"]
 
             results.append({
     "move_number": move_number,
     "player": "White" if player == chess.WHITE else "Black",
     "move": san_move,
-    "evaluation_before": before_score / 100,
-    "evaluation_after": after_score / 100,
+    "evaluation_before": (
+        before_value / 100
+        if evaluation["score_before"]["type"] == "cp"
+        else None
+    ),
+    "evaluation_after": (
+        after_value / 100
+        if evaluation["score_after"]["type"] == "cp"
+        else None
+    ),
+    "score_before": evaluation["score_before"],
+    "score_after": evaluation["score_after"],
     "centipawn_loss": centipawn_loss,
     "classification": classification,
     "engine_best_move": candidate_moves[0]["move"],

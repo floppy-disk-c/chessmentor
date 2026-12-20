@@ -1,6 +1,8 @@
 import chess
 import chess.engine
 
+from core.evaluation import describe_score
+
 STOCKFISH_PATH = "/usr/games/stockfish"
 
 
@@ -15,9 +17,12 @@ def analyse_position(fen, depth=12):
             chess.engine.Limit(depth=depth)
         )
 
+    score = describe_score(result["score"], chess.WHITE)
+
     return {
         "best_move": board.san(result["pv"][0]),
-        "evaluation": result["score"].white().score(mate_score=10000) / 100
+        "evaluation": score["value"] / 100 if score["type"] == "cp" else None,
+        "score": score
     }
 def get_candidate_moves(fen, depth=12, multipv=3):
 
@@ -36,14 +41,12 @@ def get_candidate_moves(fen, depth=12, multipv=3):
     for result in results:
 
         move = result["pv"][0]
+        score = describe_score(result["score"], board.turn)
 
         candidates.append({
             "move": board.san(move),
-            "evaluation": (
-                result["score"]
-                .pov(board.turn)
-                .score(mate_score=10000) / 100
-            )
+            "evaluation": score["value"] / 100 if score["type"] == "cp" else None,
+            "score": score
         })
 
     return candidates

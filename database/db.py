@@ -109,18 +109,27 @@ def save_games(games, username):
     return imported, duplicates
 
 
-def get_game_count():
+def get_game_count(search=None):
 
     with get_connection() as connection:
+        if search:
+            pattern = f"%{search}%"
+            return connection.execute("""
+                SELECT COUNT(*)
+                FROM games
+                WHERE white_player LIKE ? COLLATE NOCASE
+                    OR black_player LIKE ? COLLATE NOCASE
+                    OR result LIKE ? COLLATE NOCASE
+                    OR played_at LIKE ? COLLATE NOCASE
+            """, (pattern, pattern, pattern, pattern)).fetchone()[0]
 
-        return connection.execute(
-            "SELECT COUNT(*) FROM games"
-        ).fetchone()[0]
-def get_recent_games(limit=10):
+        return connection.execute("SELECT COUNT(*) FROM games").fetchone()[0]
+
+
+def get_recent_games(limit=10, offset=0, search=None):
 
     with get_connection() as connection:
-
-        games = connection.execute("""
+        query = """
             SELECT
                 id,
                 chess_com_game_id,
@@ -130,10 +139,24 @@ def get_recent_games(limit=10):
                 pgn,
                 played_at,
                 white_rating,
-                black_rating
+                black_rating,
+                username,
+                time_control,
+                time_class
             FROM games
-            ORDER BY id DESC
-            LIMIT ?
-        """, (limit,)).fetchall()
+        """
+        parameters = []
+        if search:
+            pattern = f"%{search}%"
+            query += """
+                WHERE white_player LIKE ? COLLATE NOCASE
+                    OR black_player LIKE ? COLLATE NOCASE
+                    OR result LIKE ? COLLATE NOCASE
+                    OR played_at LIKE ? COLLATE NOCASE
+            """
+            parameters.extend([pattern] * 4)
+        query += " ORDER BY id DESC LIMIT ? OFFSET ?"
+        parameters.extend((limit, offset))
+        games = connection.execute(query, parameters).fetchall()
 
     return games
