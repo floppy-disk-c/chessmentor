@@ -1,7 +1,13 @@
 import chess
 
 
-def explain_move(board, recommended_move, engine_best_move):
+def explain_move(
+    board,
+    recommended_move,
+    engine_best_move,
+    *,
+    context=None
+):
 
     move = board.parse_san(recommended_move)
 
@@ -54,6 +60,10 @@ def explain_move(board, recommended_move, engine_best_move):
         )
 
     explanation = " ".join(explanations)
+
+    played_move = (context or {}).get("played_move")
+    if played_move and played_move != recommended_move:
+        explanation = f"You played {played_move}. {explanation}"
 
     if recommended_move == engine_best_move:
         explanation += (

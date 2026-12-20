@@ -79,7 +79,10 @@ def coach_game(
                     lesson = generate_lesson(
                         position_before,
                         target_rating,
-                        depth
+                        depth,
+                        played_move=played_move,
+                        evaluation_before=evaluation["score_before"],
+                        evaluation_after=evaluation["score_after"],
                     )
 
                     lessons.append({
