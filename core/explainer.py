@@ -1,4 +1,8 @@
+import os
+
 import chess
+
+from core.llm_explainer import generate_explanation
 
 
 def explain_move(
@@ -8,6 +12,14 @@ def explain_move(
     *,
     context=None
 ):
+    llm_enabled = os.environ.get(
+        "CHESSMENTOR_LLM_ENABLED",
+        "false",
+    ).strip().lower() in {"1", "true", "yes", "on"}
+    if llm_enabled and context is not None:
+        explanation = generate_explanation(context)
+        if explanation:
+            return explanation
 
     move = board.parse_san(recommended_move)
 

@@ -55,6 +55,7 @@ def test_generate_lesson_passes_full_context_to_explainer():
     assert context["played_move"] == "e4"
     assert context["recommended_move"] == "Nf3"
     assert context["engine_best_move"] == "e4"
+    assert context["teaching_reasons"] == ["Develops a minor piece"]
     assert context["candidate_moves"] == candidates
     assert context["evaluation_before"] == evaluation_before
     assert context["evaluation_after"] == evaluation_after

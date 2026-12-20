@@ -39,6 +39,7 @@ def generate_lesson(
         "played_move": played_move,
         "recommended_move": recommendation["recommended_move"],
         "engine_best_move": recommendation["engine_best_move"],
+        "teaching_reasons": recommendation.get("teaching_reasons", []),
         "candidate_moves": candidates,
         "evaluation_before": evaluation_before,
         "evaluation_after": evaluation_after,
