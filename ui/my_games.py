@@ -1,10 +1,17 @@
-import io
-
-import chess.pgn
 import streamlit as st
 
-from core.chess_com import get_current_rapid_rating
-from database.db import get_game_count, get_recent_games
+from core.chess_com import get_active_username, get_current_rapid_rating
+from core.game_import import (
+    import_status_message,
+    load_more_games,
+)
+from database.db import (
+    get_game_count,
+    get_import_progress,
+    get_latest_review_rating,
+    get_recent_games,
+    get_reviewed_game_ids,
+)
 
 
 PAGE_SIZE = 10
@@ -18,15 +25,16 @@ def _reset_games_page():
     st.session_state["my_games_page"] = 1
 
 
-def _open_game(game_id, username):
+def _open_game(game_id):
     st.session_state["review_game_id"] = game_id
-    st.session_state["review_username"] = username or ""
     st.session_state["sidebar_navigation"] = "▣  Game Review"
     st.session_state.pop("review_game_select", None)
 
 
 def _game_result(game):
-    username = str(game["username"] or "").casefold()
+    username = get_active_username(st.session_state).casefold()
+    if not username:
+        username = str(game["username"] or "").casefold()
     white = str(game["white_player"] or "").casefold()
     black = str(game["black_player"] or "").casefold()
     result = game["result"]
@@ -43,18 +51,8 @@ def _game_result(game):
     return ("Win", "win") if won else ("Loss", "loss")
 
 
-def _move_count(pgn_text):
-    if not pgn_text:
-        return "—"
-    game = chess.pgn.read_game(io.StringIO(pgn_text))
-    if game is None:
-        return "—"
-    plies = sum(1 for _ in game.mainline_moves())
-    return str((plies + 1) // 2)
-
-
 def _game_row(game):
-    username = str(game["username"] or "You")
+    username = get_active_username(st.session_state) or "You"
     white = str(game["white_player"] or "White")
     black = str(game["black_player"] or "Black")
     is_white = username.casefold() == white.casefold()
@@ -64,7 +62,13 @@ def _game_row(game):
     result, result_class = _game_result(game)
     date = str(game["played_at"] or "Date unavailable").replace(".", "-")
     time_control = game["time_control"] or game["time_class"] or "—"
-    moves = _move_count(game["pgn"])
+    rated = (
+        "Rated"
+        if game["rated"] == 1
+        else "Unrated"
+        if game["rated"] == 0
+        else "Status unavailable"
+    )
 
     with st.container(border=True):
         identity, outcome, details, review = st.columns(
@@ -89,7 +93,7 @@ def _game_row(game):
 
         with details:
             st.caption(
-                f"{date}  ·  {time_control}  ·  {moves} moves  ·  Accuracy —"
+                f"{date}  ·  {time_control}  ·  {rated}"
             )
 
         with review:
@@ -98,17 +102,23 @@ def _game_row(game):
                 key=f"review_game_{game['id']}",
                 use_container_width=True,
                 on_click=_open_game,
-                args=(game["id"], game["username"]),
+                args=(game["id"],),
             )
 
 
-def _profile_panel(games):
-    username = st.session_state.get("review_username", "").strip()
-    if not username and games:
-        username = str(games[0]["username"] or "").strip()
-    rating = st.session_state.get("analysis_rating")
-    reviewed_ids = st.session_state.get("reviewed_game_ids", set())
-    games_count = get_game_count()
+def _profile_panel(games, username):
+    rating = (
+        st.session_state.get("analysis_rating")
+        if st.session_state.get(
+            "analysis_rating_username",
+            "",
+        ).casefold() == username.casefold()
+        else None
+    )
+    reviewed_ids = get_reviewed_game_ids(username)
+    games_count = get_game_count(username=username)
+    if rating is None:
+        rating = get_latest_review_rating(username)
 
     st.markdown("#### Your profile")
     st.markdown(f"**{username or 'Chess.com player'}**")
@@ -132,6 +142,9 @@ def _profile_panel(games):
             with st.spinner("Syncing your Chess.com rating..."):
                 st.session_state["analysis_rating"] = (
                     get_current_rapid_rating(username)
+                )
+                st.session_state["analysis_rating_username"] = (
+                    username.casefold()
                 )
             st.rerun()
         except Exception as error:
@@ -178,7 +191,7 @@ def _show_history(games):
         _game_row(game)
 
 
-def _show_statistics(games):
+def _show_statistics(games, username):
     wins = losses = draws = 0
     for game in games:
         _, outcome = _game_result(game)
@@ -192,7 +205,7 @@ def _show_statistics(games):
     st.markdown("### Results at a glance")
     win_rate = round(100 * wins / len(games)) if games else 0
     first, second, third, fourth = st.columns(4)
-    first.metric("Games imported", get_game_count())
+    first.metric("Games imported", get_game_count(username=username))
     second.metric("Wins", wins)
     third.metric("Losses", losses)
     fourth.metric("Win rate", f"{win_rate}%")
@@ -207,12 +220,46 @@ def _show_statistics(games):
 def show_statistics():
     st.markdown("### Statistics")
     st.caption("Your results across the 100 most recently imported games.")
-    _show_statistics(get_recent_games(limit=100))
+    username = get_active_username(st.session_state)
+    _show_statistics(
+        get_recent_games(
+            limit=100,
+            username=username,
+            include_pgn=False,
+        ),
+        username,
+    )
 
 
 def show_my_games():
     st.markdown("### My Games")
     st.caption("Your imported Chess.com games, ready to review.")
+    username = get_active_username(st.session_state)
+    if not username:
+        st.info("Set your Chess.com account in Settings to view your games.")
+        return
+    progress = get_import_progress(username)
+    if st.button(
+        "Load More Games",
+        key="load_more_games_library",
+        use_container_width=True,
+        disabled=not progress or not progress["has_more"],
+    ):
+        try:
+            result = load_more_games(username)
+            st.session_state["game_import_notice"] = {
+                "username": username.casefold(),
+                "message": import_status_message(result),
+            }
+            st.rerun()
+        except Exception as error:
+            st.error(f"Could not load older games: {error}")
+
+    notice = st.session_state.get("game_import_notice")
+    if notice and notice["username"] == username.casefold():
+        st.success(notice["message"])
+        st.session_state.pop("game_import_notice", None)
+
     query = st.text_input(
         "Search your games",
         placeholder="Opponent, result, or date",
@@ -220,7 +267,7 @@ def show_my_games():
         key="my_games_search",
         on_change=_reset_games_page,
     ).strip()
-    total_games = get_game_count(search=query)
+    total_games = get_game_count(search=query, username=username)
     page_count = max(1, (total_games + PAGE_SIZE - 1) // PAGE_SIZE)
     page = st.session_state.get("my_games_page", 1)
     page = min(max(page, 1), page_count)
@@ -230,8 +277,14 @@ def show_my_games():
         limit=PAGE_SIZE,
         offset=(page - 1) * PAGE_SIZE,
         search=query,
+        username=username,
+        include_pgn=False,
     )
-    recent_games = get_recent_games(limit=100)
+    recent_games = get_recent_games(
+        limit=100,
+        username=username,
+        include_pgn=False,
+    )
     left, right = st.columns([2.35, 1], gap="large")
     with left:
         st.markdown("#### Game history")
@@ -272,4 +325,4 @@ def show_my_games():
             )
     with right:
         with st.container(border=True):
-            _profile_panel(recent_games)
+            _profile_panel(recent_games, username)

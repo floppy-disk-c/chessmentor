@@ -1,11 +1,13 @@
 import streamlit as st
 
 from config import APP_NAME
+from core.chess_com import restore_active_account
 from database.db import init_database
 from ui.game_review import show_game_review
 from ui.mistake_library import show_mistake_library
 from ui.my_games import show_my_games, show_statistics
 from ui.progress import show_progress
+from ui.settings import show_settings
 
 
 st.set_page_config(
@@ -16,6 +18,7 @@ st.set_page_config(
 )
 
 init_database()
+restore_active_account(st.session_state)
 
 st.markdown(
     """
@@ -204,7 +207,4 @@ elif page == "📈  Progress":
 elif page == "♙  Training":
     show_mistake_library()
 elif page == "⚙  Settings":
-    st.title("Settings")
-    st.caption("Chess.com account")
-    st.text_input("Username", key="review_username")
-    st.caption("Your imported games and reviews stay in this workspace's database.")
+    show_settings()

@@ -1,8 +1,14 @@
-import os
+import logging
 
 import chess
 
-from core.llm_explainer import generate_explanation
+from core.llm_explainer import (
+    explanation_is_consistent,
+    generate_explanation,
+    is_llm_enabled,
+)
+
+LOGGER = logging.getLogger(__name__)
 
 
 def explain_move(
@@ -12,14 +18,24 @@ def explain_move(
     *,
     context=None
 ):
-    llm_enabled = os.environ.get(
-        "CHESSMENTOR_LLM_ENABLED",
-        "false",
-    ).strip().lower() in {"1", "true", "yes", "on"}
-    if llm_enabled and context is not None:
+    if is_llm_enabled() and context is not None:
         explanation = generate_explanation(context)
         if explanation:
-            return explanation
+            if explanation_is_consistent(explanation, context):
+                if recommended_move == engine_best_move:
+                    return (
+                        f"{explanation} ChessMentor's recommendation, "
+                        f"{recommended_move}, is also Stockfish's best move."
+                    )
+                return (
+                    f"{explanation} ChessMentor recommends "
+                    f"{recommended_move}; Stockfish's strongest candidate "
+                    f"is {engine_best_move}."
+                )
+            LOGGER.warning(
+                "LLM explanation contradicted lesson data; "
+                "using rule-based explanation"
+            )
 
     move = board.parse_san(recommended_move)
 

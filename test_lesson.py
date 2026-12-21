@@ -9,7 +9,7 @@ target_rating = 457
 lesson = generate_lesson(
     board,
     target_rating,
-    depth=12
+    depth=18
 )
 
 print("\n========== CHESSMENTOR LESSON ==========")

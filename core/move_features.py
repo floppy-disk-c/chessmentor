@@ -84,3 +84,91 @@ def evaluate_move_features(board, move):
     board.pop()
 
     return features
+
+
+def has_brilliant_criteria(
+    board,
+    move,
+    *,
+    win_probability_loss,
+    played_win_probability,
+    second_best_win_probability,
+):
+    if move not in board.legal_moves:
+        raise ValueError("Illegal move")
+
+    post_move = board.copy()
+    moving_player = board.turn
+    post_move.push(move)
+    material_gain = evaluate_move_features(board, move)["material_change"]
+    exposure_loss = _material_loss_from_exposed_piece(post_move, moving_player)
+    material_loss = (
+        exposure_loss - max(0, material_gain)
+        if exposure_loss is not None
+        else None
+    )
+    if material_loss is not None and material_loss <= 0:
+        material_loss = None
+    is_forced_check_evasion = (
+        board.is_check() and board.legal_moves.count() == 1
+    )
+    verified = (
+        material_loss is not None
+        and win_probability_loss <= 0.02
+        and played_win_probability >= 0.50
+        and second_best_win_probability is not None
+        and second_best_win_probability < 0.95
+        and not is_forced_check_evasion
+    )
+    reasons = (
+        ["verified net material loss after exchange"]
+        if verified
+        else []
+    )
+
+    return {
+        "verified": verified,
+        "reasons": reasons,
+        "net_material_loss": material_loss,
+        "forced_check_evasion": is_forced_check_evasion,
+    }
+
+
+def _material_loss_from_exposed_piece(board, moving_player):
+    largest_loss = None
+    for square, piece in board.piece_map().items():
+        if piece.color != moving_player or piece.piece_type == chess.PAWN:
+            continue
+        if not board.is_attacked_by(not moving_player, square):
+            continue
+        material_loss = _best_exchange_gain(board, square)
+        if material_loss > 0 and (
+            largest_loss is None or material_loss > largest_loss
+        ):
+            largest_loss = material_loss
+    return largest_loss
+
+
+def _best_exchange_gain(board, target_square):
+    victim = board.piece_at(target_square)
+    if victim is None or victim.color == board.turn:
+        return 0
+
+    best_gain = 0
+    for capture in list(board.legal_moves):
+        if capture.to_square != target_square or not board.is_capture(capture):
+            continue
+
+        gain = PIECE_VALUES[victim.piece_type]
+        if capture.promotion is not None:
+            gain += (
+                PIECE_VALUES[capture.promotion]
+                - PIECE_VALUES[chess.PAWN]
+            )
+
+        board.push(capture)
+        gain -= _best_exchange_gain(board, target_square)
+        board.pop()
+        best_gain = max(best_gain, gain)
+
+    return best_gain

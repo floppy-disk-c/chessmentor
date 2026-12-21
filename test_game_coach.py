@@ -13,7 +13,7 @@ lessons = coach_game(
     pgn,
     target_rating=457,
     player_color="White",
-    depth=12
+    depth=18
 )
 
 print("\n========== CHESSMENTOR MISTAKE ANALYSIS ==========")

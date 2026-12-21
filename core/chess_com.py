@@ -1,8 +1,92 @@
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+
 import requests
-import chess.pgn
-import io
+
+from config import DATA_DIR
+
 
 BASE_URL = "https://api.chess.com/pub/player"
+ACCOUNT_SETTINGS_PATH = DATA_DIR / "account.json"
+
+ACCOUNT_SESSION_KEYS = (
+    "my_games_page",
+    "my_games_search",
+    "review_game_id",
+    "review_game_select",
+    "review_mode",
+    "review_move_index",
+    "analysed_game",
+    "analysed_game_username",
+    "analysed_game_chess_com_id",
+    "game_lessons",
+    "analysis_rating",
+    "analysis_rating_username",
+    "reviewed_game_ids",
+    "reviewed_game_ids_by_username",
+    "game_import_notice",
+    "review_username",
+)
+
+
+def load_account_preference():
+    if not ACCOUNT_SETTINGS_PATH.exists():
+        return {"username": "", "remember_me": False}
+
+    try:
+        preference = json.loads(ACCOUNT_SETTINGS_PATH.read_text())
+    except json.JSONDecodeError as error:
+        raise ValueError("Saved Chess.com account settings are invalid") from error
+
+    if not isinstance(preference, dict):
+        raise ValueError("Saved Chess.com account settings must be an object")
+
+    remember_me = preference.get("remember_me") is True
+    username = preference.get("username", "") if remember_me else ""
+    if not isinstance(username, str):
+        raise ValueError("Saved Chess.com username must be text")
+    return {
+        "username": username.strip(),
+        "remember_me": remember_me and bool(username.strip()),
+    }
+
+
+def restore_active_account(session_state):
+    if "active_chess_com_username" not in session_state:
+        preference = load_account_preference()
+        session_state["active_chess_com_username"] = preference["username"]
+        session_state["remember_chess_com_account"] = preference["remember_me"]
+    return session_state["active_chess_com_username"]
+
+
+def get_active_username(session_state):
+    return restore_active_account(session_state)
+
+
+def activate_account(session_state, username, remember_me=False):
+    active_username = str(username or "").strip()
+    if not active_username:
+        raise ValueError("Chess.com username is required")
+    previous_username = get_active_username(session_state)
+
+    if previous_username.casefold() != active_username.casefold():
+        for key in ACCOUNT_SESSION_KEYS:
+            session_state.pop(key, None)
+
+    session_state["active_chess_com_username"] = active_username
+    session_state["remember_chess_com_account"] = bool(remember_me)
+    if remember_me and active_username:
+        ACCOUNT_SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        temporary_path = ACCOUNT_SETTINGS_PATH.with_suffix(".tmp")
+        temporary_path.write_text(json.dumps({
+            "username": active_username,
+            "remember_me": True,
+        }))
+        temporary_path.replace(ACCOUNT_SETTINGS_PATH)
+    else:
+        ACCOUNT_SETTINGS_PATH.unlink(missing_ok=True)
+    return active_username
 
 
 def get_archives(username):
@@ -35,48 +119,192 @@ def fetch_monthly_games(archive_url):
 
 
 def parse_game(game):
-    pgn_text = game.get("pgn", "")
+    white = game.get("white", {})
+    black = game.get("black", {})
+    white_result = white.get("result")
+    black_result = black.get("result")
+    if white_result == "win":
+        result = "1-0"
+    elif black_result == "win":
+        result = "0-1"
+    elif (
+        white_result in {"draw", "agreed"}
+        or black_result in {"draw", "agreed"}
+        or white_result in {
+            "repetition",
+            "stalemate",
+            "insufficient",
+            "50move",
+            "timevsinsufficient",
+        }
+        or black_result in {
+            "repetition",
+            "stalemate",
+            "insufficient",
+            "50move",
+            "timevsinsufficient",
+        }
+    ):
+        result = "1/2-1/2"
+    else:
+        result = "*"
 
-    if not pgn_text:
-        return None
-
-    pgn = chess.pgn.read_game(io.StringIO(pgn_text))
-
-    if pgn is None:
-        return None
-
-    headers = pgn.headers
+    end_time = game.get("end_time")
+    try:
+        date = datetime.fromtimestamp(
+            int(end_time),
+            tz=timezone.utc,
+        ).strftime("%Y.%m.%d")
+    except (TypeError, ValueError, OSError, OverflowError):
+        date = ""
 
     return {
         "game_id": game.get("url"),
-        "white": headers.get("White", "Unknown"),
-        "black": headers.get("Black", "Unknown"),
-        "result": headers.get("Result", "*"),
-        "pgn": pgn_text,
-        "date": headers.get("Date", ""),
-        "time_control": headers.get("TimeControl", ""),
+        "white": white.get("username", "Unknown"),
+        "black": black.get("username", "Unknown"),
+        "result": result,
+        "pgn": None,
+        "date": date,
+        "end_time": end_time,
+        "archive_url": game.get("archive_url"),
+        "time_control": game.get("time_control", ""),
         "time_class": game.get("time_class", ""),
-        "rated": game.get("rated", False),
-        "white_rating": game.get("white", {}).get("rating"),
-        "black_rating": game.get("black", {}).get("rating")
+        "rated": game.get("rated"),
+        "white_rating": white.get("rating"),
+        "black_rating": black.get("rating"),
     }
 
 
-def fetch_all_games(username):
+def fetch_game_pgn(archive_url, game_id):
+    if not archive_url:
+        raise ValueError("Selected game has no saved Chess.com archive URL")
+    for game in fetch_monthly_games(archive_url):
+        if game.get("url") == game_id:
+            pgn = game.get("pgn")
+            if not pgn:
+                raise ValueError(f"Chess.com game {game_id} has no PGN")
+            return pgn
+    raise ValueError(
+        f"Chess.com game {game_id} was not found in its saved archive"
+    )
+
+
+def _game_end_time(game):
+    try:
+        return int(game.get("end_time"))
+    except (TypeError, ValueError):
+        return -1
+
+
+def _newest_first(games):
+    return [
+        game
+        for _, game in sorted(
+            enumerate(games),
+            key=lambda item: (_game_end_time(item[1]), item[0]),
+            reverse=True,
+        )
+    ]
+
+
+def fetch_games_page(
+    username,
+    *,
+    cursor=None,
+    limit=100,
+    time_class="rapid",
+):
+    if limit <= 0:
+        raise ValueError("Page size must be greater than zero")
+
     archives = get_archives(username)
+    if not archives:
+        return {
+            "games": [],
+            "cursor": None,
+            "has_more": False,
+        }
 
-    all_games = []
+    archive_index = len(archives) - 1
+    boundary_game_id = None
+    if cursor:
+        cursor_archive = cursor.get("archive_url")
+        try:
+            archive_index = archives.index(cursor_archive)
+        except ValueError as error:
+            raise ValueError(
+                "Saved Chess.com archive cursor is no longer available"
+            ) from error
+        boundary_game_id = cursor.get("game_id")
+        if not boundary_game_id:
+            raise ValueError("Saved Chess.com game cursor is incomplete")
 
-    for archive in archives:
-        games = fetch_monthly_games(archive)
+    collected = []
+    last_cursor = None
 
-        for game in games:
+    while archive_index >= 0 and len(collected) < limit:
+        archive_url = archives[archive_index]
+        games = _newest_first(fetch_monthly_games(archive_url))
+        start_index = 0
+
+        if cursor and archive_url == cursor.get("archive_url"):
+            boundary_index = next(
+                (
+                    index for index, game in enumerate(games)
+                    if game.get("url") == boundary_game_id
+                ),
+                None,
+            )
+            if boundary_index is None:
+                raise ValueError(
+                    "Saved Chess.com game cursor is not in its archive"
+                )
+            start_index = boundary_index + 1
+
+        for index in range(start_index, len(games)):
+            game = games[index]
+            game_id = game.get("url")
+            if not game_id:
+                raise ValueError("Chess.com archive game is missing its URL")
+
+            last_cursor = {
+                "archive_url": archive_url,
+                "game_id": game_id,
+            }
+            if time_class is not None and game.get("time_class") != time_class:
+                continue
+
+            game["archive_url"] = archive_url
             parsed = parse_game(game)
-
             if parsed:
-                all_games.append(parsed)
+                collected.append(parsed)
 
-    return all_games
+            if len(collected) >= limit:
+                return {
+                    "games": collected,
+                    "cursor": last_cursor,
+                    "has_more": (
+                        index < len(games) - 1
+                        or archive_index > 0
+                    ),
+                }
+
+        archive_index -= 1
+        cursor = None
+
+    return {
+        "games": collected,
+        "cursor": last_cursor,
+        "has_more": False,
+    }
+
+
+def fetch_all_games(username, limit=100):
+    return fetch_games_page(
+        username,
+        limit=limit,
+        time_class=None,
+    )["games"]
 
 def get_current_rapid_rating(username):
 
