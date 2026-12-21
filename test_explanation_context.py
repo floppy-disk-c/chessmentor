@@ -4,6 +4,7 @@ import chess
 from chess.engine import Cp, PovScore
 
 from core.explainer import explain_move
+from core.engine import get_principal_variations
 from core.game_coach import coach_game
 from core.lesson import generate_lesson
 
@@ -37,14 +38,19 @@ def test_generate_lesson_passes_full_context_to_explainer():
     explainer = MagicMock(return_value="Rule-based explanation.")
 
     with (
+        patch.dict("os.environ", {"CHESSMENTOR_LLM_ENABLED": "true"}),
         patch("core.lesson.get_candidate_moves", return_value=candidates),
         patch("core.lesson.select_coaching_move", return_value=recommendation),
+        patch(
+            "core.lesson.get_principal_variations",
+            return_value={"e4": ["e4", "e5"], "Nf3": ["Nf3", "Nc6"]},
+        ),
         patch("core.lesson.explain_move", explainer),
     ):
         lesson = generate_lesson(
             board,
             target_rating=1200,
-            depth=9,
+            depth=18,
             played_move="e4",
             evaluation_before=evaluation_before,
             evaluation_after=evaluation_after,
@@ -59,8 +65,26 @@ def test_generate_lesson_passes_full_context_to_explainer():
     assert context["candidate_moves"] == candidates
     assert context["evaluation_before"] == evaluation_before
     assert context["evaluation_after"] == evaluation_after
+    assert context["side_to_move"] == "White"
+    assert context["evaluation_perspective"] == "White"
+    assert context["evaluation_sign_meaning"]["negative_cp"] == "advantage for Black"
+    assert context["recommended_is_engine_best"] is False
+    assert context["principal_variations"]["played_move"] == {
+        "source": "Stockfish",
+        "moves": ["e4", "e5"],
+    }
+    assert context["principal_variations"]["recommended_move"] == {
+        "source": "Stockfish",
+        "moves": ["Nf3", "Nc6"],
+    }
+    assert "not a position evaluation" in context["target_rating_semantics"]
     assert context["target_rating"] == 1200
     assert context["move_features"]["played_move"]["moving_piece"] == "P"
+    assert context["move_features"]["played_move"]["from_square"] == "e2"
+    assert context["move_features"]["played_move"]["to_square"] == "e4"
+    assert context["move_features"]["played_move"]["is_capture"] is False
+    assert context["move_features"]["played_move"]["gives_check"] is False
+    assert context["candidate_move_features"]["e4"]["moving_piece"] == "P"
     assert context["move_features"]["recommended_move"]["moving_piece"] == "N"
     assert context["move_features"]["engine_best_move"]["moving_piece"] == "P"
     assert lesson["explanation"] == "Rule-based explanation."
@@ -68,11 +92,51 @@ def test_generate_lesson_passes_full_context_to_explainer():
     assert board.fen() == chess.Board().fen()
 
 
+def test_generate_lesson_labels_black_to_move_as_evaluation_perspective():
+    board = chess.Board()
+    board.push_san("e4")
+    candidates = [
+        {
+            "move": "e5",
+            "evaluation": 0.1,
+            "score": {"type": "cp", "value": 10},
+        },
+    ]
+    recommendation = {
+        "recommended_move": "e5",
+        "engine_best_move": "e5",
+        "teaching_reasons": [],
+    }
+    explainer = MagicMock(return_value="Lesson.")
+
+    with (
+        patch("core.lesson.get_candidate_moves", return_value=candidates),
+        patch("core.lesson.select_coaching_move", return_value=recommendation),
+        patch("core.lesson.get_principal_variations", return_value={}),
+        patch("core.lesson.explain_move", explainer),
+    ):
+        generate_lesson(board, target_rating=451, played_move="e5")
+
+    context = explainer.call_args.kwargs["context"]
+    assert context["side_to_move"] == "Black"
+    assert context["evaluation_perspective"] == "Black"
+    assert context["evaluation_sign_meaning"]["positive_cp"] == "advantage for Black"
+    assert context["evaluation_sign_meaning"]["negative_mate"] == (
+        "forced mate against Black"
+    )
+    assert context["recommended_is_engine_best"] is True
+    assert context["principal_variations"]["played_move"] is None
+
+
 def test_game_coach_forwards_played_move_and_structured_evaluations():
     engine = MagicMock()
     engine.analyse.side_effect = [
-        {"score": PovScore(Cp(100), chess.WHITE)},
+        {
+            "score": PovScore(Cp(100), chess.WHITE),
+            "pv": [chess.Move.from_uci("g1f3")],
+        },
         {"score": PovScore(Cp(20), chess.WHITE)},
+        {"score": PovScore(Cp(100), chess.WHITE)},
     ]
     engine_context = MagicMock()
     engine_context.__enter__.return_value = engine
@@ -111,3 +175,45 @@ def test_rule_based_explainer_keeps_legacy_call_and_output():
 
     assert "developing your knight" in explanation
     assert "Stockfish's strongest candidate is e4" in explanation
+
+
+def test_principal_variations_are_stockfish_lines_in_san():
+    board = chess.Board()
+    first = board.parse_san("e4")
+    second = chess.Move.from_uci("e7e5")
+    engine = MagicMock()
+    engine.analyse.return_value = [{"pv": [first, second]}]
+    engine_context = MagicMock()
+    engine_context.__enter__.return_value = engine
+
+    with patch(
+        "core.engine.chess.engine.SimpleEngine.popen_uci",
+        return_value=engine_context,
+    ):
+        variations = get_principal_variations(
+            board.fen(),
+            ["e4"],
+            depth=8,
+        )
+
+    assert variations == {"e4": ["e4", "e5"]}
+    assert engine.analyse.call_args.kwargs["root_moves"] == [first]
+
+
+def test_principal_variation_is_omitted_when_stockfish_returns_no_pv():
+    engine = MagicMock()
+    engine.analyse.return_value = {"score": None}
+    engine_context = MagicMock()
+    engine_context.__enter__.return_value = engine
+
+    with patch(
+        "core.engine.chess.engine.SimpleEngine.popen_uci",
+        return_value=engine_context,
+    ):
+        variations = get_principal_variations(
+            chess.Board().fen(),
+            ["e4"],
+            depth=8,
+        )
+
+    assert variations == {}
