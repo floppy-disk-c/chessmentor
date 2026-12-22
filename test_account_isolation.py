@@ -34,7 +34,9 @@ def _temporary_database(directory):
     return patches, database_path
 
 
-def test_accounts_keep_separate_games_and_reimports_are_idempotent():
+def test_accounts_keep_separate_games_and_reimports_are_idempotent(
+    monkeypatch,
+):
     with TemporaryDirectory() as directory:
         patches, _ = _temporary_database(directory)
         with patches[0], patches[1]:
@@ -69,7 +71,15 @@ def test_accounts_keep_separate_games_and_reimports_are_idempotent():
             )
             assert _game_player_color(shared_alice, "Alice") == "White"
             assert _game_player_color(shared_bob, "Bob") == "Black"
+            monkeypatch.setattr(
+                "ui.my_games.get_active_username",
+                lambda _session_state: "Alice",
+            )
             assert _game_result(shared_alice) == ("Win", "win")
+            monkeypatch.setattr(
+                "ui.my_games.get_active_username",
+                lambda _session_state: "Bob",
+            )
             assert _game_result(shared_bob) == ("Loss", "loss")
 
 

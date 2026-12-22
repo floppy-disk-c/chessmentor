@@ -23,7 +23,15 @@ To opt into Groq, set `CHESSMENTOR_LLM_PROVIDER=groq`,
 `GROQ_API_KEY` in the server environment, and
 `CHESSMENTOR_GROQ_MODEL` to a model available to your account. The API key is
 read only from the environment and is not saved by ChessMentor. Keep it out
-of source control and logs. Groq receives the supplied position, moves,
-evaluations, and verified variations; do not enable cloud use if that data
-should remain local. If the provider is unavailable or unconfigured,
+of source control and logs. Groq receives the complete game packet, including
+the PGN, selected moves, and available analysis; do not enable cloud use if
+that data should remain local. If the provider is unavailable or unconfigured,
 ChessMentor uses its existing rule-based explanation.
+
+Game Review creates a validated, game-level JSON packet after Stockfish
+analysis and saves it under `data/review_packets/`. When Groq is enabled, one
+request is made for the selected moves in that game. The raw provider response
+is saved under `data/review_responses/` before parsing; explanations are
+matched by move ID and sorted by game ply. These generated files are ignored by
+Git. Existing saved reviews are reused; **Re-analyze Game** creates a fresh
+packet and response.

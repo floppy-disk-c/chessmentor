@@ -35,7 +35,9 @@ def test_generate_lesson_passes_full_context_to_explainer():
     }
     evaluation_before = {"type": "cp", "value": 50}
     evaluation_after = {"type": "mate", "value": -2}
-    explainer = MagicMock(return_value="Rule-based explanation.")
+    explainer = MagicMock(
+        return_value=("Rule-based explanation.", "offline")
+    )
 
     with (
         patch.dict("os.environ", {"CHESSMENTOR_LLM_ENABLED": "true"}),
@@ -45,7 +47,7 @@ def test_generate_lesson_passes_full_context_to_explainer():
             "core.lesson.get_principal_variations",
             return_value={"e4": ["e4", "e5"], "Nf3": ["Nf3", "Nc6"]},
         ),
-        patch("core.lesson.explain_move", explainer),
+        patch("core.lesson.explain_move_with_source", explainer),
     ):
         lesson = generate_lesson(
             board,
@@ -88,6 +90,7 @@ def test_generate_lesson_passes_full_context_to_explainer():
     assert context["move_features"]["recommended_move"]["moving_piece"] == "N"
     assert context["move_features"]["engine_best_move"]["moving_piece"] == "P"
     assert lesson["explanation"] == "Rule-based explanation."
+    assert lesson["explanation_source"] == "offline"
     assert lesson["candidates"] == candidates
     assert board.fen() == chess.Board().fen()
 
@@ -107,13 +110,13 @@ def test_generate_lesson_labels_black_to_move_as_evaluation_perspective():
         "engine_best_move": "e5",
         "teaching_reasons": [],
     }
-    explainer = MagicMock(return_value="Lesson.")
+    explainer = MagicMock(return_value=("Lesson.", "offline"))
 
     with (
         patch("core.lesson.get_candidate_moves", return_value=candidates),
         patch("core.lesson.select_coaching_move", return_value=recommendation),
         patch("core.lesson.get_principal_variations", return_value={}),
-        patch("core.lesson.explain_move", explainer),
+        patch("core.lesson.explain_move_with_source", explainer),
     ):
         generate_lesson(board, target_rating=451, played_move="e5")
 
@@ -144,6 +147,7 @@ def test_game_coach_forwards_played_move_and_structured_evaluations():
         "recommended_move": "Nf3",
         "engine_best_move": "e4",
         "explanation": "Rule-based explanation.",
+        "explanation_source": "offline",
     })
     pgn = '[Event "Test"]\n[Result "*"]\n\n1. e4 *'
 
@@ -168,6 +172,7 @@ def test_game_coach_forwards_played_move_and_structured_evaluations():
         "value": 20,
     }
     assert results[0]["explanation"] == "Rule-based explanation."
+    assert results[0]["explanation_source"] == "offline"
 
 
 def test_rule_based_explainer_keeps_legacy_call_and_output():

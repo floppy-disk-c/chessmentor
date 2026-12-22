@@ -247,13 +247,13 @@ def test_missing_principal_variations_remain_missing_in_lesson_context():
         "engine_best_move": "e4",
         "teaching_reasons": [],
     }
-    explainer = MagicMock(return_value="Lesson.")
+    explainer = MagicMock(return_value=("Lesson.", "offline"))
 
     with (
         patch("core.lesson.select_coaching_move", return_value=recommendation),
         patch("core.lesson.is_llm_enabled", return_value=False),
         patch("core.lesson.get_principal_variations") as get_variations,
-        patch("core.lesson.explain_move", explainer),
+        patch("core.lesson.explain_move_with_source", explainer),
     ):
         lesson = generate_lesson(
             board,

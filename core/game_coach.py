@@ -68,12 +68,10 @@ def _available_principal_variations(
     return variations
 
 
-def coach_game(
+def analyze_game_for_review(
     pgn_text,
-    target_rating,
     player_color="White",
     depth=18,
-    include_all_moves=False,
     opening_book=None,
 ):
     if depth < MIN_ANALYSIS_DEPTH:
@@ -91,7 +89,7 @@ def coach_game(
         raise ValueError("player_color must be 'White' or 'Black'")
     player_turn = normalized_color == "white"
 
-    lessons = []
+    move_analyses = []
 
     with (
         chess.engine.SimpleEngine.popen_uci(STOCKFISH_PATH) as engine,
@@ -125,6 +123,14 @@ def coach_game(
                 candidate_moves = analysis["candidate_moves"]
                 centipawn_loss = classification_result["centipawn_loss"]
                 selection = select_move_for_explanation(classification)
+                principal_variations = _available_principal_variations(
+                    position_before,
+                    move,
+                    best_move,
+                    analysis["played_result"],
+                    analysis["best_result"],
+                    analysis["best_result"],
+                )
 
                 LOGGER.info(
                     "fen=%s move=%s best_move=%s best_W=%.6f played_W=%.6f "
@@ -138,6 +144,7 @@ def coach_game(
                     classification,
                 )
                 move_result = {
+                    "move_id": f"M{ply_index:03d}",
                     "ply_index": ply_index,
                     "move_number": position_before.fullmove_number,
                     "player": player_color,
@@ -166,64 +173,96 @@ def coach_game(
                         classification_result["brilliant_evidence"]
                     ),
                     "fen": position_before.fen(),
+                    "available_principal_variations": principal_variations,
                     **selection,
                 }
-
-                if selection["should_explain"]:
-                    principal_variations = _available_principal_variations(
-                        position_before,
-                        move,
-                        best_move,
-                        analysis["played_result"],
-                        analysis["best_result"],
-                        analysis["best_result"],
-                    )
-
-                    lesson = generate_lesson(
-                        position_before,
-                        target_rating,
-                        depth,
-                        played_move=played_move,
-                        evaluation_before=score_before,
-                        evaluation_after=score_after,
-                        candidates=candidate_moves,
-                        evaluation_after_best=score_after_best,
-                        classification=classification,
-                        centipawn_loss=centipawn_loss,
-                        win_probability_loss=(
-                            classification_result["win_probability_loss"]
-                        ),
-                        mate_loss=classification_result["mate_loss"],
-                        brilliant_evidence=(
-                            classification_result["brilliant_evidence"]
-                        ),
-                        principal_variations=principal_variations,
-                        selection_reasons=selection["selection_reasons"],
-                        selection_priority=selection["selection_priority"],
-                    )
-
-                    move_result.update({
-                        "recommended_move": lesson["recommended_move"],
-                        "explanation": lesson["explanation"],
-                        "principal_variations": lesson.get(
-                            "principal_variations",
-                            principal_variations,
-                        ),
-                    })
-                    lessons.append(move_result)
-                elif include_all_moves:
-                    lessons.append(move_result)
-                else:
-                    continue
-
-                if not include_all_moves:
-                    continue
+                move_analyses.append(move_result)
 
             else:
 
                 # Opponent's move
                 board.push(move)
 
-    if include_all_moves:
-        return lessons
+    return move_analyses
+
+
+def build_game_lessons(
+    move_analyses,
+    target_rating,
+    depth=18,
+    *,
+    include_all_moves=False,
+    allow_llm=True,
+    provider_explanations=None,
+):
+    lessons = []
+    for move_result in move_analyses:
+        if not move_result["should_explain"]:
+            if include_all_moves:
+                lessons.append(dict(move_result))
+            continue
+
+        position_before = chess.Board(move_result["fen"])
+        lesson = generate_lesson(
+            position_before,
+            target_rating,
+            depth,
+            played_move=move_result["played_move"],
+            evaluation_before=move_result["score_before"],
+            evaluation_after=move_result["score_after"],
+            candidates=move_result["candidate_moves"],
+            evaluation_after_best=move_result["score_after_best"],
+            classification=move_result["classification"],
+            centipawn_loss=move_result["centipawn_loss"],
+            win_probability_loss=move_result["win_probability_loss"],
+            mate_loss=move_result["mate_loss"],
+            brilliant_evidence=move_result["brilliant_evidence"],
+            principal_variations=move_result[
+                "available_principal_variations"
+            ],
+            selection_reasons=move_result["selection_reasons"],
+            selection_priority=move_result["selection_priority"],
+            allow_llm=allow_llm,
+            provider_explanation=(provider_explanations or {}).get(
+                move_result["move_id"]
+            ),
+            provider_source=(
+                "groq"
+                if move_result["move_id"] in (provider_explanations or {})
+                else None
+            ),
+        )
+        result = {
+            **move_result,
+            "recommended_move": lesson["recommended_move"],
+            "explanation": lesson["explanation"],
+            "explanation_source": lesson.get("explanation_source"),
+            "principal_variations": lesson.get(
+                "principal_variations",
+                move_result["available_principal_variations"],
+            ),
+        }
+        lessons.append(result)
     return lessons
+
+
+def coach_game(
+    pgn_text,
+    target_rating,
+    player_color="White",
+    depth=18,
+    include_all_moves=False,
+    opening_book=None,
+):
+    move_analyses = analyze_game_for_review(
+        pgn_text,
+        player_color=player_color,
+        depth=depth,
+        opening_book=opening_book,
+    )
+    return build_game_lessons(
+        move_analyses,
+        target_rating,
+        depth,
+        include_all_moves=include_all_moves,
+    )

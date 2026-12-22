@@ -3,7 +3,7 @@ import chess
 from core.engine import MIN_ANALYSIS_DEPTH
 from core.engine import get_candidate_moves, get_principal_variations
 from core.coach import select_coaching_move
-from core.explainer import explain_move
+from core.explainer import explain_move_with_source
 from core.llm_explainer import is_llm_enabled
 from core.move_features import evaluate_move_features
 
@@ -26,6 +26,9 @@ def generate_lesson(
     principal_variations=None,
     selection_reasons=None,
     selection_priority=None,
+    allow_llm=True,
+    provider_explanation=None,
+    provider_source=None,
 ):
     if depth < MIN_ANALYSIS_DEPTH:
         raise ValueError(f"Analysis depth must be at least {MIN_ANALYSIS_DEPTH}")
@@ -152,17 +155,21 @@ def generate_lesson(
     }
 
     # 3. Generate an explanation
-    explanation = explain_move(
+    explanation, explanation_source = explain_move_with_source(
         board,
         recommendation["recommended_move"],
         recommendation["engine_best_move"],
         context=explanation_context,
+        provider_explanation=provider_explanation,
+        provider_source=provider_source,
+        allow_llm=allow_llm,
     )
 
     # 4. Combine everything
     return {
         **recommendation,
         "explanation": explanation,
+        "explanation_source": explanation_source,
         "candidates": candidates,
         "principal_variations": explanation_context["principal_variations"],
     }

@@ -2,6 +2,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from core import chess_com
 from database import db
 from ui.game_review import _game_selector
@@ -13,6 +15,15 @@ def _temporary_database(directory):
     return (
         patch.object(db, "DATABASE_PATH", root / "games.db"),
         patch.object(db, "DATA_DIR", root),
+    )
+
+
+@pytest.fixture(autouse=True)
+def isolate_account_preference_storage(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        chess_com,
+        "ACCOUNT_SETTINGS_PATH",
+        tmp_path / "account.json",
     )
 
 
@@ -333,6 +344,7 @@ def test_review_action_fetches_and_analyzes_only_selected_account_game():
         "username": "Alice",
         "white_player": "Alice",
         "black_player": "Opponent",
+        "result": "1-0",
         "archive_url": "alice-archive",
         "time_control": "600+0",
         "played_at": "2025.01.01",
@@ -340,6 +352,10 @@ def test_review_action_fetches_and_analyzes_only_selected_account_game():
     session = {"active_chess_com_username": "Alice"}
     fake_st = MagicMock()
     fake_st.session_state = session
+    fake_st.columns.side_effect = lambda *args, **kwargs: [
+        MagicMock(),
+        MagicMock(),
+    ]
     fake_st.button.return_value = True
 
     with (
@@ -369,7 +385,20 @@ def test_review_action_fetches_and_analyzes_only_selected_account_game():
             "ui.game_review.save_game_pgn",
             return_value='[Event "Test"]\n\n1. e4 *',
         ) as save_pgn,
-        patch("ui.game_review.coach_game", return_value=[]) as coach,
+        patch(
+            "ui.game_review.analyze_game_for_review",
+            return_value=[],
+        ) as analyze,
+        patch(
+            "ui.game_review.build_review_packet",
+            return_value={"explanation_requests": []},
+        ),
+        patch("ui.game_review.save_review_packet"),
+        patch(
+            "ui.game_review.build_game_lessons",
+            return_value=[],
+        ) as build_lessons,
+        patch("ui.game_review.is_llm_enabled", return_value=False),
         patch("ui.game_review.save_game_review") as save_review,
         patch("ui.game_review._review_moves", return_value=[]),
         patch("ui.game_review._show_summary") as show_summary,
@@ -381,8 +410,9 @@ def test_review_action_fetches_and_analyzes_only_selected_account_game():
     get_rating.assert_called_once_with("Alice")
     fetch_pgn.assert_called_once_with("alice-archive", "alice-game")
     save_pgn.assert_called_once_with(5, "Alice", '[Event "Test"]\n\n1. e4 *')
-    coach.assert_called_once()
-    assert coach.call_args.kwargs["player_color"] == "White"
+    analyze.assert_called_once()
+    assert analyze.call_args.kwargs["player_color"] == "White"
+    build_lessons.assert_called_once()
     save_review.assert_called_once_with(
         "Alice",
         "alice-game",
@@ -407,6 +437,10 @@ def test_switching_back_restores_saved_analysis_for_game_review():
             session = {"active_chess_com_username": "Alice"}
             fake_st = MagicMock()
             fake_st.session_state = session
+            fake_st.columns.side_effect = lambda *args, **kwargs: [
+                MagicMock(),
+                MagicMock(),
+            ]
             fake_st.button.return_value = False
 
             with (
@@ -420,7 +454,9 @@ def test_switching_back_restores_saved_analysis_for_game_review():
                     "ui.game_review._show_summary",
                 ) as show_summary,
                 patch("ui.game_review._review_moves", return_value=[]),
-                patch("ui.game_review.coach_game") as coach,
+                patch(
+                    "ui.game_review.analyze_game_for_review",
+                ) as analyze,
             ):
                 from ui.game_review import show_game_review
 
@@ -430,7 +466,7 @@ def test_switching_back_restores_saved_analysis_for_game_review():
             assert session["analysed_game"] == selected_game["id"]
             assert session["analysis_rating"] == 1350
             show_summary.assert_called_once()
-            coach.assert_not_called()
+            analyze.assert_not_called()
 
 
 def test_legacy_games_migration_preserves_pgn_and_adds_archive_reference():

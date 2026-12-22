@@ -5,6 +5,7 @@ import chess
 from core.llm_explainer import (
     explanation_is_consistent,
     generate_explanation,
+    get_llm_provider,
     is_llm_enabled,
 )
 
@@ -18,20 +19,47 @@ def explain_move(
     *,
     context=None
 ):
-    if is_llm_enabled() and context is not None:
-        explanation = generate_explanation(context)
+    explanation, _ = explain_move_with_source(
+        board,
+        recommended_move,
+        engine_best_move,
+        context=context,
+    )
+    return explanation
+
+
+def explain_move_with_source(
+    board,
+    recommended_move,
+    engine_best_move,
+    *,
+    context=None,
+    provider_explanation=None,
+    provider_source=None,
+    allow_llm=True,
+):
+    if context is not None and (
+        provider_explanation is not None
+        or (allow_llm and is_llm_enabled())
+    ):
+        explanation = (
+            provider_explanation
+            if provider_explanation is not None
+            else generate_explanation(context)
+        )
         if explanation:
             if explanation_is_consistent(explanation, context):
+                source = provider_source or get_llm_provider()
                 if recommended_move == engine_best_move:
                     return (
                         f"{explanation} ChessMentor's recommendation, "
                         f"{recommended_move}, is also Stockfish's best move."
-                    )
+                    ), source
                 return (
                     f"{explanation} ChessMentor recommends "
                     f"{recommended_move}; Stockfish's strongest candidate "
                     f"is {engine_best_move}."
-                )
+                ), source
             LOGGER.warning(
                 "LLM explanation contradicted lesson data; "
                 "using rule-based explanation"
@@ -103,4 +131,4 @@ def explain_move(
             "but this alternative is within our coaching evaluation threshold."
         )
 
-    return explanation
+    return explanation, "offline"

@@ -12,12 +12,25 @@ from core.chess_com import (
     get_active_username,
     get_current_rapid_rating
 )
-from core.game_coach import coach_game
+from core.game_coach import (
+    analyze_game_for_review,
+    build_game_lessons,
+)
 from core.game_import import (
     import_recent_games,
     import_status_message,
     load_more_games,
 )
+from core.llm_explainer import (
+    generate_game_response,
+    get_llm_provider,
+    is_llm_enabled,
+)
+from core.review_packet import (
+    build_review_packet,
+    save_review_packet,
+)
+from core.review_response import parse_review_response
 from database.db import (
     get_game_count,
     get_game_pgn,
@@ -31,6 +44,7 @@ from database.db import (
 
 CLASSIFICATION_COLORS = {
     "Brilliant": "#1bada6",
+    "Great": "#81b64c",
     "Best": "#81b64c",
     "Excellent": "#a4d05d",
     "Good": "#81b64c",
@@ -64,11 +78,21 @@ def _review_moves(pgn_text, lessons):
         for lesson in lessons
         if "ply_index" in lesson
     }
+    lessons_by_id = {
+        lesson["move_id"]: lesson
+        for lesson in lessons
+        if lesson.get("move_id")
+    }
     board = game.board()
     moves = []
     for ply_index, move in enumerate(game.mainline_moves(), start=1):
-        lesson = lessons_by_ply.get(ply_index)
+        move_id = f"M{ply_index:03d}"
+        lesson = lessons_by_id.get(
+            move_id,
+            lessons_by_ply.get(ply_index),
+        )
         moves.append({
+            "move_id": move_id,
             "ply_index": ply_index,
             "move_number": board.fullmove_number,
             "color": "White" if board.turn == chess.WHITE else "Black",
@@ -441,6 +465,17 @@ def _show_active_review(selected_game, lessons, moves, player_color):
                 f'<span>{escape(explanation)}</span></div>',
                 unsafe_allow_html=True,
             )
+            source_labels = {
+                "groq": "Groq",
+                "ollama": "Ollama",
+                "offline": "Offline fallback",
+            }
+            explanation_source = lesson.get("explanation_source")
+            if explanation_source in source_labels:
+                st.caption(
+                    "Explanation: "
+                    f"{source_labels[explanation_source]}"
+                )
             suggested = lesson.get("recommended_move")
             if suggested:
                 st.markdown(
@@ -558,17 +593,56 @@ def show_game_review():
         st.session_state["analysis_rating"] = stored_review["rating"]
         st.session_state["analysis_rating_username"] = game_username.casefold()
 
-    if st.button("Review Game", use_container_width=True):
+    analysis_key = (
+        f"game_review_analysis:{game_username.casefold()}:"
+        f"{selected_game['id']}"
+    )
+    analysis_in_progress = st.session_state.get(analysis_key, False)
+    if stored_review is not None:
+        review_column, reanalyze_column = st.columns(2)
+        with review_column:
+            review_requested = st.button(
+                "Review Game",
+                use_container_width=True,
+                disabled=analysis_in_progress,
+                key=f"review_game_action_{selected_game['id']}",
+            )
+    else:
+        review_requested = st.button(
+            "Review Game",
+            use_container_width=True,
+            disabled=analysis_in_progress,
+            key=f"review_game_action_{selected_game['id']}",
+        )
+    reanalyze_requested = False
+    if stored_review is not None:
+        with reanalyze_column:
+            reanalyze_requested = st.button(
+                "Re-analyze Game",
+                use_container_width=True,
+                disabled=analysis_in_progress,
+                key=f"reanalyze_game_action_{selected_game['id']}",
+            )
+
+    if (
+        review_requested or reanalyze_requested
+    ) and not analysis_in_progress:
+        st.session_state[analysis_key] = True
         try:
             stored_review = get_game_review(
                 game_username,
                 selected_game["chess_com_game_id"],
             )
-            if stored_review is not None:
+            if stored_review is not None and not reanalyze_requested:
                 lessons = stored_review["lessons"]
                 current_rating = stored_review["rating"]
             else:
-                current_rating = get_current_rapid_rating(game_username)
+                current_rating = (
+                    stored_review["rating"]
+                    if stored_review is not None
+                    and stored_review["rating"] is not None
+                    else get_current_rapid_rating(game_username)
+                )
                 pgn = get_game_pgn(selected_game["id"], game_username)
                 if not pgn:
                     pgn = fetch_game_pgn(
@@ -583,12 +657,50 @@ def show_game_review():
                 with st.spinner(
                     "Stockfish is analysing your game. This may take a while..."
                 ):
-                    lessons = coach_game(
+                    move_analyses = analyze_game_for_review(
                         pgn,
-                        target_rating=current_rating + 50,
                         player_color=player_color,
                         depth=18,
+                    )
+                    packet = build_review_packet(
+                        {
+                            "game_id": selected_game["chess_com_game_id"],
+                            "white_player": selected_game["white_player"],
+                            "black_player": selected_game["black_player"],
+                            "me": game_username,
+                            "my_colour": player_color,
+                            "result": selected_game["result"] or "*",
+                        },
+                        pgn,
+                        move_analyses,
+                    )
+                    save_review_packet(packet)
+
+                    use_game_groq = (
+                        is_llm_enabled()
+                        and get_llm_provider() == "groq"
+                    )
+                    parsed_response = None
+                    provider_explanations = {}
+                    if use_game_groq and packet["explanation_requests"]:
+                        raw_response = generate_game_response(packet)
+                        if raw_response is not None:
+                            parsed_response = parse_review_response(
+                                raw_response,
+                                packet,
+                            )
+                            provider_explanations = {
+                                explanation["move_id"]:
+                                explanation["explanation"]
+                                for explanation in parsed_response.explanations
+                            }
+                    lessons = build_game_lessons(
+                        move_analyses,
+                        current_rating + 50,
+                        depth=18,
                         include_all_moves=True,
+                        allow_llm=not use_game_groq,
+                        provider_explanations=provider_explanations,
                     )
                 save_game_review(
                     game_username,
@@ -596,6 +708,10 @@ def show_game_review():
                     lessons,
                     rating=current_rating,
                 )
+                stored_review = {
+                    "lessons": lessons,
+                    "rating": current_rating,
+                }
             st.session_state["game_lessons"] = lessons
             st.session_state["analysed_game"] = selected_game["id"]
             st.session_state["analysed_game_username"] = (
@@ -611,6 +727,8 @@ def show_game_review():
             st.session_state["review_mode"] = "summary"
         except Exception as error:
             st.error(f"Analysis failed: {error}")
+        finally:
+            st.session_state.pop(analysis_key, None)
 
     if (
         st.session_state.get("analysed_game") != selected_game["id"]

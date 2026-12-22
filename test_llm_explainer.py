@@ -1,3 +1,5 @@
+import copy
+import json
 import logging
 
 import chess
@@ -5,11 +7,17 @@ import pytest
 import requests
 
 from core.explainer import explain_move
+from core.review_packet import (
+    CLASSIFICATION_CATEGORIES,
+    build_review_packet,
+)
 from core.llm_explainer import (
     _build_messages,
     explanation_is_consistent,
     generate_explanation,
+    generate_game_response,
 )
+from core.explainer import explain_move_with_source
 
 
 LESSON_CONTEXT = {
@@ -35,6 +43,32 @@ LESSON_CONTEXT = {
     },
     "teaching_reasons": ["Develops a minor piece"],
     "target_rating": 1200,
+}
+
+NUMERIC_CONTEXT = {
+    "evaluation_perspective": "Black",
+    "played_move": "Qxh3",
+    "recommended_move": "Nf6",
+    "engine_best_move": "Nf6",
+    "evaluation_before": {"type": "cp", "value": 143},
+    "evaluation_after": {"type": "cp", "value": -141},
+    "evaluation_after_best": {"type": "cp", "value": 143},
+    "centipawn_loss": 284,
+    "best_win_probability": 0.628675,
+    "played_win_probability": 0.373045,
+    "win_probability_loss": 0.25563,
+    "candidate_moves": [
+        {
+            "move": "Nf6",
+            "evaluation": 1.43,
+            "score": {"type": "cp", "value": 143},
+        },
+        {
+            "move": "Bb4+",
+            "evaluation": 0.33,
+            "score": {"type": "cp", "value": 33},
+        },
+    ],
 }
 
 
@@ -101,6 +135,196 @@ def test_groq_provider_uses_chat_completions_and_environment_key(monkeypatch):
     assert captured["request"]["model"] == "test-model"
     assert captured["request"]["max_completion_tokens"] == 180
     assert api_key not in str(captured["request"])
+
+
+def _game_prompt_packet():
+    pgn = (
+        '[Event "Full game"]\n[White "Alice"]\n[Black "Bob"]\n\n'
+        "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 *"
+    )
+    moves = []
+    for ply_number in range(1, 31):
+        classification = (
+            "Brilliant" if ply_number == 1
+            else "Mistake" if ply_number == 6
+            else "Good"
+        )
+        move = {
+            "move_id": f"M{ply_number:03d}",
+            "ply_index": ply_number,
+            "move_number": (ply_number + 1) // 2,
+            "player": "White" if ply_number % 2 else "Black",
+            "played_move": "e4",
+            "classification": classification,
+            "should_explain": ply_number in {1, 6},
+            "fen": "fen-" + ("x" * 80),
+            "selection_reasons": ["Move selected for explanation"],
+            "selection_priority": 100,
+            "engine_best_move": "Nf3",
+            "centipawn_loss": 45,
+            "win_probability_loss": 0.08,
+            "best_win_probability": 0.55,
+            "played_win_probability": 0.47,
+            "score_before": {"type": "cp", "value": 20},
+            "score_after": {"type": "cp", "value": -25},
+            "score_after_best": {"type": "cp", "value": 20},
+            "second_best_score": {"type": "cp", "value": 10},
+            "mate_loss": None,
+            "brilliant_evidence": {
+                "verified": classification == "Brilliant",
+                "reasons": ["Verified tactical resource"],
+            },
+            "candidate_moves": [
+                {
+                    "move": "Nf3",
+                    "evaluation": 0.2,
+                    "score": {"type": "cp", "value": 20},
+                },
+                {
+                    "move": "d4",
+                    "evaluation": 0.1,
+                    "score": {"type": "cp", "value": 10},
+                },
+            ],
+            "available_principal_variations": {
+                "Nf3": ["Nf3", "Nc6", "Bb5"],
+            },
+        }
+        if ply_number == 6:
+            move["mate_loss"] = {
+                "played": -3,
+                "best": None,
+                "played_distance": 3,
+                "best_distance": None,
+            }
+        moves.append(move)
+
+    return build_review_packet(
+        {
+            "game_id": "game-1",
+            "white_player": "Alice",
+            "black_player": "Bob",
+            "me": "Alice",
+            "my_colour": "White",
+            "result": "*",
+        },
+        pgn,
+        moves,
+        review_id="review-123",
+    )
+
+
+def test_game_prompt_uses_compact_projection_and_one_groq_request(monkeypatch):
+    captured = {}
+    raw_response = '{"choices":[{"message":{"content":"{}"}}]}'
+
+    class RawResponse:
+        text = raw_response
+
+        def raise_for_status(self):
+            return None
+
+    def mock_post(url, *, json, headers, timeout):
+        captured["call_count"] = captured.get("call_count", 0) + 1
+        captured.update(url=url, request=json, headers=headers, timeout=timeout)
+        return RawResponse()
+
+    packet = _game_prompt_packet()
+    original_packet = copy.deepcopy(packet)
+    monkeypatch.setattr("core.llm_explainer.requests.post", mock_post)
+    monkeypatch.setenv("CHESSMENTOR_LLM_ENABLED", "true")
+    monkeypatch.setenv("CHESSMENTOR_LLM_PROVIDER", "groq")
+    monkeypatch.setenv("GROQ_API_KEY", "test-groq-secret")
+    monkeypatch.setenv("CHESSMENTOR_GROQ_MODEL", "test-model")
+
+    assert generate_game_response(packet) == raw_response
+    assert captured["url"] == (
+        "https://api.groq.com/openai/v1/chat/completions"
+    )
+    assert captured["request"]["model"] == "test-model"
+    assert captured["request"]["stream"] is False
+    assert captured["call_count"] == 1
+    assert captured["request"]["max_completion_tokens"] >= 360
+    assert "1. e4 e5" in captured["request"]["messages"][1]["content"]
+    assert "chronological game order" in (
+        captured["request"]["messages"][0]["content"]
+    )
+    system_prompt = captured["request"]["messages"][0]["content"]
+    assert "score.value is in centipawns when score.type is cp" in system_prompt
+    assert "candidate_moves[].evaluation is in pawns" in system_prompt
+    assert "centipawn_loss is in centipawns" in system_prompt
+    assert "fractions from 0 to 1" in system_prompt
+    assert (
+        "player whose move is being explained, and win probabilities are "
+        "for that same player"
+        in system_prompt
+    )
+    assert "A position evaluation describes the position" in system_prompt
+    assert (
+        "centipawn_loss is the evaluation lost by choosing the played move"
+        in system_prompt
+    )
+    assert (
+        "win-probability loss is the change in winning probability"
+        in system_prompt
+    )
+    assert "Never label a pawn-unit value as centipawns" in system_prompt
+    assert (
+        "Prefer qualitative explanations; quote numerical evaluations only "
+        "when useful and with the correct units"
+    ) in system_prompt
+    assert "test-groq-secret" not in str(captured["request"])
+    assert packet == original_packet
+
+    prompt_content = captured["request"]["messages"][1]["content"]
+    prompt_packet = json.loads(prompt_content.split("\n", 1)[1])
+    original_size = len(json.dumps(
+        packet,
+        ensure_ascii=True,
+        separators=(",", ":"),
+    ))
+    compact_size = len(json.dumps(
+        prompt_packet,
+        ensure_ascii=True,
+        separators=(",", ":"),
+    ))
+    assert compact_size < original_size * 0.4
+    assert prompt_packet["game"]["pgn"] == packet["game"]["pgn"]
+    assert tuple(prompt_packet["move_classifications"]) == (
+        CLASSIFICATION_CATEGORIES
+    )
+    assert prompt_packet["move_classifications"]["Great"] == []
+    assert prompt_packet["move_classifications"]["Blunder"] == []
+    assert [
+        (member["move_id"], member["ply_number"])
+        for member in prompt_packet["move_classifications"]["Good"]
+    ] == [
+        (f"M{ply:03d}", ply)
+        for ply in range(2, 31)
+        if ply != 6
+    ]
+
+    requested = prompt_packet["explanation_requests"]
+    assert [
+        (move["move_id"], move["ply_number"])
+        for move in requested
+    ] == [("M001", 1), ("M006", 6)]
+    assert len(requested) == 2
+    assert "stockfish_data" not in prompt_packet
+    assert "position_fen" not in str(prompt_packet)
+    assert "selection_priority" not in str(prompt_packet)
+    assert "depth" not in str(prompt_packet)
+    brilliant_evidence = requested[0]["stockfish_evidence"]
+    assert brilliant_evidence["brilliant_evidence"]["verified"] is True
+    assert brilliant_evidence["candidate_moves"]
+    assert brilliant_evidence["principal_variations"] == [
+        ["Nf3", "Nc6", "Bb5"],
+    ]
+    mistake_evidence = requested[1]["stockfish_evidence"]
+    assert mistake_evidence["score_before"] == {"type": "cp", "value": 20}
+    assert mistake_evidence["score_after"] == {"type": "cp", "value": -25}
+    assert mistake_evidence["mate_loss"]["played"] == -3
+    assert "score_after_best" not in mistake_evidence
 
 
 def test_groq_without_key_or_model_uses_offline_fallback(monkeypatch, caplog):
@@ -244,6 +468,231 @@ def test_missing_pv_rejects_unverified_line_and_capture():
     )
 
 
+def test_scholars_mate_m006_mating_threat_is_verified_from_stockfish_pv():
+    position_fen = (
+        "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/"
+        "RNB1K1NR b KQkq - 3 3"
+    )
+    context = {
+        "fen": position_fen,
+        "position_fen": position_fen,
+        "played_move": "Nf6",
+        "engine_best_move": "g6",
+        "evaluation_perspective": "Black",
+        "evaluation_after": {"type": "mate", "value": -1},
+        "win_probability_loss": 0.5330902822991305,
+        "best_win_probability": 0.5330902822991305,
+        "played_win_probability": 0.0,
+        "candidate_moves": [
+            {"move": "g6"},
+            {"move": "Qe7"},
+        ],
+        "principal_variations_source": "Stockfish",
+        "principal_variations": {
+            "Nf6": ["Nf6", "Qxf7#"],
+            "g6": [
+                "g6",
+                "Qf3",
+                "Nf6",
+                "Ne2",
+                "Bg7",
+                "d3",
+                "O-O",
+                "Bb3",
+                "Na5",
+                "h3",
+                "Nxb3",
+                "axb3",
+                "d5",
+                "Bg5",
+                "d4",
+            ],
+        },
+    }
+
+    assert explanation_is_consistent(
+        "Black's move fails to address White's immediate mating threat on f7.",
+        context,
+    )
+
+    lesson_context = {
+        key: value
+        for key, value in context.items()
+        if key not in {"position_fen", "principal_variations_source"}
+    }
+    lesson_context.update({
+        "recommended_move": "g6",
+        "classification": "Blunder",
+    })
+    lesson_context["principal_variations"] = {
+        "played_move": {
+            "source": "Stockfish",
+            "moves": ["Nf6", "Qxf7#"],
+        },
+        "recommended_move": {
+            "source": "Stockfish",
+            "moves": ["g6", "Qf3", "Nf6"],
+        },
+        "engine_best_move": {
+            "source": "Stockfish",
+            "moves": ["g6", "Qf3", "Nf6"],
+        },
+    }
+    assert explanation_is_consistent(
+        "Black's 3...Nf6 is a blunder because it fails to address White's "
+        "immediate mating threat on f7. Stockfish shows the best move was "
+        "3...g6, which would have kept the position balanced with a win "
+        "probability of about 53%. By playing 3...Nf6, Black allowed "
+        "4.Qxf7# and the engine records a loss of the game (mate in 1).",
+        lesson_context,
+    )
+
+
+def _m006_threat_context(principal_variations, *, trusted=False):
+    fen = (
+        "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/"
+        "RNB1K1NR b KQkq - 3 3"
+    )
+    context = {
+        "fen": fen,
+        "position_fen": fen,
+        "played_move": "Nf6",
+        "evaluation_perspective": "Black",
+        "evaluation_after": {"type": "mate", "value": -1},
+        "principal_variations": principal_variations,
+    }
+    if trusted:
+        context["principal_variations_source"] = "Stockfish"
+    return context
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "White's immediate mating threat on f7.",
+        "White threatens immediate mate on f7.",
+        "White threatens checkmate at f7.",
+        "White has a mate threat on f7.",
+    ],
+)
+def test_mating_threat_wording_requires_matching_side_and_square(claim):
+    context = _m006_threat_context(
+        {"Nf6": ["Nf6", "Qxf7#"]},
+        trusted=True,
+    )
+
+    assert explanation_is_consistent(claim, context)
+
+
+def test_mating_threat_with_wrong_square_or_side_is_rejected():
+    context = _m006_threat_context(
+        {"Nf6": ["Nf6", "Qxf7#"]},
+        trusted=True,
+    )
+
+    assert not explanation_is_consistent(
+        "White threatens immediate mate on h7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Black threatens immediate mate on f7.",
+        context,
+    )
+
+
+def test_supported_mating_threat_does_not_authorize_another_claim():
+    context = _m006_threat_context(
+        {"Nf6": ["Nf6", "Qxf7#"]},
+        trusted=True,
+    )
+
+    assert not explanation_is_consistent(
+        "White has an immediate mating threat on f7. "
+        "Black threatens immediate mate on f7.",
+        context,
+    )
+
+
+def test_mating_threat_with_conflicting_squares_is_rejected():
+    context = _m006_threat_context(
+        {"Nf6": ["Nf6", "Qxf7#"]},
+        trusted=True,
+    )
+
+    assert not explanation_is_consistent(
+        "White has an immediate mating threat on f7 and h7.",
+        context,
+    )
+
+
+def test_immediate_mating_threat_without_supporting_pv_is_rejected():
+    context = {
+        "fen": (
+            "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/"
+            "RNB1K1NR b KQkq - 3 3"
+        ),
+        "played_move": "Nf6",
+        "principal_variations": {},
+    }
+
+    assert not explanation_is_consistent(
+        "White has an immediate mating threat on f7.",
+        context,
+    )
+
+
+def test_raw_pv_without_stockfish_provenance_is_rejected():
+    context = _m006_threat_context({"Nf6": ["Nf6", "Qxf7#"]})
+
+    assert not explanation_is_consistent(
+        "White has an immediate mating threat on f7.",
+        context,
+    )
+
+
+@pytest.mark.parametrize(
+    "principal_variations",
+    [
+        {"Nf6": ["Nf6", "Qxf6#"]},
+        {"g6": ["g6", "Qf3", "Nf6", "Ne2", "Bg7"]},
+    ],
+)
+def test_illegal_or_unrelated_pv_does_not_verify_mating_threat(
+    principal_variations,
+):
+    context = {
+        "position_fen": (
+            "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/"
+            "RNB1K1NR b KQkq - 3 3"
+        ),
+        "played_move": "Nf6",
+        "principal_variations_source": "Stockfish",
+        "principal_variations": principal_variations,
+    }
+
+    assert not explanation_is_consistent(
+        "White has an immediate mating threat on f7.",
+        context,
+    )
+
+
+def test_legal_pv_that_does_not_reach_mate_does_not_verify_threat():
+    context = {
+        "position_fen": (
+            "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/"
+            "RNB1K1NR b KQkq - 3 3"
+        ),
+        "played_move": "Nf6",
+        "principal_variations_source": "Stockfish",
+        "principal_variations": {"Nf6": ["Nf6", "Qe2"]},
+    }
+
+    assert not explanation_is_consistent(
+        "White has an immediate mating threat on f7.",
+        context,
+    )
+
+
 def test_capture_claim_must_match_the_move_that_captures():
     context = {
         "played_move": "Bxf7+",
@@ -361,6 +810,301 @@ def test_validator_rejects_reclassified_moves_and_new_numeric_evaluations():
     )
     assert not explanation_is_consistent(
         "The evaluation is +3.2 pawns.",
+        context,
+    )
+
+
+@pytest.mark.parametrize(
+    "explanation",
+    [
+        "Qxh3 loses 284 cp.",
+        "Qxh3 loses 2.84 pawns.",
+        "The evaluation before Qxh3 was +1.43 pawns.",
+        "The evaluation after Qxh3 is -141 cp.",
+        "The evaluation after Qxh3 is -1.41 pawns.",
+        "Nf6 keeps Black's evaluation at +1.43 pawns.",
+        "White has the advantage at -1.41 pawns.",
+        "Win probability falls from 63% to 37%.",
+        "Win probability loss is 25.6%.",
+        "Win probability loss is 0.26.",
+    ],
+)
+def test_validator_accepts_numerical_claims_supported_by_stockfish(
+    explanation,
+):
+    assert explanation_is_consistent(explanation, NUMERIC_CONTEXT)
+
+
+@pytest.mark.parametrize(
+    "explanation",
+    [
+        "Qxh3 loses 285 cp.",
+        "Nf6 has an evaluation of +1.43 cp.",
+        "Qxh3 has an evaluation of +1.43 pawns.",
+        "The evaluation before Qxh3 was -1.41 pawns.",
+        "The evaluation after Qxh3 was +1.43 pawns.",
+        "The evaluation is +3.2 pawns.",
+        "White has the advantage at +1.43 pawns.",
+        "Win probability falls from 37% to 63%.",
+        "Win probability drops by 40%.",
+        "White's win probability is 63%.",
+        "White's win probability falls from 63% to 37%.",
+    ],
+)
+def test_validator_rejects_unsupported_numerical_claims(explanation):
+    assert not explanation_is_consistent(explanation, NUMERIC_CONTEXT)
+
+
+def test_validator_requires_evaluation_perspective_and_matching_side():
+    context = {
+        **NUMERIC_CONTEXT,
+        "evaluation_perspective": "Invalid",
+    }
+
+    assert not explanation_is_consistent(
+        "Nf6 keeps the evaluation at +1.43 pawns.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "White's evaluation after Nf6 is +1.43 pawns.",
+        NUMERIC_CONTEXT,
+    )
+
+
+def test_validator_does_not_read_decimal_evaluation_as_move_number():
+    context = {
+        **NUMERIC_CONTEXT,
+        "evaluation_before": {"type": "cp", "value": 257},
+    }
+
+    assert explanation_is_consistent(
+        "The position evaluation before the move was +2.57 pawns.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "The position evaluation before the move was +2.57.",
+        context,
+    )
+
+
+def test_validator_rejects_probability_claim_without_probability_evidence():
+    context = {
+        **NUMERIC_CONTEXT,
+        "best_win_probability": None,
+        "played_win_probability": None,
+        "win_probability_loss": None,
+    }
+
+    assert not explanation_is_consistent(
+        "Win probability is 63%.",
+        context,
+    )
+
+    incomplete_context = {
+        **NUMERIC_CONTEXT,
+        "best_win_probability": None,
+    }
+    assert not explanation_is_consistent(
+        "Win probability is 37%.",
+        incomplete_context,
+    )
+
+
+def test_validator_binds_position_evaluations_to_their_evidence_field():
+    assert not explanation_is_consistent(
+        "The evaluation after the played move is +1.43 pawns.",
+        NUMERIC_CONTEXT,
+    )
+    assert not explanation_is_consistent(
+        "The position evaluation is +1.43 pawns.",
+        NUMERIC_CONTEXT,
+    )
+
+    best_only_context = {
+        **NUMERIC_CONTEXT,
+        "evaluation_after_best": None,
+    }
+    assert explanation_is_consistent(
+        "Nf6 keeps Black's evaluation at +1.43 pawns.",
+        best_only_context,
+    )
+
+    conflicting_best_context = {
+        **NUMERIC_CONTEXT,
+        "candidate_moves": [
+            {
+                **NUMERIC_CONTEXT["candidate_moves"][0],
+                "evaluation": 0.33,
+            },
+            NUMERIC_CONTEXT["candidate_moves"][1],
+        ],
+    }
+    assert not explanation_is_consistent(
+        "Nf6 keeps Black's evaluation at +1.43 pawns.",
+        conflicting_best_context,
+    )
+
+    malformed_after_context = {
+        **NUMERIC_CONTEXT,
+        "evaluation_after": {"type": "cp", "value": "-141"},
+    }
+    assert not explanation_is_consistent(
+        "The evaluation after Qxh3 is -141 cp.",
+        malformed_after_context,
+    )
+
+
+def test_validator_scopes_each_evaluation_claim_to_its_own_clause():
+    assert not explanation_is_consistent(
+        "The evaluation after the move is +1.43 pawns, while the best "
+        "evaluation is +1.43 pawns.",
+        NUMERIC_CONTEXT,
+    )
+    assert explanation_is_consistent(
+        "The evaluation before Qxh3 was +1.43 pawns and the evaluation "
+        "after Qxh3 was -1.41 pawns.",
+        NUMERIC_CONTEXT,
+    )
+
+
+def test_validator_checks_each_probability_range_independently():
+    assert not explanation_is_consistent(
+        "Win probability falls from 63% to 37%, then from 37% to 63%.",
+        NUMERIC_CONTEXT,
+    )
+
+
+def test_validator_rejects_unquantified_contradictory_advantage_claim():
+    context = {
+        "evaluation_perspective": "Black",
+        "played_move": "e4",
+        "engine_best_move": "d4",
+        "evaluation_before": {"type": "cp", "value": 143},
+        "evaluation_after": None,
+        "evaluation_after_best": {"type": "cp", "value": 143},
+        "candidate_moves": [],
+    }
+
+    assert not explanation_is_consistent(
+        "Black's evaluation before e4 is +1.43 pawns, but White is up.",
+        context,
+    )
+
+
+def test_validator_treats_zero_evaluation_as_equal():
+    context = {
+        "evaluation_perspective": "Black",
+        "played_move": "e4",
+        "engine_best_move": "d4",
+        "evaluation_before": {"type": "cp", "value": 0},
+        "evaluation_after": None,
+        "evaluation_after_best": None,
+        "candidate_moves": [],
+    }
+
+    assert not explanation_is_consistent(
+        "White has the advantage at 0 pawns.",
+        context,
+    )
+
+
+def test_validator_accepts_unique_single_field_advantage_evidence():
+    white_context = {
+        "evaluation_perspective": "White",
+        "played_move": "e4",
+        "engine_best_move": "d4",
+        "evaluation_before": {"type": "cp", "value": 143},
+        "evaluation_after": None,
+        "evaluation_after_best": None,
+        "candidate_moves": [],
+    }
+    black_negative_context = {
+        **white_context,
+        "evaluation_perspective": "Black",
+        "evaluation_before": {"type": "cp", "value": -143},
+    }
+
+    assert explanation_is_consistent(
+        "White has the advantage at +1.43 pawns.",
+        white_context,
+    )
+    assert explanation_is_consistent(
+        "White has the advantage at -1.43 pawns.",
+        black_negative_context,
+    )
+
+
+def test_validator_binds_probabilities_to_best_and_played_move_labels():
+    assert explanation_is_consistent(
+        "Win probability is 63% for the best move and 37% for the played move.",
+        NUMERIC_CONTEXT,
+    )
+    assert not explanation_is_consistent(
+        "Win probability is 37% for the best move and 63% for the played move.",
+        NUMERIC_CONTEXT,
+    )
+
+
+def test_validator_checks_percentages_after_a_valid_probability_range():
+    assert not explanation_is_consistent(
+        "Win probability falls from 63% to 37%, then reaches 99%.",
+        NUMERIC_CONTEXT,
+    )
+
+
+def test_validator_rejects_probability_ranges_with_mixed_units():
+    context = {
+        **NUMERIC_CONTEXT,
+        "best_win_probability": 0.63,
+        "played_win_probability": 0.0037,
+        "win_probability_loss": 0.6263,
+    }
+
+    assert not explanation_is_consistent(
+        "Win probability falls from 63% to 0.37.",
+        context,
+    )
+    assert explanation_is_consistent(
+        "Win probability falls from 0.63 to 0.37.",
+        NUMERIC_CONTEXT,
+    )
+
+
+def test_validator_rejects_explicit_advantage_for_wrong_player():
+    assert not explanation_is_consistent(
+        "White is up in the evaluation at +1.43 pawns.",
+        NUMERIC_CONTEXT,
+    )
+
+
+@pytest.mark.parametrize("qualifier", ["roughly", "approximately", "about"])
+def test_validator_accepts_qualified_supported_centipawn_loss(qualifier):
+    assert explanation_is_consistent(
+        f"Qxh3 loses {qualifier} 284 cp.",
+        NUMERIC_CONTEXT,
+    )
+
+    assert not explanation_is_consistent(
+        f"Qxh3 loses {qualifier} 285 cp.",
+        NUMERIC_CONTEXT,
+    )
+
+
+def test_validator_rejects_loss_attributed_to_a_different_move():
+    assert not explanation_is_consistent(
+        "Nf6 loses 284 cp.",
+        NUMERIC_CONTEXT,
+    )
+
+
+def test_validator_rejects_contradictory_probability_evidence():
+    context = {
+        **NUMERIC_CONTEXT,
+        "win_probability_loss": 0.8,
+    }
+
+    assert not explanation_is_consistent(
+        "Win probability is 63%.",
         context,
     )
 
@@ -538,6 +1282,67 @@ def test_disabled_llm_uses_rule_based_explanation(monkeypatch):
 
     assert "developing your knight" in explanation
     assert "Stockfish's strongest candidate is e4" in explanation
+
+
+def test_disabled_llm_reports_offline_explanation_source(monkeypatch):
+    def unexpected_llm_call(context):
+        raise AssertionError("LLM should not be called when disabled")
+
+    monkeypatch.setenv("CHESSMENTOR_LLM_ENABLED", "false")
+    monkeypatch.setattr(
+        "core.explainer.generate_explanation",
+        unexpected_llm_call,
+    )
+
+    explanation, source = explain_move_with_source(
+        chess.Board(),
+        "Nf3",
+        "e4",
+        context=LESSON_CONTEXT,
+    )
+
+    assert source == "offline"
+    assert "developing your knight" in explanation
+    assert "Stockfish's strongest candidate is e4" in explanation
+
+
+def test_accepted_provider_explanation_reports_configured_source(monkeypatch):
+    monkeypatch.setenv("CHESSMENTOR_LLM_ENABLED", "true")
+    monkeypatch.setenv("CHESSMENTOR_LLM_PROVIDER", "groq")
+    monkeypatch.setattr(
+        "core.explainer.generate_explanation",
+        lambda context: "Develop your knight.",
+    )
+
+    explanation, source = explain_move_with_source(
+        chess.Board(),
+        "Nf3",
+        "e4",
+        context=LESSON_CONTEXT,
+    )
+
+    assert source == "groq"
+    assert explanation.startswith("Develop your knight.")
+
+
+def test_rejected_provider_explanation_reports_offline_source(monkeypatch):
+    monkeypatch.setenv("CHESSMENTOR_LLM_ENABLED", "true")
+    monkeypatch.setenv("CHESSMENTOR_LLM_PROVIDER", "groq")
+    monkeypatch.setattr(
+        "core.explainer.generate_explanation",
+        lambda context: "Qh5 attacks the king.",
+    )
+
+    explanation, source = explain_move_with_source(
+        chess.Board(),
+        "Nf3",
+        "e4",
+        context=LESSON_CONTEXT,
+    )
+
+    assert source == "offline"
+    assert "developing your knight" in explanation
+    assert "Qh5 attacks the king" not in explanation
 
 
 def test_failed_llm_uses_rule_based_fallback(monkeypatch):
