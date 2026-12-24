@@ -1,0 +1,1334 @@
+[
+  {
+    "id": "double_attack",
+    "name": "Double attack",
+    "category": "core_tactics",
+    "definition": "One move creates or attacks two distinct targets or threats; it is not necessary for the threats to be completely unanswerable.",
+    "recognition_conditions": [
+      "The move creates at least two distinct threats",
+      "The targets or threats are identifiable as separate consequences of the same move"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["fork", "overload", "double_check"],
+      "often_combines_with": ["removal_of_defender", "deflection"],
+      "distinct_from": ["fork", "pin", "skewer"]
+    },
+    "common_misidentifications": [
+      "Calling every sequence with two threats a fork",
+      "Classifying a simple one-target threat as a double attack"
+    ],
+    "explanation_guidance":     "Name both targets and explain how the move attacks or threatens each one."
+  },
+  {
+    "id": "fork",
+    "name": "Fork",
+    "category": "core_tactics",
+    "definition": "One piece simultaneously attacks two or more targets, often forcing a material or positional concession.",
+    "recognition_conditions": [
+      "A single piece attacks at least two targets",
+      "The targets may be pieces, pawns, squares, or other tactical objects"
+    ],
+    "relationships": {
+      "subtype_of": ["double_attack"],
+      "related_to": [],
+      "often_combines_with": ["discovered_attack", "zwischenzug"],
+      "distinct_from": ["double_attack", "pin", "skewer"]
+    },
+    "common_misidentifications": [
+      "Calling every double attack a fork",
+      "Calling an ordinary simultaneous exchange a fork",
+      "Ignoring the need for one piece to create the attack"
+    ],
+    "explanation_guidance": "Name the forking piece and each target, and explain the concrete consequence of having to defend both."
+  },
+  {
+    "id": "pin",
+    "name": "Pin",
+    "category": "core_tactics",
+    "definition": "A line piece attacks a piece that cannot move safely because moving would expose a more important target behind it.",
+    "recognition_conditions": [
+      "A slider attacks along an occupied rank, file, or diagonal",
+      "A movable intermediate piece shields a more valuable piece or the king"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["relative_pin", "absolute_pin", "skewer", "x_ray_attack"],
+      "often_combines_with": ["battery", "clearance", "zugzwang"],
+      "distinct_from": ["skewer", "interference"]
+    },
+    "common_misidentifications": [
+      "Calling every restricted piece pinned",
+      "Labeling a relative pin absolute",
+      "Confusing a pin with a skewer"
+    ],
+    "explanation_guidance": "Identify the attacking line, pinned piece, target behind it, and what becomes exposed if the piece moves."
+  },
+  {
+    "id": "relative_pin",
+    "name": "Relative pin",
+    "category": "core_tactics",
+    "definition": "A piece is restricted because moving it would expose a more valuable piece or objective, although the move is legally possible.",
+    "recognition_conditions": [
+      "The pinned piece can legally move",
+      "Moving it exposes material or a tactical objective worth more than the current constraint"
+    ],
+    "relationships": {
+      "subtype_of": ["pin"],
+      "related_to": [],
+      "often_combines_with": ["zugzwang", "overload"],
+      "distinct_from": ["absolute_pin"]
+    },
+    "common_misidentifications": [
+      "Calling a relative pin absolute",
+      "Ignoring that the pinned piece may sometimes move if the exchange is favorable"
+    ],
+    "explanation_guidance": "Explain that the move is legal but unfavorable because of the exposure behind the pinned piece."
+  },
+  {
+    "id": "absolute_pin",
+    "name": "Absolute pin",
+    "category": "core_tactics",
+    "definition": "A piece is pinned against the king and cannot legally move off the attacking line.",
+    "recognition_conditions": [
+      "The pinned piece lies between an enemy slider and the king",
+      "Moving it would leave the king in check"
+    ],
+    "relationships": {
+      "subtype_of": ["pin"],
+      "related_to": ["x_ray_attack", "battery"],
+      "often_combines_with": ["zugzwang", "overload"],
+      "distinct_from": ["relative_pin"]
+    },
+    "common_misidentifications": [
+      "Calling any restriction absolute",
+      "Identifying a pin to a queen or rook as absolute when the king is not behind it"
+    ],
+    "explanation_guidance": "State that the piece cannot move because doing so would expose the king."
+  },
+  {
+    "id": "skewer",
+    "name": "Skewer",
+    "category": "core_tactics",
+    "definition": "A line piece attacks a more valuable piece in front of a less valuable piece, forcing the front piece to move and exposing the rear target.",
+    "recognition_conditions": [
+      "Two targets lie on the same rank, file, or diagonal",
+      "The more valuable target is directly in front of the less valuable target"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["pin", "x_ray_attack", "battery"],
+      "often_combines_with": ["clearance", "discovered_attack"],
+      "distinct_from": ["pin"]
+    },
+    "common_misidentifications": [
+      "Calling every pin a skewer",
+      "Treating any line attack with two targets as a skewer"
+    ],
+    "explanation_guidance": "Name the front and rear targets and explain why the front piece must move."
+  },
+  {
+    "id": "discovered_attack",
+    "name": "Discovered attack",
+    "category": "core_tactics",
+    "definition": "A piece moves away and reveals an attack by a friendly slider or other line piece.",
+    "recognition_conditions": [
+      "A moving piece vacates a line",
+      "Another friendly piece immediately attacks a target along that line"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["clearance", "battery"],
+      "often_combines_with": ["fork", "double_check", "skewer"],
+      "distinct_from": ["clearance", "double_check"]
+    },
+    "common_misidentifications": [
+      "Calling an ordinary line opening discovered attack when no target is attacked",
+      "Calling every attack revealed by movement discovered"
+    ],
+    "explanation_guidance": "Name the moving piece, the revealed attacker, and the target receiving the attack."
+  },
+  {
+    "id": "double_check",
+    "name": "Double check",
+    "category": "core_tactics",
+    "definition": "A move gives check with two friendly pieces at once, so the king must move and cannot normally block or capture a single checker.",
+    "recognition_conditions": [
+      "The moved piece checks the king",
+      "The move simultaneously reveals a check from another friendly piece"
+    ],
+    "relationships": {
+      "subtype_of": ["discovered_attack", "double_attack"],
+      "related_to": ["discovered_attack", "fork"],
+      "often_combines_with": ["windmill", "mating_combination"],
+      "distinct_from": ["discovered_attack"]
+    },
+    "common_misidentifications": [
+      "Calling a normal check double check",
+      "Using double check terminology when only one piece attacks the king"
+    ],
+    "explanation_guidance": "Identify both check sources and explain why the king generally must move."
+  },
+  {
+    "id": "decoy",
+    "name": "Decoy",
+    "category": "core_tactics",
+    "definition": "A threat or sacrifice lures a target onto a worse square.",
+    "recognition_conditions": [
+      "The target is forced or strongly induced to move to a specified square",
+      "The resulting position enables mate or material gain"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["deflection", "attraction", "mating_sacrifice"],
+      "often_combines_with": ["sacrifice", "removal_of_defender"],
+      "distinct_from": ["deflection", "attraction"]
+    },
+    "common_misidentifications": [
+      "Using decoy for every forced piece move",
+      "Confusing decoy with deflection of a defender"
+    ],
+    "explanation_guidance": "Name the target, destination square, and the tactical consequence of arriving there."
+  },
+  {
+    "id": "deflection",
+    "name": "Deflection",
+    "category": "core_tactics",
+    "definition": "A piece is forced or induced to leave a defensive duty or important square.",
+    "recognition_conditions": [
+      "The target has a clear defensive role",
+      "A threat makes leaving that role favorable for the attacker"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["decoy", "attraction", "removal_of_defender"],
+      "often_combines_with": ["double_attack", "mating_combination"],
+      "distinct_from": ["decoy", "attraction", "removal_of_defender"]
+    },
+    "common_misidentifications": [
+      "Calling a sacrifice that attracts a piece deflection",
+      "Calling ordinary capture removal of defender deflection"
+    ],
+    "explanation_guidance": "Identify the former defensive duty and what becomes exposed after the deflection."
+  },
+  {
+    "id": "attraction",
+    "name": "Attraction",
+    "category": "core_tactics",
+    "definition": "A king or piece is drawn to a square where it is tactically worse off.",
+    "recognition_conditions": [
+      "The target is induced toward a concrete square",
+      "The destination enables mate, a pin, or material gain"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["decoy", "deflection", "mating_sacrifice"],
+      "often_combines_with": ["sacrifice", "zugzwang"],
+      "distinct_from": ["decoy", "deflection"]
+    },
+    "common_misidentifications": [
+      "Calling any forced move attraction",
+      "Using attraction where the target is only leaving a defensive task"
+    ],
+    "explanation_guidance": "State the attraction target, destination square, and tactical result."
+  },
+  {
+    "id": "overload",
+    "name": "Overload",
+    "category": "core_tactics",
+    "definition": "One defender has two or more important tasks and cannot satisfy them all after an extra threat.",
+    "recognition_conditions": [
+      "A piece or square performs multiple defensive functions",
+      "A threat prevents the defender from maintaining one of those functions"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["deflection", "removal_of_defender", "zugzwang"],
+      "often_combines_with": ["double_attack", "deflection"],
+      "distinct_from": ["deflection", "removal_of_defender"]
+    },
+    "common_misidentifications": [
+      "Calling every defender overloaded",
+      "Ignoring whether the defender can perform multiple duties simultaneously"
+    ],
+    "explanation_guidance": "List the defender's two duties and identify which duty becomes impossible to maintain."
+  },
+  {
+    "id": "removal_of_defender",
+    "name": "Removal of defender",
+    "category": "core_tactics",
+    "definition": "A key defensive piece is captured, diverted, or otherwise made unavailable, exposing the original target.",
+    "recognition_conditions": [
+      "A named piece has a concrete defensive role",
+      "Removing or neutralizing it creates mate or material loss"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["deflection", "decoy", "overload"],
+      "often_combines_with": ["mating_sacrifice", "clearance_sacrifice"],
+      "distinct_from": ["deflection", "overload"]
+    },
+    "common_misidentifications": [
+      "Calling every capture removal of defender",
+      "Ignoring whether the removed piece actually had a key defensive duty"
+    ],
+    "explanation_guidance": "Name the defender, explain its defensive duty, and describe what becomes exposed after it is removed."
+  },
+  {
+    "id": "interference",
+    "name": "Interference",
+    "category": "core_tactics",
+    "definition": "A piece interrupts an enemy or defensive line by occupying a square on that line.",
+    "recognition_conditions": [
+      "A line connects a defender or slider to a key target",
+      "A piece temporarily occupies or cuts that line"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["clearance", "pin"],
+      "often_combines_with": ["zugzwang", "battery"],
+      "distinct_from": ["pin", "skewer", "clearance"]
+    },
+    "common_misidentifications": [
+      "Calling every line-blocking move interference",
+      "Confusing interference with removing the blocker"
+    ],
+    "explanation_guidance": "Name the interrupted line and explain why the blocker is tactically effective."
+  },
+  {
+    "id": "x_ray_attack",
+    "name": "X-ray attack",
+    "category": "core_tactics",
+    "definition": "A line piece attacks or protects through an intermediate piece that may be moved or captured.",
+    "recognition_conditions": [
+      "A slider's force extends along a line through an occupied piece",
+      "The line becomes effective immediately or after the intermediate piece moves"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["pin", "skewer", "battery"],
+      "often_combines_with": ["clearance", "interference"],
+      "distinct_from": ["pin"]
+    },
+    "common_misidentifications": [
+      "Calling every pin or skewer an X-ray",
+      "Claiming an X-ray when no same-line effect remains after the blocker moves"
+    ],
+    "explanation_guidance": "Name the rear slider, intermediate piece, and final target behind the line."
+  },
+  {
+    "id": "battery",
+    "name": "Battery",
+    "category": "core_tactics",
+    "definition": "Friendly pieces cooperate on a common line so that their arrangement creates or reinforces a line attack or discovered threat.",
+    "recognition_conditions": [
+      "At least two friendly pieces have a meaningful active arrangement on the same rank, file, or diagonal",
+      "Their arrangement creates, reveals, or supports a line attack"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["pin", "skewer", "x_ray_attack", "discovered_attack"],
+      "often_combines_with": ["discovered_attack", "double_check"],
+      "distinct_from": ["pin", "discovered_attack"]
+    },
+    "common_misidentifications": [
+      "Calling any pair of sliders a battery",
+      "Claiming a battery without a shared active line"
+    ],
+    "explanation_guidance": "Identify the rear and front pieces, shared line, and target."
+  },
+  {
+    "id": "clearance",
+    "name": "Clearance",
+    "category": "core_tactics",
+    "definition": "A piece vacates a square or line so another piece or pawn can use it.",
+    "recognition_conditions": [
+      "The moved piece leaves a relevant square or line",
+      "Another piece or line immediately gains a concrete tactical role"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["discovered_attack", "interference"],
+      "often_combines_with": ["sacrifice", "battery"],
+      "distinct_from": ["discovered_attack"]
+    },
+    "common_misidentifications": [
+      "Calling all development clearance",
+      "Claiming clearance without identifying the square or line activated"
+    ],
+    "explanation_guidance": "Name the vacated square or line and the piece or threat that becomes effective."
+  },
+  {
+    "id": "windmill",
+    "name": "Windmill",
+    "category": "core_tactics",
+    "definition": "A repeating tactical sequence built around alternating discovered checks or checks and uncovered attacks, usually producing recurring material gains.",
+    "recognition_conditions": [
+      "A discovered or line attack creates repeated checks",
+      "The cycle alternates checks or repeated threats with captures or other material gains",
+      "The opponent cannot interrupt the repeating sequence"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["discovered_attack", "double_check"],
+      "often_combines_with": ["skewer"],
+      "distinct_from": ["discovered_attack"]
+    },
+    "common_misidentifications": [
+      "Calling a short discovered attack a windmill",
+      "Calling every repeated check a windmill"
+    ],
+    "explanation_guidance": "Show the repeated sequence and explain why the opponent cannot escape the cycle."
+  },
+  {
+    "id": "sacrifice",
+    "name": "Sacrifice",
+    "category": "sacrifice",
+    "definition": "Material or a piece is deliberately given for a concrete mating, tactical, or strategic compensation.",
+    "recognition_conditions": [
+      "The loss is voluntary rather than an unavoidable blunder",
+      "A concrete continuation provides mate, material recovery, or decisive initiative"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["queen_sacrifice", "exchange_sacrifice", "mating_sacrifice"],
+      "often_combines_with": ["deflection", "clearance", "zwischenzug"],
+      "distinct_from": []
+    },
+    "common_misidentifications": [
+      "Calling an unforced material loss a sacrifice",
+      "Labeling every tactical capture as sacrifice"
+    ],
+    "explanation_guidance": "Identify what is given up and exactly what concrete compensation follows."
+  },
+  {
+    "id": "queen_sacrifice",
+    "name": "Queen sacrifice",
+    "category": "sacrifice",
+    "definition": "The queen is deliberately surrendered for mate, decisive material recovery, or a forced winning structure.",
+    "recognition_conditions": [
+      "The sacrificed unit is the queen",
+      "The resulting forcing line provides concrete compensation"
+    ],
+    "relationships": {
+      "subtype_of": ["sacrifice"],
+      "related_to": ["mating_sacrifice", "decoy", "deflection"],
+      "often_combines_with": ["mating_combination", "zwischenzug"],
+      "distinct_from": ["exchange_sacrifice"]
+    },
+    "common_misidentifications": [
+      "Calling a blundered queen a sacrifice",
+      "Calling every queen loss a queen sacrifice"
+    ],
+    "explanation_guidance": "Explain why the queen is given and show the forced continuation or decisive compensation."
+  },
+  {
+    "id": "exchange_sacrifice",
+    "name": "Exchange sacrifice",
+    "category": "sacrifice",
+    "definition": "A player deliberately gives up an exchange or comparable material value for concrete compensation such as activity, initiative, structure, or a forced tactical result.",
+    "recognition_conditions": [
+      "The mover intentionally accepts material loss in the exchange",
+      "The compensation is concrete through attack, structure, tempo, activity, or forced material recovery"
+    ],
+    "relationships": {
+      "subtype_of": ["sacrifice"],
+      "related_to": ["sacrifice"],
+      "often_combines_with": ["zwischenzug"],
+      "distinct_from": ["sacrifice"]
+    },
+    "common_misidentifications": [
+      "Calling every rook-for-minor-piece exchange a sacrifice",
+      "Ignoring whether compensation is sufficiently concrete"
+    ],
+    "explanation_guidance": "State the material given and the concrete activity, initiative, or recovery gained."
+  },
+  {
+    "id": "deflection_sacrifice",
+    "name": "Deflection sacrifice",
+    "category": "sacrifice",
+    "definition": "Material is surrendered specifically to force a defender away from a defensive duty.",
+    "recognition_conditions": [
+      "The sacrifice forces or induces a named defender to move",
+      "The resulting exposed duty enables mate or material gain"
+    ],
+    "relationships": {
+      "subtype_of": ["sacrifice", "deflection"],
+      "related_to": ["decoy", "removal_of_defender"],
+      "often_combines_with": ["mating_sacrifice", "clearance_sacrifice"],
+      "distinct_from": ["decoy"]
+    },
+    "common_misidentifications": [
+      "Calling any attractive sacrifice deflection",
+      "Ignoring the actual defender duty that is abandoned"
+    ],
+    "explanation_guidance": "Name the sacrificed unit, the defender moved, and the target exposed by its departure."
+  },
+  {
+    "id": "clearance_sacrifice",
+    "name": "Clearance sacrifice",
+    "category": "sacrifice",
+    "definition": "Material is surrendered to vacate a square or line for a stronger friendly piece.",
+    "recognition_conditions": [
+      "The sacrifice removes a unit from a relevant square or line",
+      "The revealed or activated unit immediately produces a tactical result"
+    ],
+    "relationships": {
+      "subtype_of": ["sacrifice", "clearance"],
+      "related_to": ["deflection_sacrifice", "discovered_attack"],
+      "often_combines_with": ["battery", "mating_sacrifice"],
+      "distinct_from": ["deflection_sacrifice"]
+    },
+    "common_misidentifications": [
+      "Calling every sacrifice clearance",
+      "Failing to identify the vacated square or line"
+    ],
+    "explanation_guidance": "State the square or line vacated and the immediate activation produced."
+  },
+  {
+    "id": "greek_gift",
+    "name": "Greek gift sacrifice",
+    "category": "sacrifice",
+    "definition": "A bishop sacrifice on h7 or h2 draws or opens the king and creates a forced mating attack.",
+    "recognition_conditions": [
+      "The bishop sacrifices on h7 or h2",
+      "The king is drawn toward an attacking setup or the pawn shield is opened",
+      "A concrete mating continuation follows"
+    ],
+    "relationships": {
+      "subtype_of": ["deflection_sacrifice", "mating_sacrifice", "sacrifice"],
+      "related_to": ["attraction", "removal_of_defender"],
+      "often_combines_with": ["mating_combination"],
+      "distinct_from": ["attraction"]
+    },
+    "common_misidentifications": [
+      "Calling every bishop sacrifice Greek gift",
+      "Using the term for the same pattern on unrelated squares without a concrete mating attack"
+    ],
+    "explanation_guidance": "Name the sacrificed bishop, king destination or pawn-shield opening, and forcing mating moves."
+  },
+  {
+    "id": "mating_sacrifice",
+    "name": "Mating sacrifice",
+    "category": "sacrifice",
+    "definition": "Material is deliberately given to force checkmate or an unavoidable mating net.",
+    "recognition_conditions": [
+      "The sacrifice is voluntary",
+      "The resulting sequence includes mate or a decisive unavoidable mating threat"
+    ],
+    "relationships": {
+      "subtype_of": ["sacrifice"],
+      "related_to": ["deflection_sacrifice", "clearance_sacrifice", "greek_gift"],
+      "often_combines_with": ["mating_net", "mating_combination"],
+      "distinct_from": ["sacrifice"]
+    },
+    "common_misidentifications": [
+      "Calling a tactical material win mating sacrifice",
+      "Claiming mate without a forced sequence"
+    ],
+    "explanation_guidance": "Show the forced mate sequence and explain how the sacrifice removes or deflects resistance."
+  },
+  {
+    "id": "mating_net",
+    "name": "Mating net",
+    "category": "mating_pattern",
+    "definition": "A position in which checks or threats restrict the king's escape squares and defensive resources, creating a forced or strongly converging mating process.",
+    "recognition_conditions": [
+      "The king has constrained escape squares or a concrete shortage of defenses",
+      "A forcing sequence denies defense or captures",
+      "Mate or an unavoidable continuation remains"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["back_rank_mate", "smothered_mate", "zugzwang"],
+      "often_combines_with": ["deflection", "removal_of_defender"],
+      "distinct_from": []
+    },
+    "common_misidentifications": [
+      "Calling an immediate mate a mating net",
+      "Claiming a net without identifying restricted escape squares"
+    ],
+    "explanation_guidance": "Identify escape squares, blocking pieces, and the first move that closes or fixes the net."
+  },
+  {
+    "id": "back_rank_mate",
+    "name": "Back-rank mate",
+    "category": "mating_pattern",
+    "definition": "A rook or queen mates a king trapped behind its own first or eighth-rank pawns.",
+    "recognition_conditions": [
+      "The king is on the back rank",
+      "Own pawns prevent the king from escaping upward",
+      "A rook or queen controls the mating rank"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["mating_net"],
+      "often_combines_with": ["clearance", "deflection"],
+      "distinct_from": ["smothered_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every rook mate a back-rank mate",
+      "Ignoring whether the king is actually blocked by its own pawns"
+    ],
+    "explanation_guidance": "Name the trapped king, its pawns, and the controlling rook or queen."
+  },
+  {
+    "id": "smothered_mate",
+    "name": "Smothered mate",
+    "category": "mating_pattern",
+    "definition": "A knight delivers checkmate while the king is surrounded by its own pieces and cannot move.",
+    "recognition_conditions": [
+      "The checking piece is a knight",
+      "The king's adjacent squares are occupied or controlled",
+      "The king cannot capture or block the knight effectively"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["fork", "mating_net"],
+      "often_combines_with": ["deflection", "double_check"],
+      "distinct_from": ["back_rank_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every knight mate smothered",
+      "Ignoring the king's surrounding friendly pieces"
+    ],
+    "explanation_guidance": "Show which pieces surround the king and explain why the knight cannot be escaped or captured."
+  },
+  {
+    "id": "anastasia_mate",
+    "name": "Anastasia's mate",
+    "category": "mating_pattern",
+    "definition": "A named mating pattern in which a rook or queen controls a line while a knight or other piece controls the king's edge escape squares.",
+    "recognition_conditions": [
+      "The king is near a board edge",
+      "The knight or named supporting piece controls the relevant edge escape square",
+      "The rook or queen controls the remaining mating line"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["mating_net"],
+      "often_combines_with": ["pin", "deflection"],
+      "distinct_from": ["arabian_mate", "smothered_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every edge knight-rook mate Anastasia",
+      "Missing the exact board-edge and knight-control geometry"
+    ],
+    "explanation_guidance": "Name the controlling rook or queen and the knight-controlled escape square."
+  },
+  {
+    "id": "boden_mate",
+    "name": "Boden's mate",
+    "category": "mating_pattern",
+    "definition": "A named mating pattern in which two bishops control crossing diagonals and restrict a king against a corner or own pieces.",
+    "recognition_conditions": [
+      "Two bishops control the relevant escape diagonals",
+      "The king is restricted by its own pieces or board edges",
+      "No legal block or escape removes both bishop controls"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["battery"],
+      "often_combines_with": ["pin", "removal_of_defender"],
+      "distinct_from": ["anastasia_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every two-bishop mate Boden",
+      "Ignoring the crossing-diagonal geometry"
+    ],
+    "explanation_guidance": "Show both bishops' diagonal control and the king's blocked escapes."
+  },
+  {
+    "id": "arabian_mate",
+    "name": "Arabian mate",
+    "category": "mating_pattern",
+    "definition": "A named mating pattern in which a rook and knight cooperate to trap a king, commonly against a corner.",
+    "recognition_conditions": [
+      "A rook controls the relevant line or rank",
+      "A knight controls the key corner escape square",
+      "The king has no legal capture or block"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["mating_net"],
+      "often_combines_with": ["pin", "deflection"],
+      "distinct_from": ["anastasia_mate", "smothered_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every rook-and-knight mate Arabian",
+      "Ignoring the exact corner and escape-square geometry"
+    ],
+    "explanation_guidance": "Identify the rook line and the knight-controlled corner squares."
+  },
+  {
+    "id": "mating_combination",
+    "name": "Mating combination",
+    "category": "mating_pattern",
+    "definition": "A forced sequence of moves using checks, threats, captures, or sacrifices that ends in mate or an unavoidable mating net.",
+    "recognition_conditions": [
+      "The sequence contains concrete forced replies",
+      "The final position is checkmate or the opponent has no defense against mate"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["mating_net", "double_check", "mating_sacrifice"],
+      "often_combines_with": ["deflection", "clearance", "zwischenzug"],
+      "distinct_from": []
+    },
+    "common_misidentifications": [
+      "Calling every tactical sequence mating combination",
+      "Claiming mate when the opponent has a legal defense"
+    ],
+    "explanation_guidance": "Present the forcing move order and explain why each defense is insufficient."
+  },
+  {
+    "id": "passed_pawn",
+    "name": "Passed pawn",
+    "category": "endgame_and_structural",
+    "definition": "A pawn has no enemy pawn on its file or adjacent files that can stop it from advancing.",
+    "recognition_conditions": [
+      "No opposing pawn stands directly ahead on the file",
+      "No opposing pawn on adjacent files can stop the advance"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["pawn_breakthrough", "zugzwang", "underpromotion"],
+      "often_combines_with": ["underpromotion", "opposition"],
+      "distinct_from": ["pawn_breakthrough"]
+    },
+    "common_misidentifications": [
+      "Calling every advanced pawn passed",
+      "Ignoring enemy pawns on adjacent files"
+    ],
+    "explanation_guidance": "Identify the stopping squares and explain the pawn's promotion threat."
+  },
+  {
+    "id": "pawn_breakthrough",
+    "name": "Pawn breakthrough",
+    "category": "endgame_and_structural",
+    "definition": "A pawn or pawn sequence breaks through opposing pawn structure to create a passed pawn or win a crucial promotion race.",
+    "recognition_conditions": [
+      "Pawn moves remove or bypass opposing pawn structure",
+      "The result is a concrete passed pawn, promotion advantage, or race"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["passed_pawn", "zugzwang"],
+      "often_combines_with": ["deflection"],
+      "distinct_from": ["sacrifice"]
+    },
+    "common_misidentifications": [
+      "Calling every pawn advance a breakthrough",
+      "Ignoring that no passed pawn or promotion race is created"
+    ],
+    "explanation_guidance": "Show the pawn exchange or move sequence and resulting promotion or passed-pawn advantage."
+  },
+  {
+    "id": "opposition",
+    "name": "Opposition",
+    "category": "endgame_and_structural",
+    "definition": "Two kings occupy a position in which one side, usually in a king-and-pawn ending, can use king distance and the move to reserve a key-square or tempo advantage.",
+    "recognition_conditions": [
+      "The kings are separated by a relevant odd or even number of squares according to the opposition type",
+      "The player to move may yield or gain the key-square or tempo",
+      "Direct opposition and distant opposition are distinguished from unrelated diagonal king positions"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["zugzwang", "triangulation", "passed_pawn"],
+      "often_combines_with": ["triangulation"],
+      "distinct_from": ["zugzwang"]
+    },
+    "common_misidentifications": [
+      "Calling any distance of two squares opposition",
+      "Applying standard opposition without checking pawn and king geometry"
+    ],
+    "explanation_guidance": "State the square relationship and which side gains the tempo or penetration."
+  },
+  {
+    "id": "triangulation",
+    "name": "Triangulation",
+    "category": "endgame_and_structural",
+    "definition": "A player uses a three-move or equivalent cycle to lose a tempo and return to the same relevant position with the opponent to move.",
+    "recognition_conditions": [
+      "The relevant position can be reached through a multi-move cycle",
+      "The waiting sequence transfers the move to the opponent at the key position"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["zugzwang", "opposition"],
+      "often_combines_with": ["opposition", "passed_pawn"],
+      "distinct_from": ["zugzwang"]
+    },
+    "common_misidentifications": [
+      "Calling every waiting move triangulation",
+      "Ignoring whether the tempo transfer has a concrete positional consequence"
+    ],
+    "explanation_guidance": "Show the three-square or multi-move cycle and explain how the tempo changes."
+  },
+  {
+    "id": "zugzwang",
+    "name": "Zugzwang",
+    "category": "endgame_and_structural",
+    "definition": "The player to move would prefer to pass but must make a move that worsens the position.",
+    "recognition_conditions": [
+      "Every legal move worsens the position",
+      "The side not to move would preserve a better or equal result",
+      "The position is not merely a generally bad position"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["opposition", "triangulation", "passed_pawn"],
+      "often_combines_with": ["overload", "pin"],
+      "distinct_from": []
+    },
+    "common_misidentifications": [
+      "Calling every bad move position zugzwang",
+      "Ignoring that a player might still have a neutral or improving move"
+    ],
+    "explanation_guidance": "Explain why the obligation to move damages the position and name the key waiting position."
+  },
+  {
+    "id": "fortress",
+    "name": "Fortress",
+    "category": "endgame_and_structural",
+    "definition": "A defensive setup prevents the stronger side from making progress despite a material or positional advantage by closing every penetration route.",
+    "recognition_conditions": [
+      "The weaker side has a durable defensive formation",
+      "The stronger side cannot penetrate or convert its advantage within the relevant continuation"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["opposition", "zugzwang", "passed_pawn"],
+      "often_combines_with": [],
+      "distinct_from": []
+    },
+    "common_misidentifications": [
+      "Calling every defensive draw a fortress",
+      "Claiming fortress status without a concrete defensive barrier"
+    ],
+    "explanation_guidance": "Describe the defensive structure and the stronger side's repeated failed penetration attempts."
+  },
+  {
+    "id": "promotion_tactics",
+    "name": "Promotion tactics",
+    "category": "endgame_and_structural",
+    "definition": "A tactical or structural sequence involving a pawn reaching or threatening to reach the final rank, including the choice of promotion piece and resulting geometry.",
+    "recognition_conditions": [
+      "A pawn has a concrete promotion path or promotion threat",
+      "The result depends on promotion choice, promotion timing, opposition, stalemate, or king activity"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["passed_pawn", "underpromotion", "pawn_breakthrough", "stalemate_tricks"],
+      "often_combines_with": ["zugzwang", "counting_attackers_defenders"],
+      "distinct_from": ["underpromotion"]
+    },
+    "common_misidentifications": [
+      "Treating every promotion as underpromotion",
+      "Ignoring stalemate and minor-piece promotion geometry"
+    ],
+    "explanation_guidance": "Explain the promotion race, the promotion square, and why the chosen timing or piece changes the result."
+  },
+  {
+    "id": "underpromotion",
+    "name": "Underpromotion",
+    "category": "endgame_and_structural",
+    "definition": "A pawn promotes to a rook, bishop, or knight instead of the queen to achieve a concrete tactical or strategic result.",
+    "recognition_conditions": [
+      "A pawn reaches the last rank",
+      "The minor-piece or rook choice avoids stalemate, gives mate, or prevents an immediate loss"
+    ],
+    "relationships": {
+      "subtype_of": ["promotion_tactics"],
+      "related_to": ["passed_pawn", "pawn_breakthrough", "promotion_tactics"],
+      "often_combines_with": ["mating_combination", "zugzwang"],
+      "distinct_from": []
+    },
+    "common_misidentifications": [
+      "Calling every promotion underpromotion",
+      "Choosing underpromotion without explaining the tactical reason"
+    ],
+    "explanation_guidance": "Name the promotion piece and explain the concrete mate, stalemate, or material reason."
+  },
+  {
+    "id": "zwischenzug",
+    "name": "Zwischenzug",
+    "category": "calculation",
+    "definition": "An intermediate forcing move inserted before an otherwise expected continuation.",
+    "recognition_conditions": [
+      "The opponent's apparent sequence is interrupted",
+      "The inserted move gives check, attacks something, or creates another forcing need"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["intermezzo"],
+      "often_combines_with": ["mating_combination", "deflection", "sacrifice"],
+      "distinct_from": ["candidate_move_calculation"]
+    },
+    "common_misidentifications": [
+      "Calling every waiting move zwischenzug",
+      "Ignoring whether the inserted move changes the expected sequence"
+    ],
+    "explanation_guidance": "State the original continuation, the intermediate forcing move, and the changed result."
+  },
+  {
+    "id": "intermezzo",
+    "name": "Intermezzo",
+    "category": "calculation",
+    "definition": "A synonym for zwischenzug describing an intermediate move that alters an apparent forced sequence.",
+    "recognition_conditions": [
+      "The player inserts a move before completing the expected exchange or sequence",
+      "The inserted move creates an immediate threat or forces the opponent to respond"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["zwischenzug"],
+      "often_combines_with": ["mating_combination", "sacrifice"],
+      "distinct_from": []
+    },
+    "common_misidentifications": [
+      "Treating intermezzo as an independent tactical mechanism with no forcing intermediate move",
+      "Confusing it with a normal extra move in a line"
+    ],
+    "explanation_guidance": "Explain the expected sequence, the inserted move, and why it changes the result."
+  },
+  {
+    "id": "counting_attackers_defenders",
+    "name": "Counting attackers and defenders",
+    "category": "calculation",
+    "definition": "A calculation technique that enumerates attacks and defenses for a piece or square before an exchange or capture.",
+    "recognition_conditions": [
+      "The player identifies each potential capturer and defender",
+      "The exchange sequence is evaluated by counting all relevant pieces and captures"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["candidate_move_calculation", "overload"],
+      "often_combines_with": ["removal_of_defender"],
+      "distinct_from": ["fork", "overload"]
+    },
+    "common_misidentifications": [
+      "Presenting counting as a tactical motif",
+      "Counting pieces that cannot legally participate in the exchange"
+    ],
+    "explanation_guidance": "Name the square or piece, enumerate relevant attacks and defenses, and calculate the resulting capture sequence."
+  },
+  {
+    "id": "candidate_move_calculation",
+    "name": "Candidate-move calculation",
+    "category": "calculation",
+    "definition": "A structured process for considering several plausible moves and comparing their replies and consequences.",
+    "recognition_conditions": [
+      "Several moves are identified as real candidates",
+      "Each candidate is tested against relevant forcing replies and resulting positions"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["counting_attackers_defenders", "zwischenzug"],
+      "often_combines_with": ["mating_combination", "zugzwang"],
+      "distinct_from": []
+    },
+    "common_misidentifications": [
+      "Calling the candidate list itself a tactical motif",
+      "Ignoring a candidate's concrete reply or consequence"
+    ],
+    "explanation_guidance": "Explain which candidates are considered, what reply is tested, and why one is stronger."
+  },
+  {
+    "id": "trapped_piece",
+    "name": "Trapped piece",
+    "category": "core_tactics",
+    "definition": "A piece has no safe legal retreat and can be lost or forced into a substantially worse result after a threat or positional restriction.",
+    "recognition_conditions": [
+      "The piece's legal escape squares are controlled or absent",
+      "The piece cannot be defended while maintaining the result",
+      "Its loss or forced poor retreat is concrete"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["hanging_piece", "fork", "pin"],
+      "often_combines_with": ["double_attack", "zugzwang"],
+      "distinct_from": ["hanging_piece", "pin", "fork"]
+    },
+    "common_misidentifications": [
+      "Calling every restricted or immobile piece trapped",
+      "Confusing a temporary lack of useful moves with a trapped piece"
+    ],
+    "explanation_guidance": "Show the occupied escape squares or controlled retreats and explain why the piece can be lost."
+  },
+  {
+    "id": "hanging_piece",
+    "name": "Hanging or undefended piece",
+    "category": "core_tactics",
+    "definition": "A piece is undefended or inadequately defended and is vulnerable to an immediate or calculable capture sequence.",
+    "recognition_conditions": [
+      "An enemy piece can capture the target",
+      "The target cannot be defended favorably",
+      "Possible recaptures or counterplay do not remove the tactical loss"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["trapped_piece", "counting_attackers_defenders", "overload"],
+      "often_combines_with": ["fork", "removal_of_defender"],
+      "distinct_from": ["trapped_piece", "sacrifice"]
+    },
+    "common_misidentifications": [
+      "Calling a defended or protected piece hanging",
+      "Ignoring intermediate captures or counterattacks"
+    ],
+    "explanation_guidance": "Count the attacks and defenses and explain whether the piece can survive the capture sequence."
+  },
+  {
+    "id": "desperado",
+    "name": "Desperado",
+    "category": "tactical_exchange",
+    "definition": "A doomed piece performs a capture or exchange before being lost, reducing the opponent's gain or creating a favorable end result.",
+    "recognition_conditions": [
+      "The piece cannot avoid eventual loss",
+      "Its final capture or sequence changes material, parity, or the draw/loss result"
+    ],
+    "relationships": {
+      "subtype_of": ["sacrifice"],
+      "related_to": ["exchange_sacrifice", "counting_attackers_defenders"],
+      "often_combines_with": ["zugzwang", "promotion_tactics"],
+      "distinct_from": ["exchange_sacrifice", "sacrifice"]
+    },
+    "common_misidentifications": [
+      "Calling every doomed piece desperado",
+      "Ignoring whether the piece's final action has a concrete effect"
+    ],
+    "explanation_guidance": "Explain why the piece is lost and how its last capture or exchange limits the opponent's result."
+  },
+  {
+    "id": "scholars_mate",
+    "name": "Scholar's mate",
+    "category": "mating_pattern",
+    "definition": "A short mating pattern in which a queen and bishop exploit a weak f7 or f2 square and a poorly defended king.",
+    "recognition_conditions": [
+      "The king-side weak pawn or equivalent f-square remains undefended",
+      "A queen and bishop attack creates a concrete mating threat",
+      "The defender does not have a sound defense"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["greek_gift", "hanging_piece"],
+      "often_combines_with": ["double_attack", "removal_of_defender"],
+      "distinct_from": ["fools_mate", "back_rank_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every early queen-bishop attack Scholar's mate",
+      "Ignoring whether the mating move is actually available"
+    ],
+    "explanation_guidance": "Name the bishop and queen lines and the weak pawn or square that enables mate."
+  },
+  {
+    "id": "fools_mate",
+    "name": "Fool's mate",
+    "category": "mating_pattern",
+    "definition": "The shortest standard mating pattern: 1.f3 e5 2.g4 Qh4#, with the queen delivering mate on h4.",
+    "recognition_conditions": [
+      "White weakens f2 and permits 1...e5",
+      "White plays g4, opening h4 for the black queen",
+      "The mating move Qh4# is legal and the king cannot escape"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["scholars_mate", "back_rank_mate"],
+      "often_combines_with": ["removal_of_defender"],
+      "distinct_from": ["scholars_mate"]
+    },
+    "common_misidentifications": [
+      "Calling any early mate Fool's mate",
+      "Ignoring the required weak-pawn and queen-bishop geometry"
+    ],
+    "explanation_guidance": "Explain the weak pawn square and the mating line from the queen and bishop."
+  },
+  {
+    "id": "legal_mate",
+    "name": "Légal's mate",
+    "category": "mating_pattern",
+    "definition": "A named mating trap arising from a knight sacrifice that opens a bishop or queen mating line, while the opponent accepts or defends inadequately.",
+    "recognition_conditions": [
+      "The characteristic knight sacrifice is available",
+      "The remaining bishop or queen has a concrete mating attack",
+      "The exact Légal sacrifice position should be verified before named recognition"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination", "mating_sacrifice"],
+      "related_to": ["discovered_attack", "deflection_sacrifice"],
+      "often_combines_with": ["double_check", "removal_of_defender"],
+      "distinct_from": []
+    },
+    "common_misidentifications": [
+      "Calling every knight sacrifice Légal's mate",
+      "Ignoring the specific mating continuation"
+    ],
+    "explanation_guidance": "Describe the sacrificed knight, the uncovered line, and the final mating move."
+  },
+  {
+    "id": "hook_mate",
+    "name": "Hook mate",
+    "category": "mating_pattern",
+    "definition": "A named mating pattern in which a rook gives mate or check while a protected knight and king control the king's nearby escape squares.",
+    "recognition_conditions": [
+      "The exact rook, knight, and king geometry is verified",
+      "The knight is protected or does not need to be moved",
+      "The king has no usable block or capture",
+      "Reliable named-pattern verification is recommended"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["arabian_mate", "smothered_mate"],
+      "often_combines_with": ["removal_of_defender"],
+      "distinct_from": ["arabian_mate", "smothered_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every rook-knight mate Hook mate without exact geometry",
+      "Missing the protected-knight and king-escape geometry"
+    ],
+    "explanation_guidance": "Identify the rook check and the knight and king that cover escape squares."
+  },
+  {
+    "id": "epaulette_mate",
+    "name": "Epaulette mate",
+    "category": "mating_pattern",
+    "definition": "A king is checkmated because its own rooks occupy both immediate side escape squares.",
+    "recognition_conditions": [
+      "The king is in check",
+      "Its own rooks block both adjacent escape squares",
+      "No piece can remove the mating line"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["mating_net", "back_rank_mate"],
+      "often_combines_with": ["removal_of_defender"],
+      "distinct_from": ["back_rank_mate", "smothered_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every rook-blocked mate Epaulette",
+      "Ignoring that the king's own rooks specifically occupy the side escapes"
+    ],
+    "explanation_guidance": "Show the mating piece and both own rooks blocking the king's escape."
+  },
+  {
+    "id": "ladder_mate",
+    "name": "Ladder mate / rolling rooks",
+    "category": "mating_pattern",
+    "definition": "A two-major-piece pattern that progressively restricts a king toward the edge using alternating ranks or files.",
+    "recognition_conditions": [
+      "Two major pieces alternate cuts across the board",
+      "The king is driven toward an edge",
+      "A final mating line closes the edge"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["back_rank_mate", "mating_net"],
+      "often_combines_with": ["clearance", "zugzwang"],
+      "distinct_from": ["back_rank_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every rook mate ladder mate",
+      "Ignoring the alternating restriction sequence"
+    ],
+    "explanation_guidance": "Show how each rook or queen removes a rank or file until the king is confined."
+  },
+  {
+    "id": "queen_king_edge_mate",
+    "name": "Queen and king mate on edge",
+    "category": "mating_pattern",
+    "definition": "A queen supported by the king restricts a lone king against the board edge and delivers or forces the final checkmate.",
+    "recognition_conditions": [
+      "The defending king is on or driven to the edge",
+      "The queen restricts the remaining escape squares",
+      "The mating king supports the queen and controls the remaining square"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["opposition", "mating_net"],
+      "often_combines_with": ["zugzwang", "triangulation"],
+      "distinct_from": ["queen_sacrifice", "back_rank_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every queen-and-king endgame checkmate this named pattern",
+      "Ignoring whether the king and queen establish edge control"
+    ],
+    "explanation_guidance": "Explain the queen's restriction, the mating king support, and the final edge-square closure."
+  },
+  {
+    "id": "swallows_tail_mate",
+    "name": "Swallow's tail mate",
+    "category": "mating_pattern",
+    "definition": "A named corner-mate pattern in which the mating piece and supporting pieces block the defending king's escape. Exact diagram-dependent geometry requires external verification.",
+    "recognition_conditions": [
+      "The king is restricted in a corner or edge",
+      "The mating piece and support produce the documented corner geometry",
+      "The exact pattern is externally verified",
+      "The defender has no legal block or capture"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["dovetail_mate", "mating_net"],
+      "often_combines_with": ["deflection", "removal_of_defender"],
+      "distinct_from": ["dovetail_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every corner mate Swallow's tail without exact geometry",
+      "Using the name without the specific escape-square geometry"
+    ],
+    "explanation_guidance": "Identify the mating piece, supporting pieces, and corner escape squares."
+  },
+  {
+    "id": "dovetail_mate",
+    "name": "Dovetail mate",
+    "category": "mating_pattern",
+    "definition": "A named corner-mate pattern involving a queen and king's adjacent escapes; exact piece geometry requires external verification.",
+    "recognition_conditions": [
+      "The queen gives check in a corner position",
+      "The king's two adjacent escape squares are unavailable",
+      "The exact Dovetail geometry is externally verified"
+    ],
+    "relationships": {
+      "subtype_of": ["mating_combination"],
+      "related_to": ["swallows_tail_mate", "epaulette_mate"],
+      "often_combines_with": ["deflection"],
+      "distinct_from": ["swallows_tail_mate", "epaulette_mate"]
+    },
+    "common_misidentifications": [
+      "Calling every queen corner mate Dovetail without exact geometry",
+      "Ignoring the king's own-piece-occupied escapes"
+    ],
+    "explanation_guidance": "Show the queen check and the corner king's two blocked escapes."
+  },
+  {
+    "id": "stalemate_tricks",
+    "name": "Stalemate tricks",
+    "category": "endgame_and_structural",
+    "definition": "A forcing move or sacrifice deliberately creates stalemate or uses a stalemate threat to improve or preserve the result.",
+    "recognition_conditions": [
+      "The opponent has no legal move and is not in check",
+      "A move, sacrifice, or promotion threat creates or avoids stalemate"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["promotion_tactics", "underpromotion", "zugzwang"],
+      "often_combines_with": ["desperado", "fork"],
+      "distinct_from": ["zugzwang", "perpetual_check"]
+    },
+    "common_misidentifications": [
+      "Calling zugzwang stalemate",
+      "Claiming stalemate where the king remains in check"
+    ],
+    "explanation_guidance": "Explain the exact square, piece, or capture that removes every legal move without giving check."
+  },
+  {
+    "id": "perpetual_check",
+    "name": "Perpetual check",
+    "category": "calculation",
+    "definition": "A repeatable sequence of checks leads to repetition and a draw when the checked side has no escape from the cycle.",
+    "recognition_conditions": [
+      "The checking move or cycle is repeatable",
+      "The checked side cannot escape or improve its position",
+      "The threefold or fivefold repetition condition can determine the result"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["mating_combination", "counterattack"],
+      "often_combines_with": ["zwischenzug", "fork"],
+      "distinct_from": ["stalemate_tricks", "windmill"]
+    },
+    "common_misidentifications": [
+      "Calling every repeatable check perpetual",
+      "Ignoring whether the cycle truly has no escape"
+    ],
+    "explanation_guidance": "Show the repeated checking moves and why the king cannot leave the cycle."
+  },
+  {
+    "id": "en_passant_tactics",
+    "name": "En passant tactics",
+    "category": "core_tactics",
+    "definition": "A tactical sequence uses a legally available en passant capture, or the threat of it, to alter pawn structure, open a line, or avoid material loss.",
+    "recognition_conditions": [
+      "The enemy pawn just moved two squares",
+      "The capturing pawn is on the fifth rank for White or fourth rank for Black",
+      "The en passant capture is legal only immediately on the next move",
+      "The capture or threat changes material, structure, or a tactical line"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["passed_pawn", "pawn_breakthrough"],
+      "often_combines_with": ["removal_of_defender", "counterattack"],
+      "distinct_from": ["pawn_breakthrough"]
+    },
+    "common_misidentifications": [
+      "Labeling every en passant capture as tactical",
+      "Ignoring whether the capture actually changes a tactical consequence"
+    ],
+    "explanation_guidance": "State the en passant rule condition and explain the resulting pawn structure or tactical effect."
+  },
+  {
+    "id": "castling_tactics",
+    "name": "Castling tricks",
+    "category": "core_tactics",
+    "definition": "A tactical idea uses castling to evade or create an attack, improve king safety, or alter lines and piece activity in a concrete tactical consequence.",
+    "recognition_conditions": [
+      "Castling is legal in the position",
+      "The move creates or completes a concrete tactical or king-safety consequence",
+      "The relevant squares and transit squares are not attacked, and the king/rook pieces have not previously moved"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["clearance", "deflection"],
+      "often_combines_with": ["battery", "back_rank_mate"],
+      "distinct_from": ["clearance"]
+    },
+    "common_misidentifications": [
+      "Calling every castling move a tactical trick",
+      "Ignoring whether castling affects an actual tactical line"
+    ],
+    "explanation_guidance": "Explain the king-safety or line-opening consequence and any immediate threat produced."
+  },
+  {
+    "id": "counterattack",
+    "name": "Counter-attack",
+    "category": "core_tactics",
+    "definition": "A side creates a threat or captures a target while facing an opponent's attack, preserving initiative or neutralizing the original threat.",
+    "recognition_conditions": [
+      "The side has an incoming threat",
+      "The reply creates a more immediate or equivalent threat"
+    ],
+    "relationships": {
+      "subtype_of": [],
+      "related_to": ["zwischenzug", "intermezzo", "perpetual_check"],
+      "often_combines_with": ["fork", "deflection", "sacrifice"],
+      "distinct_from": ["zugzwang"]
+    },
+    "common_misidentifications": [
+      "Calling every defensive move a counterattack",
+      "Ignoring the stronger threat created by the reply"
+    ],
+    "explanation_guidance": "State the incoming threat and the counter-threat that changes initiative or nullifies it."
+  },
+  {
+    "id": "intermezzo_with_check",
+    "name": "Intermezzo with check",
+    "category": "calculation",
+    "definition": "An intermediate move gives check before an apparent expected exchange or forced sequence, forcing the opponent to answer before the original plan continues.",
+    "recognition_conditions": [
+      "An intermediate move gives check",
+      "The opponent's reply is forced",
+      "The original sequence changes or gains a concrete advantage"
+    ],
+    "relationships": {
+      "subtype_of": ["zwischenzug", "intermezzo"],
+      "related_to": ["double_check", "perpetual_check"],
+      "often_combines_with": ["mating_combination", "fork", "sacrifice"],
+      "distinct_from": ["candidate_move_calculation"]
+    },
+    "common_misidentifications": [
+      "Calling every check an intermezzo",
+      "Ignoring whether the check occurs before an otherwise expected continuation"
+    ],
+    "explanation_guidance": "Explain the original sequence, the inserted check, the forced reply, and the improved result."
+  }
+]

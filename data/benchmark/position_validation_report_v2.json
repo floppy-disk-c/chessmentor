@@ -1,0 +1,16 @@
+{
+  "total": 150,
+  "puzzle_integrity_passed": 150,
+  "solution_integrity_passed": 150,
+  "annotation_move_matches": 218,
+  "annotation_move_unmatched": [],
+  "position_errors": [],
+  "solution_errors": [],
+  "structural_errors": [],
+  "status_counts": {
+    "CONFIRMED": 194,
+    "INCORRECT": 8,
+    "PARTIAL": 15,
+    "UNCERTAIN": 1
+  }
+}

@@ -8,6 +8,7 @@ import chess
 import requests
 
 from core.review_packet import CLASSIFICATION_CATEGORIES
+from core.move_features import evaluate_move_features
 
 
 LOGGER = logging.getLogger(__name__)
@@ -183,6 +184,15 @@ def _normalize_move(move):
     return re.sub(r"[+#?!]+$", "", str(move).lower())
 
 
+def _explicit_verified_san_moves(text, context):
+    verified_moves = _verified_moves(context)
+    return {
+        _normalize_move(move)
+        for move in re.findall(SAN_MOVE_PATTERN, str(text).lower())
+        if _normalize_move(move) in verified_moves
+    }
+
+
 def _verified_moves(context):
     moves = set()
     for role in ("played_move", "recommended_move", "engine_best_move"):
@@ -246,7 +256,8 @@ def _verified_move_features(context):
                     moving_piece = board.piece_at(move.from_square)
                     captured_piece = board.piece_at(move.to_square)
                     is_capture = board.is_capture(move)
-                    if board.is_en_passant(move):
+                    is_en_passant = board.is_en_passant(move)
+                    if is_en_passant:
                         captured_piece = chess.Piece(chess.PAWN, not board.turn)
                     board.push(move)
                     features_by_move.setdefault(
@@ -261,6 +272,7 @@ def _verified_move_features(context):
                                 else None
                             ),
                             "is_capture": is_capture,
+                            "is_en_passant": is_en_passant,
                             "gives_check": board.is_check(),
                             "from_square": chess.square_name(move.from_square),
                             "to_square": chess.square_name(move.to_square),
@@ -316,6 +328,79 @@ def _verified_capture_pieces(context):
         if features.get("is_capture") is True:
             captures[move] = features.get("captured_piece")
     return captures
+
+
+def _verified_capture_records(context):
+    records = []
+    seen = set()
+    for san_move, features in _verified_move_features(context).items():
+        if not isinstance(features, dict) or features.get("is_capture") is not True:
+            continue
+        record = {
+            "move": san_move,
+            "moving_piece": features.get("moving_piece"),
+            "captured_piece": features.get("captured_piece"),
+            "from_square": features.get("from_square"),
+            "to_square": features.get("to_square"),
+            "is_en_passant": features.get("is_en_passant"),
+        }
+        identity = (
+            record["move"],
+            record["moving_piece"],
+            record["captured_piece"],
+            record["from_square"],
+            record["to_square"],
+        )
+        if identity not in seen:
+            seen.add(identity)
+            records.append(record)
+
+    fen = context.get("fen")
+    variations = context.get("principal_variations") or {}
+    if isinstance(fen, str) and isinstance(variations, dict):
+        for variation in variations.values():
+            if (
+                not isinstance(variation, dict)
+                or variation.get("source") != "Stockfish"
+                or not isinstance(variation.get("moves"), list)
+            ):
+                continue
+            try:
+                board = chess.Board(fen)
+                for san in variation["moves"]:
+                    move = board.parse_san(san)
+                    moving_piece = board.piece_at(move.from_square)
+                    captured_piece = board.piece_at(move.to_square)
+                    is_capture = board.is_capture(move)
+                    is_en_passant = board.is_en_passant(move)
+                    if is_en_passant:
+                        captured_piece = chess.Piece(chess.PAWN, not board.turn)
+                    record = {
+                        "move": _normalize_move(san),
+                        "moving_piece": (
+                            moving_piece.symbol() if moving_piece else None
+                        ),
+                        "captured_piece": (
+                            captured_piece.symbol() if captured_piece else None
+                        ),
+                        "from_square": chess.square_name(move.from_square),
+                        "to_square": chess.square_name(move.to_square),
+                        "is_en_passant": is_en_passant,
+                    }
+                    identity = (
+                        record["move"],
+                        record["moving_piece"],
+                        record["captured_piece"],
+                        record["from_square"],
+                        record["to_square"],
+                    )
+                    if is_capture and identity not in seen:
+                        seen.add(identity)
+                        records.append(record)
+                    board.push(move)
+            except (TypeError, ValueError):
+                continue
+    return records
 
 
 def _verified_squares(context):
@@ -540,15 +625,28 @@ def _immediate_mate_threat_is_supported(text, context):
 
 
 def _claim_is_supported(category, text, context):
-    verified_claims = context.get("verified_chess_claims") or []
     teaching_reasons = context.get("teaching_reasons") or []
-    if not isinstance(verified_claims, list):
-        verified_claims = []
     if not isinstance(teaching_reasons, list):
         teaching_reasons = []
-    evidence = " ".join(
-        str(claim) for claim in (*verified_claims, *teaching_reasons)
-    ).casefold()
+
+    def evidence_claims():
+        # No caller or subsystem currently provides a provenance-backed
+        # tactical-claim producer.  Treat this legacy string field as untrusted.
+        return []
+
+    def text_moves():
+        return _explicit_verified_san_moves(text, context)
+
+    def evidence_matches_move(evidence):
+        mentioned_moves = text_moves()
+        if not mentioned_moves:
+            return True
+        evidence_moves = {
+            _normalize_move(move)
+            for move in re.findall(SAN_MOVE_PATTERN, evidence)
+        }
+        return bool(mentioned_moves & evidence_moves)
+
     if category == "threat":
         immediate_mate_support = _immediate_mate_threat_is_supported(
             text,
@@ -556,14 +654,135 @@ def _claim_is_supported(category, text, context):
         )
         if immediate_mate_support is not None:
             return immediate_mate_support
-    if category in evidence:
-        return True
+
+    if category == "attack":
+        named_pieces = set(re.findall(
+            r"\b(pawn|knight|bishop|rook|queen|king)\b",
+            text,
+        ))
+        named_squares = set(re.findall(r"\b([a-h][1-8])\b", text))
+
+        if named_pieces == {"king"} and not named_squares:
+            mentioned_moves = text_moves()
+            if mentioned_moves:
+                features_by_move = _verified_move_features(context)
+                if any(
+                    features_by_move.get(move, {}).get("gives_check") is True
+                    for move in mentioned_moves
+                ):
+                    return True
+
+        for evidence in evidence_claims():
+            if "attack" not in evidence:
+                continue
+            if not evidence_matches_move(evidence):
+                continue
+            if named_pieces:
+                evidence_pieces = set(re.findall(
+                    r"\b(pawn|knight|bishop|rook|queen|king)\b",
+                    evidence,
+                ))
+                if not named_pieces.issubset(evidence_pieces):
+                    continue
+            if named_squares:
+                evidence_squares = set(re.findall(
+                    r"\b([a-h][1-8])\b",
+                    evidence,
+                ))
+                if not named_squares.issubset(evidence_squares):
+                    continue
+            return True
+        return False
+
+    if category == "fork":
+        named_pieces = set(re.findall(
+            r"\b(pawn|knight|bishop|rook|queen|king)\b",
+            text,
+        ))
+        for evidence in evidence_claims():
+            if "fork" not in evidence:
+                continue
+            if not evidence_matches_move(evidence):
+                continue
+            evidence_pieces = set(re.findall(
+                r"\b(pawn|knight|bishop|rook|queen|king)\b",
+                evidence,
+            ))
+            if named_pieces and not named_pieces.issubset(evidence_pieces):
+                continue
+            return True
+        return False
+
+    if category == "threat":
+        named_pieces = set(re.findall(
+            r"\b(pawn|knight|bishop|rook|queen|king)\b",
+            text,
+        ))
+        named_squares = set(re.findall(r"\b([a-h][1-8])\b", text))
+        existing_claim = bool(re.search(
+            r"\b(?:existing|pre[- ]existing|already|previously)\b",
+            text,
+        ))
+        created_claim = bool(re.search(
+            r"\b(?:creates?|created|new)\b",
+            text,
+        ))
+
+        for evidence in evidence_claims():
+            if "threat" not in evidence:
+                continue
+            if not evidence_matches_move(evidence):
+                continue
+            if named_pieces:
+                evidence_pieces = set(re.findall(
+                    r"\b(pawn|knight|bishop|rook|queen|king)\b",
+                    evidence,
+                ))
+                if not named_pieces.issubset(evidence_pieces):
+                    continue
+            if named_squares:
+                evidence_squares = set(re.findall(
+                    r"\b([a-h][1-8])\b",
+                    evidence,
+                ))
+                if not named_squares.issubset(evidence_squares):
+                    continue
+            if existing_claim and not re.search(
+                r"\b(?:existing|pre[- ]existing|already|previously)\b",
+                evidence,
+            ):
+                continue
+            if created_claim and not re.search(
+                r"\b(?:creates?|created|new)\b",
+                evidence,
+            ):
+                continue
+            return True
+        return False
+
+    tactical_categories = {
+        "pin": ("pin",),
+        "skewer": ("skewer",),
+        "deflection": ("deflect", "deflection"),
+        "discovered attack": ("discovered attack", "discovered"),
+        "tactical sequence": ("tactical sequence",),
+        "tactical combination": ("tactical combination", "combination"),
+    }
+    if category in tactical_categories:
+        terms = tactical_categories[category]
+        for evidence in evidence_claims():
+            if not evidence_matches_move(evidence):
+                continue
+            if any(term in evidence for term in terms):
+                return True
+        return False
+
+    for evidence in evidence_claims():
+        if category in evidence and evidence_matches_move(evidence):
+            return True
 
     if category == "plan":
-        return any(
-            isinstance(reason, str) and reason.strip()
-            for reason in teaching_reasons
-        )
+        return False
     if category == "sacrifice":
         brilliant_evidence = context.get("brilliant_evidence") or {}
         return (
@@ -727,6 +946,11 @@ def _numeric_evaluation_values(context, unit, sentence, value_start):
     if before_claim and (best_claim or after_claim or played_claim):
         return []
     if played_claim and best_claim:
+        return []
+    if after_claim and best_claim and not re.search(
+        r"\bafter\b.{0,40}\b(?:the\s+)?(?:best|strongest)\b",
+        sentence,
+    ):
         return []
 
     mentions = _numeric_move_mentions(sentence)
@@ -1069,19 +1293,14 @@ def _numeric_perspective_matches(
         sentence,
         probability=probability,
     )
-    nearby_claims = [
-        claim
-        for claim in side_claims
-        if min(abs(value_start - claim[1]), abs(claim[0] - value_start)) <= 60
-    ]
-    if not nearby_claims:
+    if not side_claims:
         return True
 
     effectively_zero = _numeric_effectively_zero(
         value,
         claimed_value if claimed_value is not None else str(value),
     )
-    for _, _, claimed_side, kind in nearby_claims:
+    for _, _, claimed_side, kind in side_claims:
         if kind in {"score", "probability"}:
             if claimed_side != perspective:
                 return False
@@ -1351,11 +1570,20 @@ def _numeric_claims_are_supported(text, context):
                 expected_played = probabilities.get("played_win_probability")
                 if expected_best is None or expected_played is None:
                     return False
-                direction = re.search(
+                rise_direction = re.search(
                     r"\b(?:rise|rises|rose|increase|increases|increased|"
-                    r"improve|improves|improved)\b",
+                    r"improve|improves|improved|gain|gains|gained)\b",
                     range_clause,
                 )
+                fall_direction = re.search(
+                    r"\b(?:fall|falls|fell|drop|drops|dropped|decrease|"
+                    r"decreases|decreased|decline|declines|declined|"
+                    r"lose|loses|lost|worsen|worsens|worsened)\b",
+                    range_clause,
+                )
+                if rise_direction and fall_direction:
+                    return False
+                direction = bool(rise_direction)
                 expected_pair = (
                     (expected_played, expected_best)
                     if direction
@@ -1718,6 +1946,25 @@ def explanation_is_consistent(explanation, context):
         r"(?:is\s+)?(?:on|at)\s+([a-h][1-8])\b",
         text,
     ):
+        surrounding_sentence = text[
+            max(
+                text.rfind(".", 0, piece_claim.start()),
+                text.rfind("!", 0, piece_claim.start()),
+                text.rfind("?", 0, piece_claim.start()),
+                text.rfind(";", 0, piece_claim.start()),
+                text.rfind("\n", 0, piece_claim.start()),
+            ) + 1:
+            piece_claim.end()
+        ]
+        if re.search(r"\b(?:captures?|takes?|captured|took)\b", surrounding_sentence):
+            continue
+        if re.search(
+            r"\b(?:attacks?|attacked|attacking|threats?|threatens?|"
+            r"threatened|threatening|forks?|forked|forking|pins?|pinned|"
+            r"skewers?|skewered|deflects?|deflected|deflection)\b",
+            surrounding_sentence,
+        ):
+            continue
         color, piece_name, square = piece_claim.groups()
         symbols = piece_positions.get(square, set())
         expected_symbol = piece_symbols[piece_name]
@@ -1750,6 +1997,9 @@ def explanation_is_consistent(explanation, context):
         "fork": r"\bfork(?:s|ed|ing)?\b",
         "pin": r"\b(?:pin|pins|pinned|pinning)\b",
         "skewer": r"\bskewer(?:s|ed|ing)?\b",
+        "deflection": r"\bdeflect(?:s|ed|ing|ion)?\b",
+        "discovered attack": r"\bdiscovered attack(?:s|ed|ing)?\b",
+        "tactical combination": r"\btactical (?:combination|sequence)|\bcombination\b",
         "sacrifice": r"\bsacrifice(?:s|d|ing)?\b",
         "attack": r"\battack(?:s|ed|ing)?\b",
         "tactical sequence": r"\btactical sequence\b",
@@ -1785,12 +2035,7 @@ def explanation_is_consistent(explanation, context):
     ):
         return False
 
-    capture_pieces = _verified_capture_pieces(context)
-    capture_sentences = [
-        sentence
-        for sentence in re.split(r"[.!?;\n]", text)
-        if re.search(r"\b(?:captures?|takes?|captured|took)\b", sentence)
-    ]
+    capture_records = _verified_capture_records(context)
     piece_names = {
         "p": "pawn",
         "n": "knight",
@@ -1799,42 +2044,237 @@ def explanation_is_consistent(explanation, context):
         "q": "queen",
         "k": "king",
     }
-    for sentence in capture_sentences:
-        mentioned_moves = {
-            _normalize_move(move)
-            for move in re.findall(SAN_MOVE_PATTERN, sentence)
-        }
-        explained_moves = {
-            _normalize_move(context[role])
-            for role in ("played_move", "recommended_move")
-            if context.get(role)
-        }
-        specific_pieces = set(
-            re.findall(
-                r"\b(?:a|an|the)\s+(pawn|knight|bishop|rook|queen|king)\b",
-                sentence,
-            )
-        )
-        relevant_captures = (
-            {
-                move: piece
-                for move, piece in capture_pieces.items()
-                if move in (mentioned_moves or explained_moves)
-            }
-        )
-        if not relevant_captures:
-            return False
-        if specific_pieces and any(
-            piece_names.get(str(piece).lower()) not in specific_pieces
-            for piece in relevant_captures.values()
-        ):
-            return False
+    piece_symbol_names = {name: symbol for symbol, name in piece_names.items()}
+    role_moves = {}
+    for role, context_key in (
+        ("played", "played_move"),
+        ("recommended", "recommended_move"),
+        ("engine", "engine_best_move"),
+    ):
+        if context.get(context_key):
+            role_moves[role] = _normalize_move(context[context_key])
 
-    if re.search(
-        r"\bwins?\s+(?:a|the)\s+(?:piece|pawn|rook|bishop|knight|queen)\b",
-        text,
-    ) and not _claim_is_supported("material gain", text, context):
-        return False
+    capture_sentence_pattern = re.compile(
+        r"\b(?:captures?|takes?|captured|took)\b|"
+        r"\b(?:wins?|won|gains?|gained|seizes?|seized)\b"
+        r"\s+(?:(?:a|an|the)\s+)?"
+        r"(?:piece|pawn|knight|bishop|rook|queen|king)\b",
+    )
+    capture_match_pattern = re.compile(
+        r"\b(?:captures?|takes?|captured|took|wins?|won|gains?|gained|"
+        r"seizes?|seized)\b",
+    )
+    capture_piece_pattern = re.compile(
+        r"\b(pawn|knight|bishop|rook|queen|king|piece)\b",
+    )
+    capture_square_pattern = re.compile(
+        r"\b(?:on|at|to)\s+([a-h][1-8])\b",
+    )
+
+    capture_sentences = [
+        sentence
+        for sentence in re.split(r"[.!?;\n]", text)
+        if capture_sentence_pattern.search(sentence)
+    ]
+    for sentence in capture_sentences:
+        claim_segments = []
+        separator_pattern = re.compile(
+            r"\band\b|,|\b(?:but|then|while|whereas)\b",
+        )
+        segment_start = 0
+        for separator in separator_pattern.finditer(sentence):
+            remainder = sentence[separator.end():].lstrip()
+            left = sentence[segment_start:separator.start()].strip()
+            separator_word = separator.group().strip().lower()
+            starts_new_capture_claim = bool(
+                capture_sentence_pattern.search(remainder)
+                and (
+                    re.findall(SAN_MOVE_PATTERN, remainder)
+                    or re.search(
+                        r"\b(?:played|recommended|engine[- ]best|"
+                        r"best)\s+move\b|\brecommendation\b",
+                        remainder,
+                    )
+                )
+            )
+            if separator_word in {"but", "then", "while", "whereas"}:
+                if left:
+                    claim_segments.append(left)
+                segment_start = separator.end()
+            elif (
+                capture_sentence_pattern.search(left)
+                and starts_new_capture_claim
+            ):
+                claim_segments.append(left)
+                segment_start = separator.end()
+        remaining_segment = sentence[segment_start:].strip()
+        if remaining_segment:
+            claim_segments.append(remaining_segment)
+        for claim in claim_segments:
+            capture_match = capture_match_pattern.search(claim)
+            if not capture_match:
+                continue
+
+            capture_move_names = {
+                record["move"]
+                for record in capture_records
+            }
+            raw_moves = [
+                _normalize_move(move)
+                for move in re.findall(SAN_MOVE_PATTERN, claim)
+            ]
+            mentioned_moves = {
+                move
+                for move in raw_moves
+                if move in capture_move_names
+            }
+            verified_moves = _verified_moves(context)
+            if any(
+                move in verified_moves and move not in capture_move_names
+                for move in raw_moves
+            ):
+                return False
+
+            mentioned_roles = set()
+            if re.search(r"\bplayed\s+move\b", claim):
+                mentioned_roles.add("played")
+            if re.search(r"\brecommended\s+move\b|\brecommendation\b", claim):
+                mentioned_roles.add("recommended")
+            if re.search(
+                r"\b(?:engine[- ]best|best\s+move|stockfish(?:'s)?\s+best)\b",
+                claim,
+            ):
+                mentioned_roles.add("engine")
+
+            candidates = []
+            if mentioned_moves:
+                candidates = [
+                    record
+                    for record in capture_records
+                    if record["move"] in mentioned_moves
+                ]
+                if len(mentioned_moves) != 1 or not candidates:
+                    return False
+                if mentioned_roles:
+                    if len(mentioned_roles) != 1:
+                        return False
+                    role = next(iter(mentioned_roles))
+                    role_move = role_moves.get(role)
+                    candidates = [
+                        record
+                        for record in candidates
+                        if record["move"] == role_move
+                    ]
+            elif mentioned_roles:
+                if len(mentioned_roles) != 1:
+                    return False
+                role_records = [
+                    record
+                    for record in capture_records
+                    if record["move"]
+                    in {
+                        role_moves[role]
+                        for role in mentioned_roles
+                        if role in role_moves
+                    }
+                ]
+                candidates = role_records
+                if not candidates:
+                    return False
+            else:
+                candidates = capture_records
+
+            prefix = claim[:capture_match.start()]
+            explicit_capturing_pieces = set()
+            san_positions = [
+                match.start()
+                for match in re.finditer(SAN_MOVE_PATTERN, claim)
+            ]
+            capturer_prefix = (
+                prefix[:min(san_positions)]
+                if san_positions and min(san_positions) < capture_match.start()
+                else prefix
+            )
+            explicit_capturing_pieces = set(
+                capture_piece_pattern.findall(capturer_prefix)
+            )
+            explicit_capturing_pieces.discard("piece")
+
+            after_capture = claim[capture_match.end():]
+            explicit_captured_pieces = set(
+                capture_piece_pattern.findall(after_capture)
+            )
+            specific_captured_pieces = {
+                piece
+                for piece in explicit_captured_pieces
+                if piece != "piece"
+            }
+            if len(specific_captured_pieces) > 1:
+                return False
+            if len(explicit_capturing_pieces) > 1:
+                return False
+            material_gain_verbs = {
+                "win",
+                "wins",
+                "won",
+                "gain",
+                "gains",
+                "gained",
+                "seize",
+                "seizes",
+                "seized",
+            }
+            if (
+                capture_match.group().lower() in material_gain_verbs
+                and not mentioned_moves
+                and not mentioned_roles
+                and not explicit_capturing_pieces
+            ):
+                return False
+
+            square_matches = capture_square_pattern.findall(claim)
+            explicit_squares = set(square_matches)
+
+            if explicit_capturing_pieces:
+                expected_capturing_symbols = {
+                    piece_symbol_names[piece]
+                    for piece in explicit_capturing_pieces
+                }
+                candidates = [
+                    record
+                    for record in candidates
+                    if str(record["moving_piece"]).lower()
+                    in expected_capturing_symbols
+                ]
+
+            if specific_captured_pieces:
+                expected_captured_symbols = {
+                    piece_symbol_names[piece]
+                    for piece in specific_captured_pieces
+                }
+                candidates = [
+                    record
+                    for record in candidates
+                    if str(record["captured_piece"]).lower()
+                    in expected_captured_symbols
+                ]
+
+            if explicit_squares:
+                candidates = [
+                    record
+                    for record in candidates
+                    if record["to_square"] in explicit_squares
+                ]
+
+            if not candidates:
+                return False
+            if not mentioned_moves and not mentioned_roles:
+                candidate_moves = {
+                    record["move"]
+                    for record in candidates
+                }
+                if len(candidate_moves) != 1:
+                    return False
 
     return True
 
@@ -2055,6 +2495,31 @@ def _compact_game_prompt_packet(packet):
             for field in evidence_fields
             if field in record and record[field] is not None
         }
+        position_fen = record.get("position_fen")
+        played_move = record.get("played_move")
+        if isinstance(position_fen, str) and isinstance(played_move, str):
+            try:
+                board = chess.Board(position_fen)
+                move = board.parse_san(played_move)
+                move_features = evaluate_move_features(board.copy(), move)
+                position_after = board.copy()
+                position_after.push(move)
+                evidence.update({
+                    "position_fen_before": position_fen,
+                    "position_fen_after": position_after.fen(),
+                    "played_move": played_move,
+                    "moving_piece": move_features["moving_piece"],
+                    "captured_piece": move_features["captured_piece"],
+                    "from_square": chess.square_name(move.from_square),
+                    "to_square": chess.square_name(move.to_square),
+                    "gives_check": move_features["gives_check"],
+                    "is_capture": move_features["is_capture"],
+                    "is_castling": board.is_castling(move),
+                    "material_change": move_features["material_change"],
+                })
+            except (TypeError, ValueError, chess.InvalidMoveError):
+                evidence["position_fen_before"] = position_fen
+                evidence["played_move"] = played_move
         brilliant_evidence = record.get("brilliant_evidence")
         if (
             request.get("classification") == "Brilliant"
@@ -2163,6 +2628,11 @@ def generate_game_response(packet):
                 "label a pawn-unit value as centipawns. Prefer qualitative "
                 "explanations; quote numerical evaluations only when useful "
                 "and with the correct units. "
+                "The optional tactical_motifs array may describe motifs "
+                "supported by the supplied evidence; it does not verify a "
+                "motif by itself. Use move, participants, square, and evidence "
+                "fields precisely. Omit tactical_motifs or leave it empty "
+                "when evidence is insufficient. "
                 "Copy the actual game ID and requested move IDs from the "
                 "packet. Do not invent variations, evaluations, "
                 "threats, tactical claims, or classifications. Do not change "

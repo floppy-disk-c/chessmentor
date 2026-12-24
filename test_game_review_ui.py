@@ -1,12 +1,19 @@
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
+import sqlite3
 
 import chess
 import pytest
 
 from database import db
+import ui.game_review as game_review_module
 from ui.game_review import (
     _classification_label,
+    _build_board_transition,
+    _handle_review_board_ply_change,
+    _clamp_move_index,
+    _position_for_ply,
+    _render_review_board_component,
     _show_active_review,
     _render_board,
     _review_moves,
@@ -32,6 +39,9 @@ def test_review_moves_builds_static_san_list_and_attaches_lessons():
     ]
     assert moves[2]["move_number"] == 2
     assert chess.Board(moves[2]["fen"]).turn == chess.WHITE
+    assert chess.Board(moves[2]["fen_after"]).piece_at(chess.F3).symbol() == "N"
+    assert moves[2]["from_square"] == "g1"
+    assert moves[2]["to_square"] == "f3"
     assert moves[2]["lesson"] is lesson
     assert moves[3]["lesson"] is None
 
@@ -43,6 +53,161 @@ def test_review_moves_rejects_invalid_pgn():
         assert "Could not read" in str(error)
     else:
         raise AssertionError("Invalid PGN should be rejected.")
+
+
+def test_position_for_ply_returns_initial_and_exact_final_positions():
+    pgn = '[Event "Review"]\n\n1. e4 e5 2. Nf3 Nc6 *'
+
+    initial = _position_for_ply(pgn, 0)
+    after_four = _position_for_ply(pgn, 4)
+
+    assert initial.fen() == chess.Board().fen()
+    assert initial.piece_at(chess.E2).symbol() == "P"
+    assert after_four.piece_at(chess.E4).symbol() == "P"
+    assert after_four.piece_at(chess.E5).symbol() == "p"
+    assert after_four.piece_at(chess.F3).symbol() == "N"
+    assert after_four.piece_at(chess.C6).symbol() == "n"
+
+
+def test_position_for_ply_handles_capture_and_castling():
+    capture_pgn = '[Event "Capture"]\n\n1. e4 d5 2. exd5 *'
+    capture_board = _position_for_ply(capture_pgn, 3)
+    assert capture_board.piece_at(chess.D5).symbol() == "P"
+    assert capture_board.piece_at(chess.E4) is None
+
+    castling_pgn = (
+        '[Event "Castling"]\n\n'
+        '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O *'
+    )
+    castling_board = _position_for_ply(castling_pgn, 7)
+    assert castling_board.piece_at(chess.G1).symbol() == "K"
+    assert castling_board.piece_at(chess.F1).symbol() == "R"
+    assert castling_board.piece_at(chess.H1) is None
+
+
+def test_position_for_ply_handles_en_passant_and_promotion():
+    en_passant_pgn = '[Event "En passant"]\n\n1. e4 a6 2. e5 d5 3. exd6 *'
+    en_passant_board = _position_for_ply(en_passant_pgn, 5)
+    assert en_passant_board.piece_at(chess.D6).symbol() == "P"
+    assert en_passant_board.piece_at(chess.D5) is None
+    assert en_passant_board.piece_at(chess.E5) is None
+
+    promotion_pgn = (
+        '[Event "Promotion"]\n\n'
+        '1. a4 h5 2. a5 h4 3. a6 h3 4. axb7 hxg2 5. bxa8=Q gxh1=Q *'
+    )
+    promotion_board = _position_for_ply(promotion_pgn, 10)
+    assert promotion_board.piece_at(chess.A8).symbol() == "Q"
+    assert promotion_board.piece_at(chess.H1).symbol() == "q"
+
+
+@pytest.mark.parametrize(
+    ("index", "count", "expected"),
+    [
+        (-20, 40, 0),
+        ("invalid", 40, 0),
+        (3, 40, 3),
+        (99, 40, 39),
+        (10, 0, 0),
+    ],
+)
+def test_clamp_move_index_bounds(index, count, expected):
+    assert _clamp_move_index(index, count) == expected
+
+
+def test_board_transition_normal_move_has_exact_fens():
+    pgn = '[Event "Review"]\n\n1. e4 e5 *'
+    moves = _review_moves(pgn, [])
+    transition = _build_board_transition(
+        moves,
+        old_index=0,
+        selected_index=1,
+        flipped=False,
+    )
+    assert transition["direction"] == "forward"
+    assert transition["source"] == "e7"
+    assert transition["destination"] == "e5"
+    assert chess.Board(transition["new_fen"]).piece_at(chess.E5).symbol() == "p"
+
+
+def test_board_transition_capture_en_passant_castling_and_promotion():
+    capture_moves = _review_moves(
+        '[Event "Capture"]\n\n1. e4 d5 2. exd5 *',
+        [],
+    )
+    capture = _build_board_transition(
+        capture_moves,
+        old_index=1,
+        selected_index=2,
+        flipped=False,
+    )
+    assert capture["direction"] == "forward"
+    assert capture["capture_square"] == "d5"
+
+    en_passant_moves = _review_moves(
+        '[Event "En passant"]\n\n1. e4 a6 2. e5 d5 3. exd6 *',
+        [],
+    )
+    en_passant = _build_board_transition(
+        en_passant_moves,
+        old_index=4,
+        selected_index=5,
+        flipped=False,
+    )
+    assert en_passant["capture_square"] == "d5"
+
+    castling_moves = _review_moves(
+        '[Event "Castling"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O *',
+        [],
+    )
+    castling = _build_board_transition(
+        castling_moves,
+        old_index=6,
+        selected_index=7,
+        flipped=False,
+    )
+    assert castling["castling_rooks"] == {
+        "source": "h1",
+        "destination": "f1",
+    }
+
+    promotion_moves = _review_moves(
+        '[Event "Promotion"]\n\n1. a4 h5 2. a5 h4 3. a6 h3 4. axb7 hxg2 5. bxa8=Q gxh1=Q *',
+        [],
+    )
+    promotion = _build_board_transition(
+        promotion_moves,
+        old_index=7,
+        selected_index=8,
+        flipped=True,
+    )
+    assert promotion["orientation"] == "black"
+    assert promotion["promotion"] == "Q"
+
+
+def test_board_transition_reverse_and_distant_navigation():
+    moves = _review_moves(
+        '[Event "Navigation"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 *',
+        [],
+    )
+    reverse = _build_board_transition(
+        moves,
+        old_index=2,
+        selected_index=1,
+        flipped=False,
+    )
+    assert reverse["direction"] == "reverse"
+    assert reverse["source"] == "g1"
+    assert reverse["destination"] == "f3"
+
+    distant = _build_board_transition(
+        moves,
+        old_index=0,
+        selected_index=5,
+        flipped=False,
+    )
+    assert distant["direction"] == "none"
+    assert distant["adjacent"] is False
 
 
 def _saved_game_review(tmp_path, monkeypatch):
@@ -259,6 +424,56 @@ def test_reanalysis_maps_game_response_by_move_id_into_lessons(
     }
 
 
+def test_active_review_accepts_sqlite_row():
+    connection = sqlite3.connect(":memory:")
+    connection.row_factory = sqlite3.Row
+    connection.execute(
+        "CREATE TABLE games "
+        "(id INTEGER, white_player TEXT, black_player TEXT)"
+    )
+    connection.execute(
+        "INSERT INTO games VALUES (?, ?, ?)",
+        (5, "Alice", "Opponent"),
+    )
+    selected_game = connection.execute(
+        "SELECT * FROM games WHERE id = 5"
+    ).fetchone()
+
+    fake_st = MagicMock()
+    fake_st.session_state = {}
+    fake_st.button.return_value = False
+    fake_st.columns.side_effect = lambda specification, *args, **kwargs: [
+        MagicMock()
+        for _ in range(
+            specification
+            if isinstance(specification, int)
+            else len(specification)
+        )
+    ]
+    moves = [{
+        "ply_index": 1,
+        "move_number": 1,
+        "color": "White",
+        "san": "e4",
+        "fen": chess.Board().fen(),
+        "lesson": None,
+    }]
+
+    with (
+        patch("ui.game_review.st", fake_st),
+        patch("ui.game_review._render_board", return_value="<svg></svg>"),
+        patch("ui.game_review._REVIEW_BOARD_COMPONENT", return_value=None),
+    ):
+        _show_active_review(
+            selected_game,
+            [],
+            moves,
+            "White",
+        )
+
+    assert fake_st.markdown.called
+
+
 def test_active_review_displays_explanation_source():
     fake_st = MagicMock()
     fake_st.session_state = {}
@@ -290,12 +505,14 @@ def test_active_review_displays_explanation_source():
 
     with (
         patch("ui.game_review.st", fake_st),
-        patch("ui.game_review._render_board"),
+        patch("ui.game_review._render_board", return_value="<svg></svg>"),
+        patch("ui.game_review._REVIEW_BOARD_COMPONENT", return_value=None),
         patch("ui.game_review._render_eval_graph"),
     ):
         _show_active_review(
             {
                 "id": 5,
+                "white_player": "Alice",
                 "black_player": "Opponent",
             },
             [lesson],
@@ -315,6 +532,8 @@ def test_review_classification_labels_are_exact():
     assert _classification_label("Inaccuracy") == "Inaccuracy"
     assert _classification_label("Mistake") == "Mistake"
     assert _classification_label("Blunder") == "Blunder"
+    assert _classification_label("Book") == "Book"
+    assert _classification_label("Miss") == "Miss"
 
 
 @pytest.mark.parametrize("classification", ["Best", "Excellent", "Good"])
@@ -328,8 +547,30 @@ def test_render_board_without_coaching_recommendation(classification):
         },
     }
 
-    with patch("ui.game_review.components.html") as render_html:
-        _render_board(move)
+    board_svg = _render_board(move)
 
-    assert render_html.called
-    assert "arrow" not in render_html.call_args.args[0]
+    assert "arrow" not in board_svg
+
+
+def test_render_board_uses_bidirectional_component_keyboard_protocol():
+    move = {
+        "fen": chess.Board().fen(),
+        "fen_after": chess.Board("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1").fen(),
+        "from_square": "e2",
+        "to_square": "e4",
+        "lesson": None,
+    }
+    board_svg = _render_board(move, total_moves=12, current_index=3)
+
+    assert "ArrowLeft" not in board_svg
+    assert hasattr(game_review_module, "_REVIEW_BOARD_COMPONENT")
+
+
+def test_review_board_component_updates_streamlit_session_state():
+    fake_st = MagicMock()
+    fake_st.session_state = {"review_board": {"ply": 4}}
+
+    with patch("ui.game_review.st", fake_st):
+        _handle_review_board_ply_change()
+
+    assert fake_st.session_state["review_move_index"] == 4

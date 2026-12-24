@@ -1,0 +1,11 @@
+{
+  "0e6ff::anastasia_mate": {
+    "PuzzleId": "0e6ff",
+    "original_concept_id": "anastasia_mate",
+    "original_status": "CONFIRMED",
+    "decision": "KEEP",
+    "human_is_primary": true,
+    "replacement_concept_id": "",
+    "notes": ""
+  }
+}

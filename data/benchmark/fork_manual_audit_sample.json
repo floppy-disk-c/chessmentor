@@ -1,0 +1,790 @@
+[
+  {
+    "PuzzleId": "rJOto",
+    "Rating": 1662,
+    "LichessURL": "https://lichess.org/training/rJOto",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Ne7+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "d5",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 3,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "c8",
+        "piece": "rook",
+        "piece_symbol": "r",
+        "value": 5.0,
+        "is_king": false,
+        "defenders": 2,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "g8",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 2,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": true,
+    "EstimatedGain": 6.0,
+    "BestDefence": "Qxe7",
+    "BeforeMoveFEN": "2rr2k1/2Q2pp1/pp2qn1p/3p1N2/bP6/P3PP2/6PP/1BR1R1K1 w - - 7 30",
+    "AfterMoveFEN": "2rr2k1/2Q1Npp1/pp2qn1p/3p4/bP6/P3PP2/6PP/1BR1R1K1 b - - 8 30",
+    "Reason": "Principal variation material estimate: +6.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "aJHF3",
+    "Rating": 2713,
+    "LichessURL": "https://lichess.org/training/aJHF3",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Rf4+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "f3",
+        "piece": "king",
+        "piece_symbol": "K",
+        "value": null,
+        "is_king": true,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "b4",
+        "piece": "pawn",
+        "piece_symbol": "P",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 2,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "f5",
+        "piece": "knight",
+        "piece_symbol": "N",
+        "value": 3.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": true,
+    "EstimatedGain": 3.0,
+    "BestDefence": "Ke3",
+    "BeforeMoveFEN": "4k3/4P3/p7/2Bp1Npp/1P5r/2P2K2/P5P1/8 b - - 1 38",
+    "AfterMoveFEN": "4k3/4P3/p7/2Bp1Npp/1P3r2/2P2K2/P5P1/8 w - - 2 39",
+    "Reason": "Principal variation material estimate: +3.00 pawns after 5 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "AoNRX",
+    "Rating": 1190,
+    "LichessURL": "https://lichess.org/training/AoNRX",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Be3+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "c1",
+        "piece": "king",
+        "piece_symbol": "K",
+        "value": null,
+        "is_king": true,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "h6",
+        "piece": "queen",
+        "piece_symbol": "Q",
+        "value": 9.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": true,
+    "EstimatedGain": 6.0,
+    "BestDefence": "Qxe3",
+    "BeforeMoveFEN": "r4rk1/1p1n1p2/2pp3Q/p1bPp3/4P3/2N3q1/PPP1B1P1/2K2R1R b - - 0 17",
+    "AfterMoveFEN": "r4rk1/1p1n1p2/2pp3Q/p2Pp3/4P3/2N1b1q1/PPP1B1P1/2K2R1R w - - 1 18",
+    "Reason": "Principal variation material estimate: +6.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "c95pe",
+    "Rating": 1180,
+    "LichessURL": "https://lichess.org/training/c95pe",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Bxf7+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "e8",
+        "piece": "queen",
+        "piece_symbol": "q",
+        "value": 9.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "g8",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 2,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": true,
+    "EstimatedGain": 6.0,
+    "BestDefence": "Qxf7",
+    "BeforeMoveFEN": "r1b1q1k1/ppp1brp1/5n1p/n3p3/2BPP3/1QP5/PP4PP/RNB2RK1 w - - 1 12",
+    "AfterMoveFEN": "r1b1q1k1/ppp1bBp1/5n1p/n3p3/3PP3/1QP5/PP4PP/RNB2RK1 b - - 0 12",
+    "Reason": "Principal variation material estimate: +6.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "2G5wO",
+    "Rating": 1713,
+    "LichessURL": "https://lichess.org/training/2G5wO",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Qd7+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "c6",
+        "piece": "knight",
+        "piece_symbol": "n",
+        "value": 3.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "b7",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "e7",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 2,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "e8",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 2,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": true,
+    "EstimatedGain": 3.0,
+    "BestDefence": "Kf8",
+    "BeforeMoveFEN": "r3k2r/pp2ppbp/2n3p1/q3p3/5PQ1/2N1B3/PPP4P/2KR3R w kq - 0 14",
+    "AfterMoveFEN": "r3k2r/pp1Qppbp/2n3p1/q3p3/5P2/2N1B3/PPP4P/2KR3R b kq - 1 14",
+    "Reason": "Principal variation material estimate: +3.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "wh7lL",
+    "Rating": 946,
+    "LichessURL": "https://lichess.org/training/wh7lL",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Nb6+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "d7",
+        "piece": "rook",
+        "piece_symbol": "r",
+        "value": 5.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "c8",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": true,
+    "EstimatedGain": 3.0,
+    "BestDefence": "Kd8",
+    "BeforeMoveFEN": "2k5/1p1r2p1/p3pp1p/2P5/1PN4P/2K2n2/P5R1/8 w - - 0 35",
+    "AfterMoveFEN": "2k5/1p1r2p1/pN2pp1p/2P5/1P5P/2K2n2/P5R1/8 b - - 1 35",
+    "Reason": "Principal variation material estimate: +3.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "mUfjw",
+    "Rating": 1761,
+    "LichessURL": "https://lichess.org/training/mUfjw",
+    "SolutionMoveNumber": 2,
+    "MoveSAN": "Bxd4+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "g1",
+        "piece": "king",
+        "piece_symbol": "K",
+        "value": null,
+        "is_king": true,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "c5",
+        "piece": "rook",
+        "piece_symbol": "R",
+        "value": 5.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": true,
+    "EstimatedGain": 4.0,
+    "BestDefence": "Kh1",
+    "BeforeMoveFEN": "5rk1/6bp/p2qp1p1/2R2p2/1P1P4/5Q2/6PP/5RK1 b - - 0 29",
+    "AfterMoveFEN": "5rk1/7p/p2qp1p1/2R2p2/1P1b4/5Q2/6PP/5RK1 w - - 0 30",
+    "Reason": "Principal variation material estimate: +4.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "a8HGh",
+    "Rating": 1853,
+    "LichessURL": "https://lichess.org/training/a8HGh",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "e3+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "d2",
+        "piece": "king",
+        "piece_symbol": "K",
+        "value": null,
+        "is_king": true,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "f2",
+        "piece": "pawn",
+        "piece_symbol": "P",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": true,
+    "EstimatedGain": 4.0,
+    "BestDefence": "Bxe3",
+    "BeforeMoveFEN": "3r1rk1/1R3ppp/1B3n2/8/4p3/PPRp3P/3K1PP1/8 b - - 0 31",
+    "AfterMoveFEN": "3r1rk1/1R3ppp/1B3n2/8/8/PPRpp2P/3K1PP1/8 w - - 0 32",
+    "Reason": "Principal variation material estimate: +4.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "p1sgX",
+    "Rating": 1236,
+    "LichessURL": "https://lichess.org/training/p1sgX",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Rxf7",
+    "ForkType": "RELATIVE",
+    "Targets": [
+      {
+        "square": "e7",
+        "piece": "bishop",
+        "piece_symbol": "b",
+        "value": 3.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "g7",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "f8",
+        "piece": "rook",
+        "piece_symbol": "r",
+        "value": 5.0,
+        "is_king": false,
+        "defenders": 3,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": true,
+    "EstimatedGain": 5.0,
+    "BestDefence": "Rxf7",
+    "BeforeMoveFEN": "r4rk1/p3bppp/1pp5/4p3/2B1P3/3P1R2/PqP2QPP/5RK1 w - - 0 17",
+    "AfterMoveFEN": "r4rk1/p3bRpp/1pp5/4p3/2B1P3/3P4/PqP2QPP/5RK1 b - - 0 17",
+    "Reason": "Principal variation material estimate: +5.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "rwnex",
+    "Rating": 1944,
+    "LichessURL": "https://lichess.org/training/rwnex",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Qh5+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "f7",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "h7",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": true,
+    "EstimatedGain": 3.0,
+    "BestDefence": "g6",
+    "BeforeMoveFEN": "rnbq1b1r/pppp1kpp/8/8/4n3/4P3/PPPP1PPP/RNBQKB1R w KQ - 1 5",
+    "AfterMoveFEN": "rnbq1b1r/pppp1kpp/8/7Q/4n3/4P3/PPPP1PPP/RNB1KB1R b KQ - 2 5",
+    "Reason": "Principal variation material estimate: +3.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "A15kK",
+    "Rating": 2449,
+    "LichessURL": "https://lichess.org/training/A15kK",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Qg6+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "g5",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "e6",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "h6",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "g8",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": false,
+    "EstimatedGain": 0.0,
+    "BestDefence": "Kf8",
+    "BeforeMoveFEN": "3r2k1/p7/1p2p2p/2pb2pQ/P4p2/6R1/1P1qBPP1/6K1 w - - 0 31",
+    "AfterMoveFEN": "3r2k1/p7/1p2p1Qp/2pb2p1/P4p2/6R1/1P1qBPP1/6K1 b - - 1 31",
+    "Reason": "Principal variation material estimate: +0.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "b44x4",
+    "Rating": 1611,
+    "LichessURL": "https://lichess.org/training/b44x4",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Rxf5+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "e5",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "h5",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": false,
+    "EstimatedGain": 0.0,
+    "BestDefence": "Kxf5",
+    "BeforeMoveFEN": "8/8/p7/1p1rkp1p/1P3R1P/4PK2/5P2/8 w - - 3 43",
+    "AfterMoveFEN": "8/8/p7/1p1rkR1p/1P5P/4PK2/5P2/8 b - - 0 43",
+    "Reason": "Principal variation material estimate: +0.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "PVBXx",
+    "Rating": 1414,
+    "LichessURL": "https://lichess.org/training/PVBXx",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Qb3+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "b4",
+        "piece": "knight",
+        "piece_symbol": "n",
+        "value": 3.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "g8",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": false,
+    "EstimatedGain": -1.0,
+    "BestDefence": "Nd5",
+    "BeforeMoveFEN": "r2q1rk1/ppp4p/6p1/4bb2/1n2N3/8/1P3PPP/RNBQR1K1 w - - 0 17",
+    "AfterMoveFEN": "r2q1rk1/ppp4p/6p1/4bb2/1n2N3/1Q6/1P3PPP/RNB1R1K1 b - - 1 17",
+    "Reason": "Principal variation material estimate: -1.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "EvRMX",
+    "Rating": 1446,
+    "LichessURL": "https://lichess.org/training/EvRMX",
+    "SolutionMoveNumber": 2,
+    "MoveSAN": "Ne5",
+    "ForkType": "RELATIVE",
+    "Targets": [
+      {
+        "square": "f3",
+        "piece": "pawn",
+        "piece_symbol": "P",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "c4",
+        "piece": "bishop",
+        "piece_symbol": "B",
+        "value": 3.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "d7",
+        "piece": "rook",
+        "piece_symbol": "R",
+        "value": 5.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": false,
+    "EstimatedGain": 1.0,
+    "BestDefence": "Rxb7",
+    "BeforeMoveFEN": "5rk1/pp1R1pp1/2n4p/2p5/2B1P3/2P2P1P/P1P2P2/2K5 b - - 0 19",
+    "AfterMoveFEN": "5rk1/pp1R1pp1/7p/2p1n3/2B1P3/2P2P1P/P1P2P2/2K5 w - - 1 20",
+    "Reason": "Principal variation material estimate: +1.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "uG0B9",
+    "Rating": 1686,
+    "LichessURL": "https://lichess.org/training/uG0B9",
+    "SolutionMoveNumber": 2,
+    "MoveSAN": "Qg1+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "c1",
+        "piece": "king",
+        "piece_symbol": "K",
+        "value": null,
+        "is_king": true,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "e3",
+        "piece": "knight",
+        "piece_symbol": "N",
+        "value": 3.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "g5",
+        "piece": "pawn",
+        "piece_symbol": "P",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": false,
+    "EstimatedGain": 1.0,
+    "BestDefence": "Nd1",
+    "BeforeMoveFEN": "6k1/4pp2/8/5bPQ/1P1P4/4NP2/6q1/2K5 b - - 6 40",
+    "AfterMoveFEN": "6k1/4pp2/8/5bPQ/1P1P4/4NP2/8/2K3q1 w - - 7 41",
+    "Reason": "Principal variation material estimate: +1.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "8wd9O",
+    "Rating": 783,
+    "LichessURL": "https://lichess.org/training/8wd9O",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Ne4+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "c3",
+        "piece": "bishop",
+        "piece_symbol": "b",
+        "value": 3.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "c5",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 2,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "g5",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "d6",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": false,
+    "EstimatedGain": -1.0,
+    "BestDefence": "Kc4",
+    "BeforeMoveFEN": "8/8/1p1p4/1Pk3p1/6P1/2b2K1P/5N2/8 w - - 5 49",
+    "AfterMoveFEN": "8/8/1p1p4/1Pk3p1/4N1P1/2b2K1P/8/8 b - - 6 49",
+    "Reason": "Principal variation material estimate: -1.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "OYlyu",
+    "Rating": 1581,
+    "LichessURL": "https://lichess.org/training/OYlyu",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "d4",
+    "ForkType": "RELATIVE",
+    "Targets": [
+      {
+        "square": "c3",
+        "piece": "knight",
+        "piece_symbol": "N",
+        "value": 3.0,
+        "is_king": false,
+        "defenders": 3,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "e3",
+        "piece": "rook",
+        "piece_symbol": "R",
+        "value": 5.0,
+        "is_king": false,
+        "defenders": 4,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": false,
+    "EstimatedGain": 1.0,
+    "BestDefence": "R3e2",
+    "BeforeMoveFEN": "r2qr3/p3bppk/2p4p/3p1b2/5B2/2N1R3/PPPQ1PPP/4R1K1 b - - 9 17",
+    "AfterMoveFEN": "r2qr3/p3bppk/2p4p/5b2/3p1B2/2N1R3/PPPQ1PPP/4R1K1 w - - 0 18",
+    "Reason": "Principal variation material estimate: +1.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "XNPPu",
+    "Rating": 979,
+    "LichessURL": "https://lichess.org/training/XNPPu",
+    "SolutionMoveNumber": 2,
+    "MoveSAN": "Re7+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "d7",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "h7",
+        "piece": "queen",
+        "piece_symbol": "q",
+        "value": 9.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": false,
+    "EstimatedGain": 1.0,
+    "BestDefence": "Qxe7",
+    "BeforeMoveFEN": "8/3k3q/p1p5/4R1B1/1P4p1/P5P1/5P2/6K1 w - - 12 45",
+    "AfterMoveFEN": "8/3kR2q/p1p5/6B1/1P4p1/P5P1/5P2/6K1 b - - 13 45",
+    "Reason": "Principal variation material estimate: +1.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "OR3vf",
+    "Rating": 745,
+    "LichessURL": "https://lichess.org/training/OR3vf",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Rg6+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "f6",
+        "piece": "queen",
+        "piece_symbol": "q",
+        "value": 9.0,
+        "is_king": false,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "h6",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "g7",
+        "piece": "pawn",
+        "piece_symbol": "p",
+        "value": 1.0,
+        "is_king": false,
+        "defenders": 2,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": false,
+    "EstimatedGain": 1.0,
+    "BestDefence": "Qxg6+",
+    "BeforeMoveFEN": "8/6p1/5q1k/7p/8/1P1B2RP/5PK1/8 w - - 6 56",
+    "AfterMoveFEN": "8/6p1/5qRk/7p/8/1P1B3P/5PK1/8 b - - 7 56",
+    "Reason": "Principal variation material estimate: +1.00 pawns after 8 plies. Required gain: 1.50."
+  },
+  {
+    "PuzzleId": "2nUfS",
+    "Rating": 1836,
+    "LichessURL": "https://lichess.org/training/2nUfS",
+    "SolutionMoveNumber": 1,
+    "MoveSAN": "Rxg7+",
+    "ForkType": "ABSOLUTE",
+    "Targets": [
+      {
+        "square": "d7",
+        "piece": "bishop",
+        "piece_symbol": "b",
+        "value": 3.0,
+        "is_king": false,
+        "defenders": 0,
+        "legal_capture_if_side_moved_now": true
+      },
+      {
+        "square": "g8",
+        "piece": "king",
+        "piece_symbol": "k",
+        "value": null,
+        "is_king": true,
+        "defenders": 1,
+        "legal_capture_if_side_moved_now": true
+      }
+    ],
+    "EstimatedProfitable": false,
+    "EstimatedGain": 1.0,
+    "BestDefence": "Kh8",
+    "BeforeMoveFEN": "5rk1/3b2p1/p1p1p2p/3pQ3/3q1r2/P2B2R1/1P4PP/2R4K w - - 4 30",
+    "AfterMoveFEN": "5rk1/3b2R1/p1p1p2p/3pQ3/3q1r2/P2B4/1P4PP/2R4K b - - 0 30",
+    "Reason": "Principal variation material estimate: +1.00 pawns after 8 plies. Required gain: 1.50."
+  }
+]

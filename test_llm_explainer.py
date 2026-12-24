@@ -13,6 +13,7 @@ from core.review_packet import (
 )
 from core.llm_explainer import (
     _build_messages,
+    _compact_game_prompt_packet,
     explanation_is_consistent,
     generate_explanation,
     generate_game_response,
@@ -311,7 +312,7 @@ def test_game_prompt_uses_compact_projection_and_one_groq_request(monkeypatch):
     ] == [("M001", 1), ("M006", 6)]
     assert len(requested) == 2
     assert "stockfish_data" not in prompt_packet
-    assert "position_fen" not in str(prompt_packet)
+    assert '"position_fen":' not in str(prompt_packet)
     assert "selection_priority" not in str(prompt_packet)
     assert "depth" not in str(prompt_packet)
     brilliant_evidence = requested[0]["stockfish_evidence"]
@@ -325,6 +326,244 @@ def test_game_prompt_uses_compact_projection_and_one_groq_request(monkeypatch):
     assert mistake_evidence["score_after"] == {"type": "cp", "value": -25}
     assert mistake_evidence["mate_loss"]["played"] == -3
     assert "score_after_best" not in mistake_evidence
+
+
+def test_compact_projection_preserves_tactical_position_evidence():
+    fen = chess.STARTING_FEN
+    packet = {
+        "game": {
+            "game_id": "game-1",
+            "white_player": "Alice",
+            "black_player": "Bob",
+            "me": "Alice",
+            "my_colour": "White",
+            "result": "*",
+            "pgn": "1. e4 *",
+        },
+        "move_classifications": {
+            category: []
+            for category in CLASSIFICATION_CATEGORIES
+        },
+        "stockfish_data": [
+            {
+                "move_id": "M001",
+                "played_move": "e4",
+                "position_fen": fen,
+                "candidate_moves": [
+                    {
+                        "move": "e4",
+                        "evaluation": 0.25,
+                        "score": {"type": "cp", "value": 25},
+                    },
+                ],
+                "principal_variations": {
+                    "e4": ["e4", "e5", "Nf3"],
+                },
+            },
+        ],
+        "explanation_requests": [
+            {
+                "move_id": "M001",
+                "ply_number": 1,
+                "move": "1.e4",
+                "player_colour": "White",
+                "classification": "Good",
+                "explanation": "",
+            },
+        ],
+    }
+
+    compact = _compact_game_prompt_packet(packet)
+    evidence = compact["explanation_requests"][0]["stockfish_evidence"]
+
+    assert evidence["position_fen_before"] == fen
+    assert evidence["played_move"] == "e4"
+    assert evidence["moving_piece"] == "P"
+    assert evidence["captured_piece"] is None
+    assert evidence["from_square"] == "e2"
+    assert evidence["to_square"] == "e4"
+    assert evidence["gives_check"] is False
+    assert evidence["is_capture"] is False
+    assert evidence["is_castling"] is False
+    assert evidence["material_change"] == 0
+    assert evidence["principal_variations"] == [["e4", "e5", "Nf3"]]
+    assert evidence["candidate_moves"][0]["evaluation"] == 0.25
+    board_after = chess.Board(evidence["position_fen_after"])
+    assert board_after.piece_at(chess.E4).symbol() == "P"
+
+
+@pytest.mark.parametrize(
+    ("fen", "played_move", "expected"),
+    [
+        (
+            "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+            "O-O",
+            {
+                "moving_piece": "K",
+                "captured_piece": None,
+                "from_square": "e1",
+                "to_square": "g1",
+                "gives_check": False,
+                "is_capture": False,
+                "is_castling": True,
+            },
+        ),
+        (
+            "3k4/8/8/3r4/8/8/8/3R3K w - - 0 1",
+            "Rxd5",
+            {
+                "moving_piece": "R",
+                "captured_piece": "r",
+                "from_square": "d1",
+                "to_square": "d5",
+                "gives_check": True,
+                "is_capture": True,
+                "is_castling": False,
+            },
+        ),
+        (
+            "7k/4P3/8/8/8/8/8/7K w - - 0 1",
+            "e8=Q",
+            {
+                "moving_piece": "P",
+                "captured_piece": None,
+                "from_square": "e7",
+                "to_square": "e8",
+                "gives_check": True,
+                "is_capture": False,
+                "is_castling": False,
+            },
+        ),
+        (
+            "3rk3/4P3/8/8/8/8/8/4K3 w - - 0 1",
+            "exd8=Q",
+            {
+                "moving_piece": "P",
+                "captured_piece": "r",
+                "from_square": "e7",
+                "to_square": "d8",
+                "gives_check": True,
+                "is_capture": True,
+                "is_castling": False,
+            },
+        ),
+        (
+            "7k/8/8/3pP3/8/8/8/7K w - d6 0 2",
+            "exd6",
+            {
+                "moving_piece": "P",
+                "captured_piece": "p",
+                "from_square": "e5",
+                "to_square": "d6",
+                "gives_check": False,
+                "is_capture": True,
+                "is_castling": False,
+            },
+        ),
+    ],
+)
+def test_compact_projection_special_move_features(
+    fen,
+    played_move,
+    expected,
+):
+    packet = {
+        "game": {
+            "game_id": "game-1",
+            "white_player": "Alice",
+            "black_player": "Bob",
+            "me": "Alice",
+            "my_colour": "White",
+            "result": "*",
+            "pgn": "*",
+        },
+        "move_classifications": {
+            category: []
+            for category in CLASSIFICATION_CATEGORIES
+        },
+        "stockfish_data": [
+            {
+                "move_id": "M001",
+                "played_move": played_move,
+                "position_fen": fen,
+            },
+        ],
+        "explanation_requests": [
+            {
+                "move_id": "M001",
+                "ply_number": 1,
+                "move": played_move,
+                "player_colour": "White",
+                "classification": "Good",
+                "explanation": "",
+            },
+        ],
+    }
+
+    evidence = _compact_game_prompt_packet(packet)["explanation_requests"][0][
+        "stockfish_evidence"
+    ]
+    for field, value in expected.items():
+        assert evidence[field] == value
+    assert evidence["position_fen_before"] == fen
+    assert isinstance(evidence["position_fen_after"], str)
+    assert chess.Board(evidence["position_fen_after"]).is_valid()
+
+
+@pytest.mark.parametrize(
+    ("fen", "played_move"),
+    [
+        ("not-a-fen", "e4"),
+        (
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "Zz9",
+        ),
+    ],
+)
+def test_compact_projection_invalid_fen_or_illegal_san_is_partial(
+    fen,
+    played_move,
+):
+    packet = {
+        "game": {
+            "game_id": "game-1",
+            "white_player": "Alice",
+            "black_player": "Bob",
+            "me": "Alice",
+            "my_colour": "White",
+            "result": "*",
+            "pgn": "*",
+        },
+        "move_classifications": {
+            category: []
+            for category in CLASSIFICATION_CATEGORIES
+        },
+        "stockfish_data": [
+            {
+                "move_id": "M001",
+                "played_move": played_move,
+                "position_fen": fen,
+            },
+        ],
+        "explanation_requests": [
+            {
+                "move_id": "M001",
+                "ply_number": 1,
+                "move": played_move,
+                "player_colour": "White",
+                "classification": "Good",
+                "explanation": "",
+            },
+        ],
+    }
+
+    evidence = _compact_game_prompt_packet(packet)["explanation_requests"][0][
+        "stockfish_evidence"
+    ]
+    assert evidence["position_fen_before"] == fen
+    assert evidence["played_move"] == played_move
+    assert "position_fen_after" not in evidence
+    assert "moving_piece" not in evidence
 
 
 def test_groq_without_key_or_model_uses_offline_fallback(monkeypatch, caplog):
@@ -713,6 +952,413 @@ def test_capture_claim_must_match_the_move_that_captures():
     assert not explanation_is_consistent("Bxf7+ captures a queen.", context)
 
 
+def test_capture_claim_validates_capturing_and_captured_pieces():
+    context = {
+        "played_move": "Bxf7+",
+        "recommended_move": "Kc7",
+        "engine_best_move": "Kc7",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "b",
+                "is_capture": True,
+                "captured_piece": "p",
+                "from_square": "d5",
+                "to_square": "f7",
+            },
+            "recommended_move": {"is_capture": False},
+            "engine_best_move": {"is_capture": False},
+        },
+    }
+
+    assert explanation_is_consistent(
+        "A bishop Bxf7+ captures a pawn.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "A queen Bxf7+ captures a pawn.",
+        context,
+    )
+    assert explanation_is_consistent("Bxf7+ captures pawn.", context)
+    assert not explanation_is_consistent("Bxf7+ captures queen.", context)
+    assert not explanation_is_consistent(
+        "Bxf7+ captures knight.",
+        context,
+    )
+
+
+def test_capture_claim_validates_destination_square():
+    context = {
+        "played_move": "Bxf7+",
+        "recommended_move": "Kc7",
+        "engine_best_move": "Kc7",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "b",
+                "is_capture": True,
+                "captured_piece": "p",
+                "from_square": "d5",
+                "to_square": "f7",
+            },
+            "recommended_move": {"is_capture": False},
+            "engine_best_move": {"is_capture": False},
+        },
+    }
+
+    assert explanation_is_consistent(
+        "Bxf7+ captures a pawn on f7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Bxf7+ captures a pawn on h8.",
+        context,
+    )
+
+
+def test_capture_claims_are_validated_independently():
+    context = {
+        "played_move": "Bxf7+",
+        "recommended_move": "Qxe5+",
+        "engine_best_move": "Qxe5+",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "b",
+                "is_capture": True,
+                "captured_piece": "p",
+                "to_square": "f7",
+            },
+            "recommended_move": {
+                "moving_piece": "q",
+                "is_capture": True,
+                "captured_piece": "n",
+                "to_square": "e5",
+            },
+            "engine_best_move": {
+                "moving_piece": "q",
+                "is_capture": True,
+                "captured_piece": "n",
+                "to_square": "e5",
+            },
+        },
+    }
+
+    assert explanation_is_consistent(
+        "Bxf7+ captures a pawn and Qxe5+ captures a knight.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Bxf7+ captures a pawn and Qxe5+ captures a queen.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Bxf7+ captures a pawn, then Qxe5+ captures a rook.",
+        context,
+    )
+
+
+def test_capture_claim_attribution_uses_explicit_roles():
+    context = {
+        "played_move": "Bxf7+",
+        "recommended_move": "Qxe5+",
+        "engine_best_move": "Qxe5+",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "b",
+                "is_capture": True,
+                "captured_piece": "p",
+                "to_square": "f7",
+            },
+            "recommended_move": {
+                "moving_piece": "q",
+                "is_capture": True,
+                "captured_piece": "n",
+                "to_square": "e5",
+            },
+            "engine_best_move": {
+                "moving_piece": "q",
+                "is_capture": True,
+                "captured_piece": "n",
+                "to_square": "e5",
+            },
+        },
+    }
+
+    assert explanation_is_consistent(
+        "The played move captures a pawn.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "The played move captures a knight.",
+        context,
+    )
+    assert explanation_is_consistent(
+        "The recommended move captures a knight.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "The recommended move captures a pawn.",
+        context,
+    )
+    assert explanation_is_consistent(
+        "The engine-best move captures a knight.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "The engine-best move captures a pawn.",
+        context,
+    )
+
+
+def test_en_passant_capture_validates_capturing_piece():
+    context = {
+        "played_move": "exd6",
+        "recommended_move": "Nf3",
+        "engine_best_move": "Nf3",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "P",
+                "is_capture": True,
+                "captured_piece": "p",
+                "to_square": "d6",
+                "is_en_passant": True,
+            },
+            "recommended_move": {"is_capture": False},
+            "engine_best_move": {"is_capture": False},
+        },
+    }
+
+    assert explanation_is_consistent(
+        "A pawn exd6 captures a pawn.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "A bishop exd6 captures a pawn.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "A pawn exd6 captures a rook.",
+        context,
+    )
+
+
+def test_promotion_capture_validates_capturing_and_captured_pieces():
+    context = {
+        "played_move": "exd8=Q+",
+        "recommended_move": "Ke2",
+        "engine_best_move": "Ke2",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "P",
+                "is_capture": True,
+                "captured_piece": "r",
+                "to_square": "d8",
+                "is_en_passant": False,
+            },
+            "recommended_move": {"is_capture": False},
+            "engine_best_move": {"is_capture": False},
+        },
+    }
+
+    assert explanation_is_consistent(
+        "A pawn exd8=Q+ captures a rook.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "A queen exd8=Q+ captures a rook.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "A pawn exd8=Q+ captures a queen.",
+        context,
+    )
+
+
+def test_multiple_legitimate_captures_with_different_pieces():
+    context = {
+        "played_move": "Bxf7+",
+        "recommended_move": "Qxe5+",
+        "engine_best_move": "Qxe5+",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "b",
+                "is_capture": True,
+                "captured_piece": "p",
+                "to_square": "f7",
+            },
+            "recommended_move": {
+                "moving_piece": "q",
+                "is_capture": True,
+                "captured_piece": "n",
+                "to_square": "e5",
+            },
+            "engine_best_move": {
+                "moving_piece": "q",
+                "is_capture": True,
+                "captured_piece": "n",
+                "to_square": "e5",
+            },
+        },
+    }
+
+    assert explanation_is_consistent(
+        "Bxf7+ captures a pawn. Qxe5+ captures a knight.",
+        context,
+    )
+
+
+def test_capture_alternative_pieces_must_all_be_supported():
+    context = {
+        "played_move": "Bxf7+",
+        "recommended_move": "Qxe5+",
+        "engine_best_move": "Qxe5+",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "b",
+                "is_capture": True,
+                "captured_piece": "p",
+                "to_square": "f7",
+            },
+            "recommended_move": {
+                "moving_piece": "q",
+                "is_capture": True,
+                "captured_piece": "n",
+                "to_square": "e5",
+            },
+            "engine_best_move": {
+                "moving_piece": "q",
+                "is_capture": True,
+                "captured_piece": "n",
+                "to_square": "e5",
+            },
+        },
+    }
+
+    assert not explanation_is_consistent(
+        "The move captures a pawn or rook.",
+        context,
+    )
+    assert explanation_is_consistent(
+        "Bxf7+ captures a pawn.",
+        context,
+    )
+
+
+def test_multiple_captured_objects_are_each_validated():
+    context = {
+        "played_move": "Bxf7+",
+        "recommended_move": "Kc7",
+        "engine_best_move": "Kc7",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "b",
+                "is_capture": True,
+                "captured_piece": "p",
+                "to_square": "f7",
+            },
+            "recommended_move": {"is_capture": False},
+            "engine_best_move": {"is_capture": False},
+        },
+    }
+
+    assert not explanation_is_consistent(
+        "Bxf7+ captures a pawn and a queen.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Bxf7+ captures pawn, queen.",
+        context,
+    )
+    assert explanation_is_consistent(
+        "Bxf7+ captures a pawn.",
+        context,
+    )
+
+
+def test_capture_capturing_piece_alternatives_are_rejected():
+    context = {
+        "played_move": "Bxf7+",
+        "recommended_move": "Kc7",
+        "engine_best_move": "Kc7",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "b",
+                "is_capture": True,
+                "captured_piece": "p",
+                "to_square": "f7",
+            },
+            "recommended_move": {"is_capture": False},
+            "engine_best_move": {"is_capture": False},
+        },
+    }
+
+    assert not explanation_is_consistent(
+        "A queen or bishop Bxf7+ captures a pawn.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "A queen and bishop Bxf7+ captures a pawn.",
+        context,
+    )
+    assert explanation_is_consistent(
+        "A bishop Bxf7+ captures a pawn.",
+        context,
+    )
+
+
+def test_capture_material_gain_synonyms_are_validated():
+    context = {
+        "played_move": "Bxf7+",
+        "recommended_move": "Kc7",
+        "engine_best_move": "Kc7",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "b",
+                "is_capture": True,
+                "captured_piece": "p",
+                "to_square": "f7",
+            },
+            "recommended_move": {"is_capture": False},
+            "engine_best_move": {"is_capture": False},
+        },
+    }
+
+    assert explanation_is_consistent(
+        "Bxf7+ wins a pawn.",
+        context,
+    )
+    assert explanation_is_consistent(
+        "Bxf7+ gains a pawn.",
+        context,
+    )
+    assert explanation_is_consistent(
+        "Bxf7+ takes a pawn.",
+        context,
+    )
+    assert explanation_is_consistent(
+        "Bxf7+ captures a piece.",
+        context,
+    )
+    assert explanation_is_consistent(
+        "Bxf7+ seizes a piece.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Bxf7+ won a queen.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Bxf7+ gained a queen.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Bxf7+ seizes a queen.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "The position gains a pawn.",
+        context,
+    )
+
+
 def test_explicit_line_must_match_supplied_stockfish_pv():
     context = {
         "recommended_move": "Kc7",
@@ -734,7 +1380,7 @@ def test_explicit_line_must_match_supplied_stockfish_pv():
         "Kc7 threatens mate.",
         context,
     )
-    assert explanation_is_consistent(
+    assert not explanation_is_consistent(
         "Kc7 threatens a fork.",
         {
             **context,
@@ -772,6 +1418,312 @@ def test_attack_claim_requires_position_feature_or_verified_fact():
                 "recommended_move": {"gives_check": True},
             },
         },
+    )
+
+
+def test_attack_target_must_match_verified_evidence():
+    context = {
+        **LESSON_CONTEXT,
+        "recommended_move": "Nf3",
+        "verified_chess_claims": ["Nf3 attacks the queen"],
+    }
+
+    assert not explanation_is_consistent(
+        "Nf3 attacks the queen.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 attacks the rook.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Kc7 attacks the queen.",
+        context,
+    )
+
+
+def test_fork_participants_must_match_verified_evidence():
+    context = {
+        **LESSON_CONTEXT,
+        "recommended_move": "Nf3",
+        "verified_chess_claims": [
+            "Nf3 threatens a fork involving the knight and queen",
+        ],
+    }
+
+    assert not explanation_is_consistent(
+        "Nf3 threatens a fork.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 forks the knight and queen.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 forks the bishop and rook.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a fork involving the king and rook.",
+        context,
+    )
+
+
+def test_tactical_motifs_require_matching_verified_category():
+    context = {
+        **LESSON_CONTEXT,
+        "recommended_move": "Nf3",
+        "verified_chess_claims": ["Nf3 threatens a fork"],
+    }
+
+    assert not explanation_is_consistent(
+        "Nf3 threatens a fork.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a pin.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a skewer.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a deflection.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a discovered attack.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a tactical combination.",
+        context,
+    )
+
+
+def test_explicit_deflection_requires_verified_evidence():
+    context = {
+        **LESSON_CONTEXT,
+        "recommended_move": "Nf3",
+        "verified_chess_claims": [],
+        "teaching_reasons": ["A useful quiet move"],
+    }
+
+    assert not explanation_is_consistent(
+        "Nf3 deflects the rook.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a deflection of the rook.",
+        {
+            **context,
+            "verified_chess_claims": [
+                "Nf3 creates a deflection of the rook",
+            ],
+        },
+    )
+
+
+def test_threat_target_square_and_move_must_match_evidence():
+    context = {
+        **LESSON_CONTEXT,
+        "recommended_move": "Nf3",
+        "verified_chess_claims": [
+            "Nf3 creates a threat against the rook on f7",
+        ],
+    }
+
+    assert not explanation_is_consistent(
+        "Nf3 creates a threat against the rook on f7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a threat against the queen on f7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a threat against the rook on h7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Bf1 creates a threat against the rook on f7.",
+        context,
+    )
+
+
+def test_existing_threat_is_not_new_without_evidence():
+    context = {
+        **LESSON_CONTEXT,
+        "recommended_move": "Nf3",
+        "verified_chess_claims": [
+            "Nf3 threatens the rook on f7",
+        ],
+    }
+
+    assert not explanation_is_consistent(
+        "Nf3 creates a new threat against the rook on f7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 preserves an already existing threat against the rook on f7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 threatens the rook on f7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 preserves an already existing threat against the rook on f7.",
+        {
+            **context,
+            "verified_chess_claims": [
+                "Nf3 preserves an already existing threat against the rook on f7",
+            ],
+        },
+    )
+
+
+def test_unrelated_teaching_reasons_do_not_authorize_tactics():
+    context = {
+        **LESSON_CONTEXT,
+        "recommended_move": "Nf3",
+        "teaching_reasons": ["Develops a minor piece"],
+        "verified_chess_claims": [],
+    }
+
+    assert not explanation_is_consistent(
+        "Nf3 threatens a fork.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a pin.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 attacks the queen.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a tactical sequence.",
+        context,
+    )
+
+
+def test_explicit_san_move_and_square_are_separated():
+    context = {
+        "fen": (
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR "
+            "w KQkq - 0 1"
+        ),
+        "played_move": "Bf1",
+        "recommended_move": "Nf3",
+        "engine_best_move": "Bf1",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "B",
+                "is_capture": False,
+                "gives_check": False,
+                "from_square": "c1",
+                "to_square": "f1",
+            },
+            "recommended_move": {
+                "moving_piece": "N",
+                "is_capture": False,
+                "gives_check": False,
+                "from_square": "g1",
+                "to_square": "f3",
+            },
+            "engine_best_move": {
+                "moving_piece": "B",
+                "is_capture": False,
+                "gives_check": False,
+                "from_square": "c1",
+                "to_square": "f1",
+            },
+        },
+        "verified_chess_claims": [
+            "Nf3 creates a threat against the rook on f7",
+        ],
+    }
+
+    assert not explanation_is_consistent(
+        "Bf1 creates a threat against the rook on f7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a threat against the rook on f7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a threat against the rook on h7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Bf1 creates a threat against the rook on h7.",
+        context,
+    )
+
+
+def test_multiple_san_moves_and_square_references_are_separate():
+    context = {
+        "fen": (
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR "
+            "w KQkq - 0 1"
+        ),
+        "played_move": "Bf1",
+        "recommended_move": "Nf3",
+        "engine_best_move": "Bf1",
+        "move_features": {
+            "played_move": {
+                "moving_piece": "B",
+                "is_capture": False,
+                "gives_check": False,
+                "from_square": "c1",
+                "to_square": "f1",
+            },
+            "recommended_move": {
+                "moving_piece": "N",
+                "is_capture": False,
+                "gives_check": False,
+                "from_square": "g1",
+                "to_square": "f3",
+            },
+        },
+    }
+
+    assert not explanation_is_consistent(
+        "Bf1 then Nf3 threatens a rook on f7 and h7.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 then Bf1 threatens a rook on f7.",
+        context,
+    )
+
+
+def test_verified_chess_claim_strings_are_not_trusted_as_evidence():
+    context = {
+        **LESSON_CONTEXT,
+        "recommended_move": "Nf3",
+        "verified_chess_claims": [
+            "Nf3 attacks the queen",
+            "Nf3 threatens a fork",
+            "Nf3 creates a deflection",
+        ],
+    }
+
+    assert not explanation_is_consistent(
+        "Nf3 attacks the queen.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 threatens a fork.",
+        context,
+    )
+    assert not explanation_is_consistent(
+        "Nf3 creates a deflection.",
+        context,
     )
 
 
@@ -958,6 +1910,11 @@ def test_validator_scopes_each_evaluation_claim_to_its_own_clause():
     assert not explanation_is_consistent(
         "The evaluation after the move is +1.43 pawns, while the best "
         "evaluation is +1.43 pawns.",
+        NUMERIC_CONTEXT,
+    )
+    assert not explanation_is_consistent(
+        "The evaluation after Qxh3 is +1.43 pawns because Nf6 is the "
+        "best move.",
         NUMERIC_CONTEXT,
     )
     assert explanation_is_consistent(

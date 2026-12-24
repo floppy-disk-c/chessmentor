@@ -1,0 +1,851 @@
+[
+  {
+    "PuzzleId": "0JCgu",
+    "issues": [
+      "Annotation move mismatch for hanging_piece: ['d8c7']",
+      "Annotation move mismatch for trapped_piece: ['d8c7']"
+    ]
+  },
+  {
+    "PuzzleId": "0ZdT1",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Nxd1' in 8/4kp2/4p3/4P3/1pK5/4n3/P7/3R4 w - - 2 44"
+    ]
+  },
+  {
+    "PuzzleId": "2CAUl",
+    "issues": [
+      "Annotation move mismatch for x_ray_attack: ['c8d8', 'd4d8']"
+    ]
+  },
+  {
+    "PuzzleId": "290Nj",
+    "issues": [
+      "ActualPuzzleFEN does not match replayed position",
+      "Illegal annotation SAN for zugzwang: illegal san: 'Kxg4' in 8/8/8/6pK/5kP1/8/8/8 w - - 1 68"
+    ]
+  },
+  {
+    "PuzzleId": "0ppSZ",
+    "issues": [
+      "Illegal annotation SAN for skewer: illegal san: 'Rxh8' in 1R2k2r/5ppp/2b1pn2/3p4/2pP4/r1P1PP2/P5PP/4KBNR b Kk - 0 14",
+      "Annotation move mismatch for hanging_piece: ['b6b8']"
+    ]
+  },
+  {
+    "PuzzleId": "2AnSl",
+    "issues": [
+      "Illegal annotation SAN for attraction: illegal san: 'Rxg8+' in 2q1bb1k/1r5p/4N1r1/pPBpP3/P1pP3P/2P2RPK/8/5R2 w - - 0 38"
+    ]
+  },
+  {
+    "PuzzleId": "0Geqv",
+    "issues": [
+      "Illegal annotation SAN for promotion_tactics: illegal san: 'bxa4' in 8/6k1/p2pp1P1/1P2p1K1/1P1pP3/P2P4/8/8 b - - 0 44"
+    ]
+  },
+  {
+    "PuzzleId": "1RUwS",
+    "issues": [
+      "Illegal annotation SAN for clearance: illegal san: 'Qg7#' in r2q1r1k/pb1npp2/1p1p1B1P/2pP4/2P1P1Q1/6P1/P4PB1/1R3RK1 b - - 0 19"
+    ]
+  },
+  {
+    "PuzzleId": "0LkDT",
+    "issues": [
+      "Illegal annotation SAN for pin: illegal san: 'Rxf8#' in 3R3k/6rp/1p4n1/2r5/8/2B1P3/PP3PP1/6K1 b - - 1 31"
+    ]
+  },
+  {
+    "PuzzleId": "2LFDM",
+    "issues": [
+      "Annotation move mismatch for discovered_attack: ['h4g5']"
+    ]
+  },
+  {
+    "PuzzleId": "0hZtx",
+    "issues": [
+      "Annotation move mismatch for back_rank_mate: ['e8e1', 'd8d1']"
+    ]
+  },
+  {
+    "PuzzleId": "0hqCa",
+    "issues": [
+      "Illegal annotation SAN for skewer: illegal san: 'Qa8+' in 1k3r2/ppp5/8/8/P2Qp1p1/6P1/2q2BKP/8 w - - 0 38"
+    ]
+  },
+  {
+    "PuzzleId": "2M0Oi",
+    "issues": [
+      "Illegal annotation SAN for skewer: illegal san: 'Rxc7' in 4r3/2r3kR/6P1/1R2p3/2p2p2/2P5/3K4/8 b - - 2 45"
+    ]
+  },
+  {
+    "PuzzleId": "1ppaQ",
+    "issues": [
+      "Illegal annotation SAN for sacrifice: illegal san: 'Qd8+' in 2k4r/pppQ1p1p/4pp2/8/8/8/PPP3qP/1K1R4 b - - 1 19",
+      "Illegal annotation SAN for back_rank_mate: illegal san: 'Rxd8#' in 2k4r/ppp2p1p/4pp2/8/8/3Q4/PPP3qP/1K1R4 w - - 0 19"
+    ]
+  },
+  {
+    "PuzzleId": "0D1rh",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Nxf3' in 8/8/6q1/8/8/4NQ2/4K2k/6n1 w - - 0 68",
+      "Annotation move mismatch for underpromotion: ['g2g1n']",
+      "Annotation move mismatch for promotion_tactics: ['g2g1n']"
+    ]
+  },
+  {
+    "PuzzleId": "0Dh6K",
+    "issues": [
+      "Illegal annotation SAN for intermezzo: illegal san: 'Rxd3' in 4Rr1k/pBp3p1/7p/2p2p2/2Pp3P/3n2P1/PP3P2/3R2K1 b - - 0 24"
+    ]
+  },
+  {
+    "PuzzleId": "0K57a",
+    "issues": [
+      "Annotation move mismatch for discovered_attack: ['d7e5']",
+      "Illegal annotation SAN for removal_of_defender: illegal san: 'Qxd3' in r2q2k1/pb2rpp1/1p2p2p/4n3/3P2Q1/P1NR4/1P3PPP/5RK1 w - - 0 20"
+    ]
+  },
+  {
+    "PuzzleId": "0cU1q",
+    "issues": [
+      "Illegal annotation SAN for interference: illegal san: 'Rxe8' in 2rRn3/4P1kp/6p1/8/8/P7/KP5P/8 b - - 2 37"
+    ]
+  },
+  {
+    "PuzzleId": "1LHzP",
+    "issues": [
+      "Illegal annotation SAN for pin: illegal san: 'Rxc1' in 6k1/5pp1/3Bb2p/p2p1q2/2p5/P1P4P/3RNPP1/1rQ3K1 w - - 2 30"
+    ]
+  },
+  {
+    "PuzzleId": "105Ve",
+    "issues": [
+      "Illegal annotation SAN for deflection: illegal san: 'Bxc7' in 8/2bk1p1p/p3p1p1/1p2B3/1P2P3/Pr3PKP/3R1P2/8 b - - 8 30"
+    ]
+  },
+  {
+    "PuzzleId": "0QGW4",
+    "issues": [
+      "ActualPuzzleFEN does not match replayed position"
+    ]
+  },
+  {
+    "PuzzleId": "1rvn0",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'dxe7' in r3k2r/pp1qRppp/2pP4/8/1PP3n1/8/P4PPP/RN1Q2K1 b kq - 0 17"
+    ]
+  },
+  {
+    "PuzzleId": "1lzoB",
+    "issues": [
+      "Illegal annotation SAN for hook_mate: illegal san: 'Re8#' in 5kR1/pp3r2/4pN2/3pP3/2pP1n2/P1P2r2/8/6K1 b - - 1 46"
+    ]
+  },
+  {
+    "PuzzleId": "24brB",
+    "issues": [
+      "Illegal annotation SAN for epaulette_mate: illegal san: 'Rf4#' in 6R1/8/4pR2/4P1kp/8/r6r/5K2/8 b - - 9 41"
+    ]
+  },
+  {
+    "PuzzleId": "0zCci",
+    "issues": [
+      "Illegal annotation SAN for discovered_attack: illegal san: 'Rxd1' in 2kr2nr/ppp1qppp/2n5/2b5/5P2/2N2PP1/PPP1B2P/R1BQ1RK1 w - - 5 11"
+    ]
+  },
+  {
+    "PuzzleId": "0GXJp",
+    "issues": [
+      "Annotation move mismatch for hanging_piece: ['d3d2']",
+      "Illegal annotation SAN for promotion_tactics: illegal san: 'd8=Q' in 8/3P4/5pk1/8/8/1p1KP1p1/1P1r4/8 w - - 0 59"
+    ]
+  },
+  {
+    "PuzzleId": "0Hz2m",
+    "issues": [
+      "Illegal annotation SAN for anastasia_mate: illegal san: 'Rh1+' in r4rk1/ppp1Npp1/3p4/2b1p3/K1B1P3/3P4/Pq6/R7 b - - 3 23"
+    ]
+  },
+  {
+    "PuzzleId": "01l01",
+    "issues": [
+      "Illegal annotation SAN for clearance: illegal san: 'Ra8#' in 2k5/1pp2pp1/4Bnp1/2q4r/1p6/2r2PQP/6P1/R2R3K b - - 0 29",
+      "Illegal annotation SAN for sacrifice: illegal san: 'Ra8#' in 2k5/1pp2pp1/4Bnp1/2q4r/1p6/2r2PQP/6P1/R2R3K b - - 0 29"
+    ]
+  },
+  {
+    "PuzzleId": "0UONO",
+    "issues": [
+      "Illegal annotation SAN for double_check: illegal san: 'Nxc8+' in r1q1kb1r/5pp1/p2N3p/4p3/Q6P/P5P1/4N3/R4nK1 b kq - 0 23"
+    ]
+  },
+  {
+    "PuzzleId": "1p3Yq",
+    "issues": [
+      "Illegal annotation SAN for discovered_attack: illegal san: 'Qxe6' in 3rk3/p2Rp3/1p2q1p1/4P1p1/6P1/1Q3P1r/PPP5/2KR4 b - - 0 24",
+      "Illegal annotation SAN for removal_of_defender: illegal san: 'Qxe6' in 3rk3/p2Rp3/1p2q1p1/4P1p1/6P1/1Q3P1r/PPP5/2KR4 b - - 0 24"
+    ]
+  },
+  {
+    "PuzzleId": "0iktN",
+    "issues": [
+      "Illegal annotation SAN for hanging_piece: illegal san: 'Rxb7' in 1r4k1/pQ3p1p/6p1/3PR3/p1P5/1P4PP/P4P2/1q4K1 w - - 0 30"
+    ]
+  },
+  {
+    "PuzzleId": "1Mg5n",
+    "issues": [
+      "Illegal annotation SAN for skewer: illegal san: 'Bxh7' in 8/7b/8/4p3/p3k3/2PB4/1P1K4/8 b - - 2 41"
+    ]
+  },
+  {
+    "PuzzleId": "03FZ5",
+    "issues": [
+      "Annotation move mismatch for zugzwang: ['e3d3']"
+    ]
+  },
+  {
+    "PuzzleId": "2JOCQ",
+    "issues": [
+      "Annotation move mismatch for sacrifice: ['c5c8']",
+      "Illegal annotation SAN for back_rank_mate: illegal san: 'Rxc8#' in 1r5k/p3Nppp/8/2Q5/4p3/1P1b4/1q3PPP/2R3K1 w - - 5 28"
+    ]
+  },
+  {
+    "PuzzleId": "0xTwv",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Nxh1' in 7k/pp1n3p/2p5/5r1N/3P1B2/2PK2P1/PP3n2/7R w - - 7 33"
+    ]
+  },
+  {
+    "PuzzleId": "1MhUp",
+    "issues": [
+      "Annotation move mismatch for boden_mate: ['d3b5', 'b7c6']"
+    ]
+  },
+  {
+    "PuzzleId": "2I3kD",
+    "issues": [
+      "Illegal annotation SAN for intermezzo: illegal san: 'hxg3#' in 6k1/3Q2p1/p5q1/1p5r/3P3p/2N3PP/PP4P1/R1B2r1K w - - 0 28",
+      "Annotation move mismatch for hanging_piece: ['f8f1']"
+    ]
+  },
+  {
+    "PuzzleId": "1V3Om",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'e8=N+' in 7b/p5k1/1p1qPp2/2p3p1/5nP1/P3Q3/1P3P2/4N1K1 w - - 0 39",
+      "Illegal annotation SAN for underpromotion: illegal san: 'e8=N+' in 7b/p5k1/1p1qPp2/2p3p1/5nP1/P3Q3/1P3P2/4N1K1 w - - 0 39",
+      "Illegal annotation SAN for promotion_tactics: illegal san: 'e8=N+' in 7b/p3P1k1/1p1q1p2/2p3p1/5nP1/P3Q3/1P3P2/4N1K1 b - - 0 39"
+    ]
+  },
+  {
+    "PuzzleId": "03mXu",
+    "issues": [
+      "Illegal annotation SAN for sacrifice: illegal san: 'Qf1+' in 2b2r2/Q6p/3p2pk/8/8/4R3/PP3qPP/4R1K1 w - - 0 29",
+      "Illegal annotation SAN for back_rank_mate: illegal san: 'Rxf1#' in 2b2r2/Q6p/3p1qpk/8/8/4R3/PP3PPP/4R1K1 b - - 0 28"
+    ]
+  },
+  {
+    "PuzzleId": "1CUTN",
+    "issues": [
+      "Illegal annotation SAN for dovetail_mate: illegal san: 'Qf8#' in 3R2k1/4p2p/6p1/2p5/4bQn1/1pP3PP/4q3/rN4K1 b - - 3 32"
+    ]
+  },
+  {
+    "PuzzleId": "0r0vR",
+    "issues": [
+      "Illegal annotation SAN for sacrifice: illegal san: 'h7#' in 2rq1rk1/4b2p/4b1RP/pp1pB3/2pP4/P3PQ2/1P3P2/2K4R b - - 0 25"
+    ]
+  },
+  {
+    "PuzzleId": "0L1cy",
+    "issues": [
+      "Annotation move mismatch for arabian_mate: ['c7c8', 'g7g8']"
+    ]
+  },
+  {
+    "PuzzleId": "1S0Rp",
+    "issues": [
+      "Illegal annotation SAN for trapped_piece: illegal san: 'Qxd1' in r2r2k1/p1n1ppbp/2pq2p1/8/1p3P2/1P2n1PP/P2PN3/1RBQRBK1 w - - 0 19"
+    ]
+  },
+  {
+    "PuzzleId": "1pUKj",
+    "issues": [
+      "Illegal annotation SAN for double_check: illegal san: 'gxf1=Q#' in 5rr1/p1k4p/2P5/4p3/4P3/1Q1P4/PP2b1pP/R5K1 b - - 0 31",
+      "Illegal annotation SAN for promotion_tactics: illegal san: 'gxf1=Q#' in 5rr1/p1k4p/2P5/4p3/4P3/1Q1P4/PP2b1pP/R5K1 b - - 0 31"
+    ]
+  },
+  {
+    "PuzzleId": "1YKCR",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Nxe5' in 5R2/pp1b2pk/2p3Np/3pq3/4p3/8/PPP3P1/5RK1 b - - 5 29",
+      "Annotation move mismatch for attraction: ['f8h8']",
+      "Annotation move mismatch for sacrifice: ['f8h8']"
+    ]
+  },
+  {
+    "PuzzleId": "01M89",
+    "issues": [
+      "Illegal annotation SAN for pin: illegal san: 'Rf1' in 8/2p5/1p2B3/p7/5r2/P4p2/1PP1N2k/1K4R1 b - - 2 59",
+      "Annotation move mismatch for hanging_piece: ['f3e2']"
+    ]
+  },
+  {
+    "PuzzleId": "0W8hL",
+    "issues": [
+      "Illegal annotation SAN for interference: illegal san: 'Bxc4#' in 3rkbnr/pp3ppp/4b3/2p5/2P5/2N1PN2/PPn2PPP/1RB1KB1R w Kk - 3 10"
+    ]
+  },
+  {
+    "PuzzleId": "0qWpT",
+    "issues": [
+      "Illegal annotation SAN for sacrifice: illegal san: 'Qf1+' in 5rk1/2p3pp/p1N1b3/3pP3/8/P1Q5/1P3qPP/R5K1 w - - 2 24",
+      "Annotation move mismatch for back_rank_mate: ['f8f1']"
+    ]
+  },
+  {
+    "PuzzleId": "1ukq1",
+    "issues": [
+      "Illegal annotation SAN for pin: illegal san: 'dxc4' in r5k1/pp4pp/2n1qr2/2p3p1/2B2B2/3P1Q2/PPP3PP/R5K1 b - - 1 19"
+    ]
+  },
+  {
+    "PuzzleId": "12fNU",
+    "issues": [
+      "ActualPuzzleFEN does not match replayed position",
+      "Illegal annotation SAN for pin: illegal san: 'Be5' in 8/5k1p/pp1q1bp1/2pPp3/2P3P1/1P3Q1P/P1B4K/8 b - - 0 30",
+      "Annotation move mismatch for discovered_attack: ['e5e4']",
+      "Illegal annotation SAN for clearance: illegal san: 'Be5' in 8/5k1p/pp1q1bp1/2pP4/2P1p1P1/1P3Q1P/P1B4K/8 w - - 0 31"
+    ]
+  },
+  {
+    "PuzzleId": "0iqc6",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Nxd4' in 6N1/1pK5/2p1k3/1nP2p2/n2B2p1/8/8/7B w - - 2 50"
+    ]
+  },
+  {
+    "PuzzleId": "0DZ4c",
+    "issues": [
+      "Illegal annotation SAN for deflection: illegal san: 'Rxe8+' in 3rn3/p1q2kp1/1p1pR1Qp/3P1p2/8/B7/P5PP/6K1 b - - 4 26"
+    ]
+  },
+  {
+    "PuzzleId": "1ji4o",
+    "issues": [
+      "Illegal annotation SAN for intermezzo: illegal san: 'Rxh6#' in r2q2k1/ppp2Q2/2n4p/8/4r1b1/1B6/PPP3P1/R4K1R b - - 0 19"
+    ]
+  },
+  {
+    "PuzzleId": "1y9UQ",
+    "issues": [
+      "Annotation move mismatch for x_ray_attack: ['g3g4', 'g5g4']"
+    ]
+  },
+  {
+    "PuzzleId": "0XicM",
+    "issues": [
+      "Illegal annotation SAN for interference: illegal san: 'Rxc7+' in 8/1Rp5/8/8/1kr5/3K4/8/8 b - - 1 59"
+    ]
+  },
+  {
+    "PuzzleId": "2NkpU",
+    "issues": [
+      "Illegal annotation SAN for trapped_piece: illegal san: 'Qxh7' in r2qk2r/pb1pbpBp/1pn1p3/8/8/2P2N2/PPQ1BPPP/R3K2R b KQkq - 0 12"
+    ]
+  },
+  {
+    "PuzzleId": "1F57u",
+    "issues": [
+      "Illegal annotation SAN for skewer: illegal san: 'Re1+' in 7r/p3R3/kp6/6P1/5Bp1/P4nP1/1P3P2/5K2 b - - 4 35"
+    ]
+  },
+  {
+    "PuzzleId": "22LYK",
+    "issues": [
+      "Illegal annotation SAN for en_passant_tactics: illegal san: 'bxc6' in 8/p1p3p1/Pp3k1p/1P1r1p1P/3K1P2/8/6P1/8 w - - 0 45"
+    ]
+  },
+  {
+    "PuzzleId": "0Ox1r",
+    "issues": [
+      "Illegal annotation SAN for discovered_attack: illegal san: 'Rxd7' in 8/k1pR4/8/2R5/P7/3rn1p1/8/6K1 w - - 8 44"
+    ]
+  },
+  {
+    "PuzzleId": "1uamH",
+    "issues": [
+      "Illegal annotation SAN for pin: illegal san: 'Qg1+' in r4rk1/1b3ppp/pq2p3/1p2P1N1/2p2P2/2P5/P1Q1BnPP/R1B2RK1 b - - 6 18",
+      "Annotation move mismatch for double_check: ['f2h3']",
+      "Illegal annotation SAN for sacrifice: illegal san: 'Qg1+' in r4rk1/1b3ppp/pq2p3/1p2P1N1/2p2P2/2P5/P1Q1BnPP/R1B2RK1 b - - 6 18",
+      "Illegal annotation SAN for smothered_mate: illegal san: 'Nf2#' in r4rk1/1b3ppp/pq2p3/1p2P1N1/2p2P2/2P5/P1Q1BnPP/R1B2RK1 b - - 6 18"
+    ]
+  },
+  {
+    "PuzzleId": "0eDLW",
+    "issues": [
+      "Illegal annotation SAN for removal_of_defender: illegal san: 'Qxc4' in 1k5r/bpp1nppp/4qn2/pP2p3/P1B1P3/2P4P/2Qr1PP1/R1B2RK1 w - - 0 17"
+    ]
+  },
+  {
+    "PuzzleId": "1Rl27",
+    "issues": [
+      "Illegal annotation SAN for attraction: illegal san: 'Rh4#' in 1r4rk/5p1Q/pp2pPp1/3pP3/1P1R4/2q5/P5PP/1n4K1 b - - 0 26",
+      "Annotation move mismatch for sacrifice: ['h6h7']"
+    ]
+  },
+  {
+    "PuzzleId": "1HSto",
+    "issues": [
+      "Illegal annotation SAN for deflection: illegal san: 'Qxg6' in 7R/1pp3pk/3q3p/p2P4/2P2r2/1P3Q2/7P/7K b - - 3 46"
+    ]
+  },
+  {
+    "PuzzleId": "01k4m",
+    "issues": [
+      "Illegal annotation SAN for discovered_attack: illegal san: 'Rxe2' in r1bqr1k1/1p3ppp/p4n2/2bp2B1/8/2PB1N1P/PP1NQ1P1/R3R1K1 w - - 6 16"
+    ]
+  },
+  {
+    "PuzzleId": "1JEbo",
+    "issues": [
+      "Annotation move mismatch for pin: ['a7a8']"
+    ]
+  },
+  {
+    "PuzzleId": "18yBn",
+    "issues": [
+      "Illegal annotation SAN for deflection: illegal san: 'Qxc2+' in 8/5ppk/5n1p/3P4/4P3/3q1PP1/2R2QKP/5r2 w - - 0 38"
+    ]
+  },
+  {
+    "PuzzleId": "2OVzL",
+    "issues": [
+      "Illegal annotation SAN for interference: illegal san: 'Qxe5' in 3r1rk1/pb1nbppp/1p2pn2/4N1B1/3q4/3B1PN1/PP2Q1PP/2RR2K1 w - - 0 17"
+    ]
+  },
+  {
+    "PuzzleId": "04p5R",
+    "issues": [
+      "Illegal annotation SAN for deflection: illegal san: 'Qg2+' in 2r5/1k4q1/2pRp3/ppQ1Pp1p/8/2P1P3/PP3PrP/3R1K2 b - - 1 30",
+      "Illegal annotation SAN for epaulette_mate: illegal san: 'Rxd1#' in 2r5/1k4q1/2pRp3/ppQ1Pp1p/8/2P1P3/PP3PrP/3R1K2 b - - 1 30"
+    ]
+  },
+  {
+    "PuzzleId": "1H0jI",
+    "issues": [
+      "Annotation move mismatch for attraction: ['h5h2']",
+      "Annotation move mismatch for sacrifice: ['h5h2']",
+      "Illegal annotation SAN for anastasia_mate: illegal san: 'Qh5#' in 2k1nQ1N/ppp1p1pp/8/1q5r/1P6/P2RB3/2P1nPPP/5R1K b - - 0 20"
+    ]
+  },
+  {
+    "PuzzleId": "1vU0r",
+    "issues": [
+      "Illegal annotation SAN for deflection: illegal san: 'Rxf1#' in 2kr1r2/ppp1n1pp/8/b3P3/Q3N3/P7/1P2n1PP/R1B2RK1 w - - 2 19",
+      "Annotation move mismatch for back_rank_mate: ['f8f1']"
+    ]
+  },
+  {
+    "PuzzleId": "1xDYQ",
+    "issues": [
+      "Annotation move mismatch for zugzwang: ['b5c5']"
+    ]
+  },
+  {
+    "PuzzleId": "2JDsj",
+    "issues": [
+      "Annotation move mismatch for sacrifice: ['h4h6']",
+      "Illegal annotation SAN for arabian_mate: illegal san: 'Rg8#' in r1b2b1k/p5p1/1q2pN1p/3pP3/3n1P1Q/2B4P/P1PK4/6RB w - - 0 32"
+    ]
+  },
+  {
+    "PuzzleId": "0giQY",
+    "issues": [
+      "Annotation move mismatch for removal_of_defender: ['e3d4', 'f6g6', 'd4g7']"
+    ]
+  },
+  {
+    "PuzzleId": "1l221",
+    "issues": [
+      "Illegal annotation SAN for clearance: illegal san: 'Ba6#' in 2kr3r/pp1n1pp1/2Q1p2q/6p1/1P1Pn3/2P3BP/P3B1P1/R4RK1 b - - 0 21",
+      "Annotation move mismatch for sacrifice: ['c4c6']",
+      "Illegal annotation SAN for boden_mate: illegal san: 'Ba6#' in 2kr3r/pp1n1pp1/2p1p2q/6p1/1PQPn3/2P3BP/P3B1P1/R4RK1 w - - 4 21"
+    ]
+  },
+  {
+    "PuzzleId": "2Pp7E",
+    "issues": [
+      "Annotation move mismatch for hanging_piece: ['f2g1']"
+    ]
+  },
+  {
+    "PuzzleId": "0o4VB",
+    "issues": [
+      "Illegal annotation SAN for discovered_attack: illegal san: 'Qxa8' in Q2qr1k1/p1p2pp1/b4n1p/b7/8/PQ2PN2/1BB2PPP/q4RK1 w - - 2 16",
+      "Annotation move mismatch for attraction: ['a1f1']",
+      "Annotation move mismatch for sacrifice: ['a1f1']"
+    ]
+  },
+  {
+    "PuzzleId": "1S6Ws",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Qg6+' in r1bqr3/bpp2B1k/p1np2Np/7n/P3P3/2N3QP/1P3PP1/R2R2K1 w - - 1 19",
+      "Annotation move mismatch for deflection: ['g6f8']",
+      "Illegal annotation SAN for clearance: illegal san: 'Qg6+' in r1bqrN2/bpp2B1k/p1np3p/7n/P3P3/2N3QP/1P3PP1/R2R2K1 b - - 2 19",
+      "Annotation move mismatch for sacrifice: ['g6f8']"
+    ]
+  },
+  {
+    "PuzzleId": "0zCLh",
+    "issues": [
+      "Illegal annotation SAN for intermezzo: illegal san: 'Rxd8' in rn1Qr1k1/pp3ppp/6b1/3p4/3P4/4Pn1P/PP3PP1/1BR1K2R w K - 0 15"
+    ]
+  },
+  {
+    "PuzzleId": "0OaLr",
+    "issues": [
+      "Illegal annotation SAN for sacrifice: illegal san: 'Qh1+' in 8/5r1k/7p/p1PQ2pK/1P1Bp1b1/P1P4P/5R2/6q1 w - - 0 38"
+    ]
+  },
+  {
+    "PuzzleId": "1dvvt",
+    "issues": [
+      "Illegal annotation SAN for sacrifice: illegal san: 'Qf1+' in 6k1/pR4pp/2p1nr2/7Q/8/8/P4qPP/3R2K1 w - - 0 23",
+      "Illegal annotation SAN for back_rank_mate: illegal san: 'Rxf1#' in 6k1/pR4pp/2p1nr2/7Q/8/8/P1q2PPP/3R2K1 b - - 0 22"
+    ]
+  },
+  {
+    "PuzzleId": "0wdxc",
+    "issues": [
+      "Annotation move mismatch for fork: ['b4c2']"
+    ]
+  },
+  {
+    "PuzzleId": "0fpEo",
+    "issues": [
+      "Illegal annotation SAN for clearance: illegal san: 'Rc3' in 8/4k3/8/pP3R1P/3p4/1r1P4/2p5/5BK1 w - - 0 59"
+    ]
+  },
+  {
+    "PuzzleId": "0T46W",
+    "issues": [
+      "Illegal annotation SAN for pin: illegal san: 'Rxf2' in 8/5k2/ppp3P1/6K1/3r3P/P7/1P3r2/5R2 b - - 0 36",
+      "Illegal annotation SAN for intermezzo: illegal san: 'Rxf2' in 8/5k2/ppp3P1/6K1/3r3P/P7/1P3r2/5R2 b - - 0 36"
+    ]
+  },
+  {
+    "PuzzleId": "1y2wA",
+    "issues": [
+      "Annotation move mismatch for attraction: ['h8h2']",
+      "Annotation move mismatch for sacrifice: ['h8h2']",
+      "Illegal annotation SAN for anastasia_mate: illegal san: 'Rxh7#' in kr5q/1b6/p3rp2/3N2p1/2NP1n2/Q1P5/P1B2PPP/1R3RK1 b - - 0 28"
+    ]
+  },
+  {
+    "PuzzleId": "0IUxo",
+    "issues": [
+      "Illegal annotation SAN for trapped_piece: illegal san: 'Nxg5' in r4rk1/bpp2ppp/p2p1qn1/3Pp1Bn/1P2P3/P2P1NPP/2Q2PB1/R3K2R b KQ - 4 15"
+    ]
+  },
+  {
+    "PuzzleId": "14On0",
+    "issues": [
+      "Illegal annotation SAN for skewer: illegal san: 'Rxh8+' in r5kQ/5p2/p3pqp1/1ppp4/8/2P5/PKP5/7R b - - 1 32"
+    ]
+  },
+  {
+    "PuzzleId": "1MYtp",
+    "issues": [
+      "Illegal annotation SAN for removal_of_defender: illegal san: 'Rxb2' in 2k5/ppp1b1p1/4Pp2/2P2P2/1P6/6P1/1R2r2P/r2R2K1 w - - 0 27"
+    ]
+  },
+  {
+    "PuzzleId": "26rVp",
+    "issues": [
+      "Annotation move mismatch for hanging_piece: ['c8c1']"
+    ]
+  },
+  {
+    "PuzzleId": "1nv9d",
+    "issues": [
+      "Illegal annotation SAN for discovered_attack: illegal san: 'Qxg7#' in 5N2/4Q1pk/8/p6p/2pB4/K1P2b2/2q5/8 b - - 0 56",
+      "Annotation move mismatch for underpromotion: ['f7f8n']",
+      "Annotation move mismatch for promotion_tactics: ['f7f8n']"
+    ]
+  },
+  {
+    "PuzzleId": "1yvet",
+    "issues": [
+      "Illegal annotation SAN for interference: illegal san: 'Qxh8+' in 1r5r/3nk1p1/3p1P2/1ppPpP1Q/1q2P3/2N5/1PP5/1R4RK b - - 0 26"
+    ]
+  },
+  {
+    "PuzzleId": "00wUm",
+    "issues": [
+      "Illegal annotation SAN for sacrifice: illegal san: 'Rb8+' in 5rk1/pR3Qpp/4N3/3p1n2/8/7P/q4rP1/4R1K1 b - - 0 29"
+    ]
+  },
+  {
+    "PuzzleId": "0R41m",
+    "issues": [
+      "Illegal annotation SAN for x_ray_attack: illegal san: 'Qxd1+' in 3r1rk1/pR3p1p/1p2p1p1/q3P1Pn/3Rp1QP/1P6/PBP3B1/1K6 b - - 0 29"
+    ]
+  },
+  {
+    "PuzzleId": "1dr3U",
+    "issues": [
+      "Annotation move mismatch for fork: ['h6f7']",
+      "Annotation move mismatch for double_check: ['h6f7']"
+    ]
+  },
+  {
+    "PuzzleId": "1xDjV",
+    "issues": [
+      "Illegal annotation SAN for promotion_tactics: illegal san: 'h3' in 8/1k6/1P3K2/1P4p1/7p/5PP1/5P2/8 w - - 0 47"
+    ]
+  },
+  {
+    "PuzzleId": "09c6n",
+    "issues": [
+      "Annotation move mismatch for fork: ['f7f2']",
+      "Annotation move mismatch for smothered_mate: ['g4f2']"
+    ]
+  },
+  {
+    "PuzzleId": "2GLQy",
+    "issues": [
+      "Illegal annotation SAN for pin: illegal san: 'Rxe5' in r1r5/3Rkpp1/7p/p1p1n3/PpP2p2/1B3P1P/1PK5/4R1B1 b - - 0 28",
+      "Illegal annotation SAN for intermezzo: illegal san: 'Rxe5' in r1r5/3Rkpp1/7p/p1p1n3/PpP2p2/1B3P1P/1PK5/4R1B1 b - - 0 28"
+    ]
+  },
+  {
+    "PuzzleId": "2JSp2",
+    "issues": [
+      "Annotation move mismatch for trapped_piece: ['h6f4', 'g3f4']"
+    ]
+  },
+  {
+    "PuzzleId": "2JMMo",
+    "issues": [
+      "Annotation move mismatch for attraction: ['a8a1']",
+      "Annotation move mismatch for sacrifice: ['a8a1']"
+    ]
+  },
+  {
+    "PuzzleId": "0zOSD",
+    "issues": [
+      "Annotation move mismatch for pin: ['f4h6']",
+      "Illegal annotation SAN for en_passant_tactics: illegal san: 'exf6' in 6k1/1q3pp1/2b1p3/1p2P3/2p1PBQP/6P1/5PBK/r7 w - - 2 30"
+    ]
+  },
+  {
+    "PuzzleId": "28508",
+    "issues": [
+      "Illegal annotation SAN for skewer: illegal san: 'Rf8+' in r1b3k1/ppr3pp/3B1q2/3p1p2/8/3B1P2/P5PP/3RR2K w - - 0 21"
+    ]
+  },
+  {
+    "PuzzleId": "0pFA3",
+    "issues": [
+      "Annotation move mismatch for castling_tactics: ['e8g8']"
+    ]
+  },
+  {
+    "PuzzleId": "1mkmA",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Nxc6' in 1b6/1ppk4/1Pr3pp/p3N3/P3N3/4n3/6PP/2R3K1 b - - 0 32"
+    ]
+  },
+  {
+    "PuzzleId": "1hrxW",
+    "issues": [
+      "Illegal annotation SAN for skewer: illegal san: 'Qh7+' in 5Q2/5p2/p1p2pk1/1p1q2p1/1B1P3p/P1Pn1P1P/1P4P1/6K1 w - - 10 29"
+    ]
+  },
+  {
+    "PuzzleId": "0ccUL",
+    "issues": [
+      "Annotation move mismatch for trapped_piece: ['c8b7', 'a8b7']"
+    ]
+  },
+  {
+    "PuzzleId": "1M2AT",
+    "issues": [
+      "Annotation move mismatch for sacrifice: ['f1f7']",
+      "Annotation move mismatch for dovetail_mate: ['e4e6']"
+    ]
+  },
+  {
+    "PuzzleId": "13l6O",
+    "issues": [
+      "Annotation move mismatch for sacrifice: ['c1c8']",
+      "Illegal annotation SAN for back_rank_mate: illegal san: 'Re8#' in 6k1/p4ppp/4b3/8/3b1N2/1q4P1/1P5P/2R1R2K w - - 0 29"
+    ]
+  },
+  {
+    "PuzzleId": "105j0",
+    "issues": [
+      "Annotation move mismatch for hanging_piece: ['e5g3']"
+    ]
+  },
+  {
+    "PuzzleId": "0CGLV",
+    "issues": [
+      "Illegal annotation SAN for clearance: illegal san: 'Raf1' in 4r1k1/pp3p1p/1qpb1p2/3p4/3P1R2/1PPQ3P/P2N2P1/R6K b - - 0 20"
+    ]
+  },
+  {
+    "PuzzleId": "1jm6u",
+    "issues": [
+      "Illegal annotation SAN for deflection: illegal san: 'Rxa6' in r5r1/4b1p1/B1k1P2p/5p2/2RBb2P/8/1PP5/2K2R2 b - - 4 30"
+    ]
+  },
+  {
+    "PuzzleId": "125yA",
+    "issues": [
+      "Illegal annotation SAN for sacrifice: illegal san: 'Qd1+' in 2kr4/ppp2ppp/8/2Q1p2b/2B1P3/5n2/PPPqN2P/R1K4R w - - 1 18",
+      "Annotation move mismatch for smothered_mate: ['f3d2']"
+    ]
+  },
+  {
+    "PuzzleId": "1oucQ",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Qxe3+' in 2k4r/1b1p2p1/p1p1pp2/1pP3Pr/3PP3/1P2B1q1/1P3R1P/R2Q2K1 w - - 0 22",
+      "Annotation move mismatch for sacrifice: ['h5h2']",
+      "Illegal annotation SAN for removal_of_defender: illegal san: 'Qxg3+' in 2k4r/1bqp2p1/p1p1pp2/1pP3P1/3PP3/1P2B1P1/1P3R1r/R2Q2K1 w - - 0 22"
+    ]
+  },
+  {
+    "PuzzleId": "2HgA5",
+    "issues": [
+      "Illegal annotation SAN for sacrifice: illegal san: 'Rxe6+' in 3rk3/1p1n1p2/4R2p/p1Bb2p1/6PP/1P1B1P2/r7/4R1K1 b - - 0 30",
+      "Annotation move mismatch for boden_mate: ['d3g6']"
+    ]
+  },
+  {
+    "PuzzleId": "0Zmzr",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Kxh3' in 4r1k1/3q1ppp/8/p3PBb1/PpPp4/1P5r/4Q1K1/4RR2 b - - 1 30",
+      "Illegal annotation SAN for interference: illegal san: 'Kxh3' in 4r1k1/3q1ppp/8/p3PBb1/PpPp4/1P5r/4Q1K1/4RR2 b - - 1 30"
+    ]
+  },
+  {
+    "PuzzleId": "1O8XO",
+    "issues": [
+      "Illegal annotation SAN for arabian_mate: illegal san: 'Rxh2#' in 7r/ppk5/3b1N2/1p2n3/3P4/6Pq/PPP2PQP/R1B2RK1 b - - 2 21"
+    ]
+  },
+  {
+    "PuzzleId": "0sKJl",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Qxf4' in r3b1k1/1p5p/p2bq3/1p1pN3/3Ppr2/P5Q1/1B2P2P/3RR2K b - - 1 26"
+    ]
+  },
+  {
+    "PuzzleId": "1vHTM",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Nxe4' in rnb1kbnr/1p2pp1p/p5p1/6N1/2B1q3/N1P1p3/PP3PPP/R2QK2R b KQkq - 1 9",
+      "Annotation move mismatch for attraction: ['c4f7']",
+      "Annotation move mismatch for sacrifice: ['c4f7']"
+    ]
+  },
+  {
+    "PuzzleId": "29DUK",
+    "issues": [
+      "Annotation move mismatch for sacrifice: ['b4b5', 'a6a5', 'c4c5']"
+    ]
+  },
+  {
+    "PuzzleId": "1lhnQ",
+    "issues": [
+      "Illegal annotation SAN for attraction: illegal san: 'Rh1+' in 3r1rk1/pp3ppR/2p1b3/b1nN4/2B1P3/N4PP1/PPK3P1/3R4 b - - 0 18",
+      "Annotation move mismatch for sacrifice: ['h1h7']",
+      "Annotation move mismatch for anastasia_mate: ['h1h3']"
+    ]
+  },
+  {
+    "PuzzleId": "0gugF",
+    "issues": [
+      "Illegal annotation SAN for discovered_attack: illegal san: 'Nf3' in 6k1/1p3p2/4p3/2P4p/3Pn1p1/1R1NP1P1/5PKP/3r4 b - - 3 33"
+    ]
+  },
+  {
+    "PuzzleId": "1rYGZ",
+    "issues": [
+      "Illegal annotation SAN for hook_mate: illegal san: 'Rd8#' in 1R2k3/4p3/4Npp1/1p1Pn2p/4r3/6P1/7P/5K2 b - - 3 41"
+    ]
+  },
+  {
+    "PuzzleId": "0MeOI",
+    "issues": [
+      "Illegal annotation SAN for intermezzo: illegal san: 'Rxe4' in 8/2p4k/1p1p2pp/3Pp3/2P1Q1r1/6R1/5P2/5qK1 w - - 0 34"
+    ]
+  },
+  {
+    "PuzzleId": "1Ze97",
+    "issues": [
+      "Annotation move mismatch for pin: ['b4b2']",
+      "Annotation move mismatch for discovered_attack: ['c4e2']",
+      "Annotation move mismatch for epaulette_mate: ['b4b2']"
+    ]
+  },
+  {
+    "PuzzleId": "1TJ3j",
+    "issues": [
+      "Illegal annotation SAN for deflection: illegal san: 'Qxf7' in r1bRk2r/p4pq1/n1p3np/1pB1p1p1/4P3/1B3Q2/PPP2PPP/5RK1 b kq - 7 17",
+      "Illegal annotation SAN for sacrifice: illegal san: 'Rd8+' in r1b1k2r/p4Bq1/n1pR2np/1pB1p1p1/4P3/5Q2/PPP2PPP/5RK1 b kq - 0 17"
+    ]
+  },
+  {
+    "PuzzleId": "1KNri",
+    "issues": [
+      "Illegal annotation SAN for discovered_attack: illegal san: 'Bxb4+' in 3rkb1r/pp4pp/5p2/3qn3/1B2QP2/8/PPP3PP/R3K2R w KQk - 0 17",
+      "Illegal annotation SAN for deflection: illegal san: 'Bxb4+' in 3rkb1r/pp4pp/5p2/3qn3/1B2QP2/8/PPP3PP/R3K2R w KQk - 0 17",
+      "Annotation move mismatch for sacrifice: ['c5d5']",
+      "Illegal annotation SAN for removal_of_defender: illegal san: 'Bxb4+' in 3rkb1r/pp4pp/5p2/3qn3/1B2QP2/8/PPP3PP/R3K2R w KQk - 0 17"
+    ]
+  },
+  {
+    "PuzzleId": "0fdMx",
+    "issues": [
+      "Annotation move mismatch for double_check: ['f6e8']"
+    ]
+  },
+  {
+    "PuzzleId": "2MKJQ",
+    "issues": [
+      "Illegal annotation SAN for removal_of_defender: illegal san: 'Rxc6' in 1q1rrbk1/3R1pp1/p1n2n1p/1p2p3/1P6/PB2NN1P/1B2QPP1/2R3K1 b - - 0 25"
+    ]
+  },
+  {
+    "PuzzleId": "1k37I",
+    "issues": [
+      "Annotation move mismatch for attraction: ['d6h2']",
+      "Illegal annotation SAN for sacrifice: illegal san: 'Qh4+' in 2k1r1n1/pbpp1Npp/1p3q2/8/2BP4/2P2p2/PP4Pb/RNBQ1RK1 w - - 0 13"
+    ]
+  },
+  {
+    "PuzzleId": "1X2lb",
+    "issues": [
+      "Illegal annotation SAN for skewer: illegal san: 'Bxf1' in r2k3r/ppp2Bp1/2q5/8/8/6Pb/PPP3Q1/RN3RK1 w - - 7 20",
+      "Annotation move mismatch for attraction: ['c6g2']"
+    ]
+  },
+  {
+    "PuzzleId": "1ctAZ",
+    "issues": [
+      "Illegal annotation SAN for pin: illegal san: 'Rf7' in 7k/1R5p/3p1rq1/2b3P1/8/2Q3PP/7K/8 b - - 0 38"
+    ]
+  },
+  {
+    "PuzzleId": "102c3",
+    "issues": [
+      "Illegal annotation SAN for fork: illegal san: 'Nxd7' in 3r4/pb1q3k/1p3Np1/3r3p/1Q1b4/P7/5BPP/3R1RK1 b - - 1 30"
+    ]
+  }
+]

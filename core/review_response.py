@@ -52,6 +52,123 @@ def _invalid_response(message, requested_ids, response_path):
     )
 
 
+ALLOWED_TACTICAL_MOTIFS = {
+    "fork",
+    "pin",
+    "skewer",
+    "discovered_attack",
+    "double_attack",
+    "deflection",
+    "sacrifice",
+    "mating_combination",
+    "mate",
+    "zwischenzug",
+    "overload",
+    "removal_of_defender",
+    "x_ray_attack",
+    "decoy",
+    "battery",
+    "pawn_break",
+}
+
+TACTICAL_PARTICLE_PIECES = {
+    "pawn",
+    "knight",
+    "bishop",
+    "rook",
+    "queen",
+    "king",
+}
+
+TACTICAL_CONFIDENCES = {"low", "medium", "high"}
+
+
+def _validate_tactical_motifs(value):
+    if not isinstance(value, list):
+        raise ValueError("tactical_motifs must be an array")
+
+    validated = []
+    for index, motif in enumerate(value):
+        if not isinstance(motif, dict):
+            raise ValueError(
+                f"tactical_motifs[{index}] must be a JSON object"
+            )
+
+        required_strings = ("motif", "category", "move", "explanation")
+        for field in required_strings:
+            field_value = motif.get(field)
+            if not isinstance(field_value, str) or not field_value.strip():
+                raise ValueError(
+                    f"tactical_motifs[{index}].{field} must be a non-empty string"
+                )
+
+        motif_name = motif["motif"].strip()
+        if motif_name not in ALLOWED_TACTICAL_MOTIFS:
+            raise ValueError(
+                f"tactical_motifs[{index}] has unknown motif name "
+                f"{motif_name!r}"
+            )
+
+        participants = motif.get("participants")
+        if not isinstance(participants, list):
+            raise ValueError(
+                f"tactical_motifs[{index}].participants must be an array"
+            )
+        if not participants:
+            raise ValueError(
+                f"tactical_motifs[{index}].participants must not be empty"
+            )
+
+        validated_participants = []
+        for participant_index, participant in enumerate(participants):
+            if not isinstance(participant, dict):
+                raise ValueError(
+                    f"tactical_motifs[{index}].participants"
+                    f"[{participant_index}] must be a JSON object"
+                )
+            piece = participant.get("piece")
+            square = participant.get("square")
+            if (
+                not isinstance(piece, str)
+                or piece not in TACTICAL_PARTICLE_PIECES
+            ):
+                raise ValueError(
+                    f"tactical_motifs[{index}].participants"
+                    f"[{participant_index}].piece is invalid"
+                )
+            if (
+                not isinstance(square, str)
+                or not re.fullmatch(r"[a-h][1-8]", square)
+            ):
+                raise ValueError(
+                    f"tactical_motifs[{index}].participants"
+                    f"[{participant_index}].square is invalid"
+                )
+            validated_participants.append({
+                "piece": piece,
+                "square": square,
+            })
+
+        confidence = motif.get("confidence")
+        if (
+            not isinstance(confidence, str)
+            or confidence not in TACTICAL_CONFIDENCES
+        ):
+            raise ValueError(
+                f"tactical_motifs[{index}].confidence is invalid"
+            )
+
+        validated.append({
+            "motif": motif_name,
+            "category": motif["category"].strip(),
+            "move": motif["move"].strip(),
+            "participants": validated_participants,
+            "explanation": motif["explanation"].strip(),
+            "confidence": confidence,
+        })
+    return validated
+
+
 def _model_payload(provider_payload):
     if (
         isinstance(provider_payload, dict)
@@ -169,11 +286,23 @@ def parse_review_response(raw_response, packet, directory=None):
         if not isinstance(explanation, str) or not explanation.strip():
             continue
         request = requested_by_id[move_id]
-        parsed.append({
+        parsed_item = {
             "move_id": move_id,
             "ply_number": request["ply_number"],
             "explanation": explanation.strip(),
-        })
+        }
+        if "tactical_motifs" in item:
+            tactical_motifs_value = item.get("tactical_motifs")
+            if tactical_motifs_value is not None:
+                try:
+                    tactical_motifs = _validate_tactical_motifs(
+                        tactical_motifs_value
+                    )
+                    if tactical_motifs:
+                        parsed_item["tactical_motifs"] = tactical_motifs
+                except ValueError as error:
+                    parsed_item["tactical_motifs_error"] = str(error)
+        parsed.append(parsed_item)
 
     parsed.sort(key=lambda explanation: explanation["ply_number"])
     present_ids = {explanation["move_id"] for explanation in parsed}

@@ -1,0 +1,5825 @@
+[
+  {
+    "PuzzleId": "0e6ff",
+    "Rating": 618,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "anastasia_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rh4#"
+        ],
+        "relevant_pieces": [
+          "White rook h4",
+          "White knight e6",
+          "Black king h6",
+          "Black pawn g6"
+        ],
+        "relevant_squares": [
+          "h4",
+          "e6",
+          "h6",
+          "g6"
+        ],
+        "evidence": "Rh4# checks along the h-file; Ne6 takes g5 and g7; the rook covers h5 and h7; g6 is Black's own pawn."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0JCgu",
+    "Rating": 693,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "hanging_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxc7"
+        ],
+        "relevant_pieces": [
+          "White knight c7",
+          "Black queen d8"
+        ],
+        "relevant_squares": [
+          "c7",
+          "d8"
+        ],
+        "evidence": "The knight that just gave check on c7 has no defender and is taken by ...Qxc7."
+      },
+      {
+        "concept_id": "trapped_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxc7"
+        ],
+        "relevant_pieces": [
+          "White queen a8",
+          "Black bishop c6",
+          "Black queen c7"
+        ],
+        "relevant_squares": [
+          "a8",
+          "c6",
+          "c7"
+        ],
+        "evidence": "After ...Qxc7 the Qa8 is attacked by Bc6; engine tests show every queen move loses the queen or returns too little, so Qxb8+ is a last-resort trade."
+      }
+    ],
+    "other_observed_motifs": [
+      "desperado"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0ZdT1",
+    "Rating": 700,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ne3+",
+          "Nxd1"
+        ],
+        "relevant_pieces": [
+          "Black knight e3",
+          "White rook d1",
+          "White king c4"
+        ],
+        "relevant_squares": [
+          "e3",
+          "d1",
+          "c4"
+        ],
+        "evidence": "...Ne3+ checks Kc4 and attacks Rd1; ...Nxd1 collects the rook."
+      }
+    ],
+    "other_observed_motifs": [
+      "hanging_piece"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "233Df",
+    "Rating": 745,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "arabian_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rh7#"
+        ],
+        "relevant_pieces": [
+          "White rook h7",
+          "White knight f6",
+          "Black king h8"
+        ],
+        "relevant_squares": [
+          "h7",
+          "f6",
+          "h8"
+        ],
+        "evidence": "Rh7# with Nf6 protecting h7 and covering g8 next to the cornered king."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0fsMH",
+    "Rating": 755,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "epaulette_mate",
+        "status": "INCORRECT",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qe2#"
+        ],
+        "relevant_pieces": [
+          "Black queen e2",
+          "White rook d1",
+          "White knight f1",
+          "White king e1"
+        ],
+        "relevant_squares": [
+          "e2",
+          "d1",
+          "f1",
+          "e1"
+        ],
+        "evidence": "Definition needs own rooks on both side squares. Here d1 holds a rook but f1 holds a knight. ...Qe2# is mate, but not this pattern as defined."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "medium",
+    "notes": "Primary idea (not mapped): mating combination."
+  },
+  {
+    "PuzzleId": "0iWJY",
+    "Rating": 773,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "boden_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ba6#"
+        ],
+        "relevant_pieces": [
+          "White bishop a6",
+          "White bishop f4",
+          "Black king c8",
+          "Black rook d8",
+          "Black bishop d7"
+        ],
+        "relevant_squares": [
+          "a6",
+          "f4",
+          "c8",
+          "d8",
+          "d7"
+        ],
+        "evidence": "Ba6# and Bf4 work on crossing diagonals (b7; c7/b8); Black's Rd8 and Bd7 block the other exits."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2CAUl",
+    "Rating": 784,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "x_ray_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxd8+",
+          "Rxd8#"
+        ],
+        "relevant_pieces": [
+          "White rook d1",
+          "Black rook d4",
+          "White queen c8",
+          "Black queen d8"
+        ],
+        "relevant_squares": [
+          "d1",
+          "d4",
+          "c8",
+          "d8"
+        ],
+        "evidence": "Rd1 acts through Rd4 on d8: after Qxd8+ Rxd8 the blocker has left the file and Rxd8# follows."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "290Nj",
+    "Rating": 807,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "zugzwang",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Kf4",
+          "Kxg4"
+        ],
+        "relevant_pieces": [
+          "Black king f4",
+          "Black pawn g5",
+          "White king h5",
+          "White pawn g4"
+        ],
+        "relevant_squares": [
+          "f4",
+          "g5",
+          "h5",
+          "g4"
+        ],
+        "evidence": "Tested by passing the move: after ...Kf4 White to move is lost, while with Black to move the result flips. Kh6 and Kg6 both drop g4."
+      }
+    ],
+    "other_observed_motifs": [
+      "opposition"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0ppSZ",
+    "Rating": 814,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "skewer",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxb8+",
+          "Rxh8"
+        ],
+        "relevant_pieces": [
+          "White rook b8",
+          "Black king e8",
+          "Black rook h8"
+        ],
+        "relevant_squares": [
+          "b8",
+          "e8",
+          "h8"
+        ],
+        "evidence": "Rxb8+ lines up through Black’s Ke8 to Black’s Rh8; after ...Ke7 comes Rxh8."
+      },
+      {
+        "concept_id": "hanging_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxb8+"
+        ],
+        "relevant_pieces": [
+          "White rook b6",
+          "Black knight b8"
+        ],
+        "relevant_squares": [
+          "b6",
+          "b8"
+        ],
+        "evidence": "The Nb8 is undefended and is captured with check."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2AnSl",
+    "Rating": 818,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "attraction",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxg8+",
+          "Rf8#"
+        ],
+        "relevant_pieces": [
+          "White rook f8",
+          "White knight e6",
+          "Black king g8"
+        ],
+        "relevant_squares": [
+          "f8",
+          "e6",
+          "g8"
+        ],
+        "evidence": "Rxg8+ forces ...Kxg8 (only move), drawing the king to the square where Rf8# mates, supported by Ne6."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "23ahE",
+    "Rating": 820,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "dovetail_mate",
+        "status": "PARTIAL",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qf6#"
+        ],
+        "relevant_pieces": [
+          "Black queen f6",
+          "White king e5",
+          "White queen d5",
+          "White rook d4",
+          "White pawn e4"
+        ],
+        "relevant_squares": [
+          "f6",
+          "e5",
+          "d5",
+          "d4",
+          "e4"
+        ],
+        "evidence": "Qf6# is diagonally adjacent to Ke5 and the squares it cannot cover are own-occupied (dovetail/Cozio shape). The project definition requires a corner and external verification; neither is met."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "2Nxkw",
+    "Rating": 831,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "smothered_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ne2#"
+        ],
+        "relevant_pieces": [
+          "Black knight e2",
+          "White king g1",
+          "White rook f1",
+          "White rook h1",
+          "White pawn f2",
+          "White pawn g2",
+          "White pawn h2"
+        ],
+        "relevant_squares": [
+          "e2",
+          "g1",
+          "f1",
+          "h1",
+          "f2",
+          "g2",
+          "h2"
+        ],
+        "evidence": "...Ne2# while all five squares around Kg1 hold White's own pieces."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0Geqv",
+    "Rating": 896,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "promotion_tactics",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "bxa4",
+          "a3",
+          "a2",
+          "a1=Q"
+        ],
+        "relevant_pieces": [
+          "Black pawn a4",
+          "Black queen a1",
+          "White pawn b7"
+        ],
+        "relevant_squares": [
+          "a4",
+          "a1",
+          "b7"
+        ],
+        "evidence": "...bxa4, ...a3, ...a2, ...a1=Q queens with tempo before White's b-pawn; the engine shows other fifth moves losing."
+      }
+    ],
+    "other_observed_motifs": [
+      "pawn_breakthrough",
+      "passed_pawn"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1RUwS",
+    "Rating": 902,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "clearance",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bxf6+",
+          "Qg7#"
+        ],
+        "relevant_pieces": [
+          "White bishop g5",
+          "White queen g4",
+          "White pawn h6"
+        ],
+        "relevant_squares": [
+          "g5",
+          "g4",
+          "h6"
+        ],
+        "evidence": "Bxf6+ takes the bishop off g5, opening the g-file for Qg7#, which h6 supports."
+      }
+    ],
+    "other_observed_motifs": [
+      "removal_of_defender",
+      "mating_combination"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0LkDT",
+    "Rating": 908,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rd8+",
+          "Rxf8#"
+        ],
+        "relevant_pieces": [
+          "White bishop c3",
+          "Black rook g7",
+          "Black king h8"
+        ],
+        "relevant_squares": [
+          "c3",
+          "g7",
+          "h8"
+        ],
+        "evidence": "The Rg7 is absolutely pinned by Bc3, so it cannot interpose on g8 after Rd8+ Nf8 Rxf8#."
+      }
+    ],
+    "other_observed_motifs": [
+      "absolute_pin",
+      "mating_combination"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2LFDM",
+    "Rating": 915,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "hxg5+"
+        ],
+        "relevant_pieces": [
+          "White rook h1",
+          "Black king h7",
+          "White pawn g5"
+        ],
+        "relevant_squares": [
+          "h1",
+          "h7",
+          "g5"
+        ],
+        "evidence": "hxg5+ vacates the h-file and Rh1 checks Black’s Kh7; Rh8# completes it."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0hZtx",
+    "Rating": 930,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "back_rank_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Re1+",
+          "Rxd1#"
+        ],
+        "relevant_pieces": [
+          "Black rook e1",
+          "White king b1",
+          "White pawn a2",
+          "White pawn b2",
+          "White pawn c2"
+        ],
+        "relevant_squares": [
+          "e1",
+          "b1",
+          "a2",
+          "b2",
+          "c2"
+        ],
+        "evidence": "...Re1+ Rd1 Rxd1#: the king is shut in by a2, b2, c2."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0hqCa",
+    "Rating": 934,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "skewer",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qa8+",
+          "Qxf8"
+        ],
+        "relevant_pieces": [
+          "White queen a8",
+          "Black king c8",
+          "Black rook f8"
+        ],
+        "relevant_squares": [
+          "a8",
+          "c8",
+          "f8"
+        ],
+        "evidence": "Qa8+ skewers Black’s Kc8 to Black’s Rf8; ...Kd7 and Qxf8 wins the rook."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2M0Oi",
+    "Rating": 948,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "skewer",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rh7+",
+          "Rxc7"
+        ],
+        "relevant_pieces": [
+          "White rook h7",
+          "Black king g7",
+          "Black rook c7"
+        ],
+        "relevant_squares": [
+          "h7",
+          "g7",
+          "c7"
+        ],
+        "evidence": "Rh7+ hits Black’s Kg7 with Black’s Rc7 behind; after ...Kxg6 comes Rxc7."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1ppaQ",
+    "Rating": 953,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qd7+",
+          "Qd8+",
+          "Rxd8#"
+        ],
+        "relevant_pieces": [
+          "White queen d8",
+          "Black rook h8"
+        ],
+        "relevant_squares": [
+          "d8",
+          "h8"
+        ],
+        "evidence": "Qd8+ gives the queen to drag the rook to d8 (...Rxd8), where Rxd8# mates."
+      },
+      {
+        "concept_id": "back_rank_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxd8#"
+        ],
+        "relevant_pieces": [
+          "White rook d8",
+          "Black king b8",
+          "Black pawn a7",
+          "Black pawn b7",
+          "Black pawn c7"
+        ],
+        "relevant_squares": [
+          "d8",
+          "b8",
+          "a7",
+          "b7",
+          "c7"
+        ],
+        "evidence": "Final Rxd8# mates along rank 8 with a7, b7, c7 boxing the king in."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "mating_sacrifice",
+      "attraction"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0D1rh",
+    "Rating": 954,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "g1=N+",
+          "Nxf3"
+        ],
+        "relevant_pieces": [
+          "Black knight g1",
+          "White king e2",
+          "White queen f3"
+        ],
+        "relevant_squares": [
+          "g1",
+          "e2",
+          "f3"
+        ],
+        "evidence": "...g1=N+ checks Ke2 and attacks Qf3; ...Nxf3 wins the queen."
+      },
+      {
+        "concept_id": "underpromotion",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "g1=N+"
+        ],
+        "relevant_pieces": [
+          "Black knight g1"
+        ],
+        "relevant_squares": [
+          "g1"
+        ],
+        "evidence": "Only the knight gives the fork; ...g1=Q evaluates about level."
+      },
+      {
+        "concept_id": "promotion_tactics",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "g1=N+"
+        ],
+        "relevant_pieces": [
+          "Black knight g1"
+        ],
+        "relevant_squares": [
+          "g1"
+        ],
+        "evidence": "The timing and piece choice of the promotion decide the result."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0Dh6K",
+    "Rating": 959,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "intermezzo",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxe8",
+          "Rxd3"
+        ],
+        "relevant_pieces": [
+          "White rook e8",
+          "White rook d3",
+          "Black rook f8"
+        ],
+        "relevant_squares": [
+          "e8",
+          "d3",
+          "f8"
+        ],
+        "evidence": "Instead of recapturing on d3 at once, Rxe8 first takes a rook; after ...Rxe8, Rxd3 still wins the knight."
+      }
+    ],
+    "other_observed_motifs": [
+      "zwischenzug"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0K57a",
+    "Rating": 961,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Nxe5"
+        ],
+        "relevant_pieces": [
+          "Black knight e5",
+          "Black queen d8",
+          "White pawn d4",
+          "White rook d3"
+        ],
+        "relevant_squares": [
+          "e5",
+          "d8",
+          "d4",
+          "d3"
+        ],
+        "evidence": "...Nxe5 opens d7, so Black’s Qd8 attacks d4; once dxe5 removes that pawn, ...Qxd3 follows."
+      },
+      {
+        "concept_id": "removal_of_defender",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nxe5",
+          "Qxd3"
+        ],
+        "relevant_pieces": [
+          "White knight e5",
+          "White rook d3"
+        ],
+        "relevant_squares": [
+          "e5",
+          "d3"
+        ],
+        "evidence": "The captured Ne5 defended Rd3; without it the rook falls after ...dxe5 Qxd3."
+      }
+    ],
+    "other_observed_motifs": [
+      "fork"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0cU1q",
+    "Rating": 963,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "interference",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rd8",
+          "Rxe8"
+        ],
+        "relevant_pieces": [
+          "White rook d8",
+          "Black rook c8",
+          "Black knight e8"
+        ],
+        "relevant_squares": [
+          "d8",
+          "c8",
+          "e8"
+        ],
+        "evidence": "Rd8 sits between Black’s Rc8 and Black’s Ne8, cutting the knight's defence; Rxe8 follows."
+      }
+    ],
+    "other_observed_motifs": [
+      "double_attack",
+      "passed_pawn"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1LHzP",
+    "Rating": 966,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rb1",
+          "Rxc1"
+        ],
+        "relevant_pieces": [
+          "Black rook b1",
+          "White queen c1",
+          "White king g1"
+        ],
+        "relevant_squares": [
+          "b1",
+          "c1",
+          "g1"
+        ],
+        "evidence": "...Rb1 absolutely pins Qc1 to Kg1; after Rd1 comes ...Rxc1."
+      }
+    ],
+    "other_observed_motifs": [
+      "absolute_pin"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "105Ve",
+    "Rating": 973,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "deflection",
+        "status": "PARTIAL",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rd2+",
+          "Bxc7"
+        ],
+        "relevant_pieces": [
+          "White rook d2",
+          "Black king d7",
+          "Black bishop c7"
+        ],
+        "relevant_squares": [
+          "d2",
+          "d7",
+          "c7"
+        ],
+        "evidence": "Rd2+ and ...Ke7 take the king off the defence of Black’s Bc7, but the king is not forced: ...Kc6 or ...Kc8 would keep defending it (White stays better anyway)."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "01z4c",
+    "Rating": 974,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "double_check",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nf6#"
+        ],
+        "relevant_pieces": [
+          "White knight f6",
+          "White queen d8",
+          "Black king g8"
+        ],
+        "relevant_squares": [
+          "f6",
+          "d8",
+          "g8"
+        ],
+        "evidence": "Nf6# checks with the knight and uncovers Qd8."
+      }
+    ],
+    "other_observed_motifs": [
+      "discovered_attack"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0QGW4",
+    "Rating": 982,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "hook_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxg7#"
+        ],
+        "relevant_pieces": [
+          "White rook g7",
+          "White knight f5",
+          "White pawn g4",
+          "Black king g6",
+          "Black pawn f6"
+        ],
+        "relevant_squares": [
+          "g7",
+          "f5",
+          "g4",
+          "g6",
+          "f6"
+        ],
+        "evidence": "Rxg7#: rook guarded by Nf5, knight guarded by g4, and f6 occupied by Black's pawn."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1rvn0",
+    "Rating": 983,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxe7+",
+          "dxe7"
+        ],
+        "relevant_pieces": [
+          "White rook e7",
+          "Black queen d7",
+          "Black king e8"
+        ],
+        "relevant_squares": [
+          "e7",
+          "d7",
+          "e8"
+        ],
+        "evidence": "Rxe7+ attacks Black’s Ke8 and Black’s Qd7; ...Qxe7 dxe7 nets queen for rook."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0UExY",
+    "Rating": 998,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "swallows_tail_mate",
+        "status": "PARTIAL",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qg8#"
+        ],
+        "relevant_pieces": [
+          "White queen g8",
+          "Black king g7",
+          "Black queen f6",
+          "Black pawn h6",
+          "White bishop b3"
+        ],
+        "relevant_squares": [
+          "g8",
+          "g7",
+          "f6",
+          "h6",
+          "b3"
+        ],
+        "evidence": "Textbook swallow's-tail shape (own f6 and h6 block the rear diagonals; Bb3 guards g8). The project definition requires a corner or edge king and external verification."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "1lzoB",
+    "Rating": 1006,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "hook_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rg8+",
+          "Re8#"
+        ],
+        "relevant_pieces": [
+          "White rook e8",
+          "White knight f6",
+          "White pawn e5",
+          "Black king e7"
+        ],
+        "relevant_squares": [
+          "e8",
+          "f6",
+          "e5",
+          "e7"
+        ],
+        "evidence": "Rg8+ Ke7 Re8#: rook guarded by Nf6, knight guarded by e5."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "24brB",
+    "Rating": 1011,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "epaulette_mate",
+        "status": "INCORRECT",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rg8+",
+          "Rf4#"
+        ],
+        "relevant_pieces": [
+          "White rook f4",
+          "Black king h4",
+          "Black rook h3",
+          "Black pawn h5"
+        ],
+        "relevant_squares": [
+          "f4",
+          "h4",
+          "h3",
+          "h5"
+        ],
+        "evidence": "The king is flanked by its own Rh3 and h5 pawn, not two rooks on its side squares. Mate is real, the pattern is not."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "medium",
+    "notes": "Primary idea (not mapped): mating combination."
+  },
+  {
+    "PuzzleId": "0zCci",
+    "Rating": 1019,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bc5+",
+          "Rxd1"
+        ],
+        "relevant_pieces": [
+          "Black bishop c5",
+          "Black rook d8",
+          "White queen d1"
+        ],
+        "relevant_squares": [
+          "c5",
+          "d8",
+          "d1"
+        ],
+        "evidence": "...Bc5+ uncovers Black’s Rd8 against Qd1; after Kg2, ...Rxd1 wins the queen."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0GXJp",
+    "Rating": 1022,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "hanging_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Kxd2"
+        ],
+        "relevant_pieces": [
+          "White king d2",
+          "White king d3"
+        ],
+        "relevant_squares": [
+          "d2",
+          "d3"
+        ],
+        "evidence": "Kxd2 takes the undefended rook."
+      },
+      {
+        "concept_id": "promotion_tactics",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "d8=Q",
+          "Qg8+"
+        ],
+        "relevant_pieces": [
+          "White queen d8",
+          "Black pawn g2",
+          "Black queen g1"
+        ],
+        "relevant_squares": [
+          "d8",
+          "g2",
+          "g1"
+        ],
+        "evidence": "d8=Q wins the promotion race: after ...g1=Q, Qg8+ skewers to the new queen."
+      }
+    ],
+    "other_observed_motifs": [
+      "skewer",
+      "passed_pawn"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0Hz2m",
+    "Rating": 1040,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "anastasia_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ne7+",
+          "Rh1+",
+          "Rxh2#"
+        ],
+        "relevant_pieces": [
+          "White knight e7",
+          "White rook h2",
+          "Black king h7",
+          "Black pawn g7"
+        ],
+        "relevant_squares": [
+          "e7",
+          "h2",
+          "h7",
+          "g7"
+        ],
+        "evidence": "Ne7+ Kh7 Rh1+ Qh2 Rxh2#: Ne7 covers g8/g6, g7 is Black's pawn, the rook holds the h-file."
+      }
+    ],
+    "other_observed_motifs": [
+      "discovered_attack",
+      "mating_combination"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "01l01",
+    "Rating": 1044,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "clearance",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Bxe6+",
+          "Ra8#"
+        ],
+        "relevant_pieces": [
+          "White bishop a2",
+          "White rook a1",
+          "White rook a8"
+        ],
+        "relevant_squares": [
+          "a2",
+          "a1",
+          "a8"
+        ],
+        "evidence": "Bxe6+ leaves a2, opening the a-file for Ra8#."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bxe6+",
+          "Ra8#"
+        ],
+        "relevant_pieces": [
+          "White bishop e6",
+          "Black pawn f7"
+        ],
+        "relevant_squares": [
+          "e6",
+          "f7"
+        ],
+        "evidence": "The bishop is given on e6 (...fxe6) to force the mate."
+      }
+    ],
+    "other_observed_motifs": [
+      "clearance_sacrifice",
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0UONO",
+    "Rating": 1049,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "double_check",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nxd6+",
+          "Nxc8+"
+        ],
+        "relevant_pieces": [
+          "White knight d6",
+          "White queen a4",
+          "Black king e8"
+        ],
+        "relevant_squares": [
+          "d6",
+          "a4",
+          "e8"
+        ],
+        "evidence": "Nxd6+ checks from d6 and uncovers Qa4 on the a4-e8 diagonal; Nxc8+ then wins the queen."
+      }
+    ],
+    "other_observed_motifs": [
+      "discovered_attack"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1p3Yq",
+    "Rating": 1073,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxd7",
+          "Qxe6"
+        ],
+        "relevant_pieces": [
+          "White rook d7",
+          "White queen b3",
+          "Black queen e6"
+        ],
+        "relevant_squares": [
+          "d7",
+          "b3",
+          "e6"
+        ],
+        "evidence": "Rxd7 leaves d5, uncovering Qb3 against Black’s Qe6."
+      },
+      {
+        "concept_id": "removal_of_defender",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxd7",
+          "Qxe6"
+        ],
+        "relevant_pieces": [
+          "Black bishop d7",
+          "Black queen e6"
+        ],
+        "relevant_squares": [
+          "d7",
+          "e6"
+        ],
+        "evidence": "The captured Bd7 was the queen's defender; after ...Rxd7 Qxe6 wins it."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0iktN",
+    "Rating": 1080,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "hanging_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxb1+",
+          "Rxb7"
+        ],
+        "relevant_pieces": [
+          "Black queen b1",
+          "White queen b7",
+          "Black rook b8"
+        ],
+        "relevant_squares": [
+          "b1",
+          "b7",
+          "b8"
+        ],
+        "evidence": "...Qxb1+ takes the undefended rook, which was also the guard of Qb7; then ...Rxb7."
+      }
+    ],
+    "other_observed_motifs": [
+      "removal_of_defender"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1Mg5n",
+    "Rating": 1085,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "skewer",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bd3+",
+          "Bxh7"
+        ],
+        "relevant_pieces": [
+          "White bishop d3",
+          "Black king e4",
+          "Black bishop h7"
+        ],
+        "relevant_squares": [
+          "d3",
+          "e4",
+          "h7"
+        ],
+        "evidence": "Bd3+ checks Black’s Ke4 with Black’s Bh7 behind; Bxh7 follows."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "03FZ5",
+    "Rating": 1096,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "zugzwang",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Kd3"
+        ],
+        "relevant_pieces": [
+          "White king d3",
+          "Black king d5"
+        ],
+        "relevant_squares": [
+          "d3",
+          "d5"
+        ],
+        "evidence": "Tested by passing the move: after Kd3 the position is winning only because Black must move. Later moves are ordinary conversion."
+      }
+    ],
+    "other_observed_motifs": [
+      "opposition",
+      "pawn_breakthrough"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2JOCQ",
+    "Rating": 1098,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qc8+"
+        ],
+        "relevant_pieces": [
+          "White queen c8"
+        ],
+        "relevant_squares": [
+          "c8"
+        ],
+        "evidence": "Qc8+ offers the queen to force ...Rxc8, then mate."
+      },
+      {
+        "concept_id": "back_rank_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxc8#"
+        ],
+        "relevant_pieces": [
+          "White rook c8",
+          "Black king h8",
+          "Black pawn g7",
+          "Black pawn h7"
+        ],
+        "relevant_squares": [
+          "c8",
+          "h8",
+          "g7",
+          "h7"
+        ],
+        "evidence": "Rxc8#: g7 and h7 trap the king on rank 8."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0xTwv",
+    "Rating": 1099,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nf2+",
+          "Nxh1"
+        ],
+        "relevant_pieces": [
+          "Black knight f2",
+          "White king d3",
+          "White rook h1"
+        ],
+        "relevant_squares": [
+          "f2",
+          "d3",
+          "h1"
+        ],
+        "evidence": "...Nf2+ attacks Kd3 and Rh1; ...Nxh1 wins the rook."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1MhUp",
+    "Rating": 1109,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "boden_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bb5+",
+          "Bxc6#"
+        ],
+        "relevant_pieces": [
+          "White bishop c6",
+          "White bishop g5",
+          "Black king e8",
+          "Black pawn f7",
+          "Black rook f8"
+        ],
+        "relevant_squares": [
+          "c6",
+          "g5",
+          "e8",
+          "f7",
+          "f8"
+        ],
+        "evidence": "Bxc6#: bishops on crossing diagonals (a4-e8 and h4-d8) Bc6 covers d7, Bg5 covers d8 and e7, and Black's Rf8 and f7 pawn block the rest."
+      }
+    ],
+    "other_observed_motifs": [
+      "discovered_attack",
+      "mating_combination"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "14Xd6",
+    "Rating": 1113,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "smothered_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nd3#"
+        ],
+        "relevant_pieces": [
+          "Black knight d3",
+          "White king e1",
+          "White queen d1",
+          "White bishop f1",
+          "White bishop d2",
+          "White knight e2",
+          "White pawn f2"
+        ],
+        "relevant_squares": [
+          "d3",
+          "e1",
+          "d1",
+          "f1",
+          "d2",
+          "e2",
+          "f2"
+        ],
+        "evidence": "...Nd3#: every square next to Ke1 is filled by a White piece."
+      }
+    ],
+    "other_observed_motifs": [
+      "pin"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2I3kD",
+    "Rating": 1113,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "intermezzo",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxf1+",
+          "hxg3#"
+        ],
+        "relevant_pieces": [
+          "Black rook f1",
+          "White king h1",
+          "Black pawn h4"
+        ],
+        "relevant_squares": [
+          "f1",
+          "h1",
+          "h4"
+        ],
+        "evidence": "Rather than recapturing g3 first, ...Rxf1+ is inserted with check, then ...hxg3#."
+      },
+      {
+        "concept_id": "hanging_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxf1+"
+        ],
+        "relevant_pieces": [
+          "White rook f1"
+        ],
+        "relevant_squares": [
+          "f1"
+        ],
+        "evidence": "The Rf1 is undefended and taken with check."
+      }
+    ],
+    "other_observed_motifs": [
+      "intermezzo_with_check",
+      "mating_combination"
+    ],
+    "overall_confidence": "high",
+    "notes": "...Qxg3# also mates on the final move."
+  },
+  {
+    "PuzzleId": "1V3Om",
+    "Rating": 1114,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "e8=N+",
+          "Nxd6"
+        ],
+        "relevant_pieces": [
+          "White knight e8",
+          "Black queen d6",
+          "Black king g7"
+        ],
+        "relevant_squares": [
+          "e8",
+          "d6",
+          "g7"
+        ],
+        "evidence": "e8=N+ checks Black’s Kg7 and attacks Black’s Qd6; Nxd6 wins the queen."
+      },
+      {
+        "concept_id": "underpromotion",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "e8=N+"
+        ],
+        "relevant_pieces": [
+          "White knight e8"
+        ],
+        "relevant_squares": [
+          "e8"
+        ],
+        "evidence": "The knight gives the fork; e8=Q scores about -0.4."
+      },
+      {
+        "concept_id": "promotion_tactics",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "e7",
+          "e8=N+"
+        ],
+        "relevant_pieces": [
+          "White knight e8"
+        ],
+        "relevant_squares": [
+          "e8"
+        ],
+        "evidence": "e7 then e8=N+ turns the pawn's promotion threat into a queen win."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "03mXu",
+    "Rating": 1122,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxf2+",
+          "Qf1+",
+          "Rxf1#"
+        ],
+        "relevant_pieces": [
+          "Black queen f2",
+          "Black queen f1"
+        ],
+        "relevant_squares": [
+          "f2",
+          "f1"
+        ],
+        "evidence": "...Qxf2+ and ...Qf1+ give up the queen to clear the way for the rook mate."
+      },
+      {
+        "concept_id": "back_rank_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxf1#"
+        ],
+        "relevant_pieces": [
+          "Black rook f1",
+          "White king h1",
+          "White pawn g2",
+          "White pawn h2"
+        ],
+        "relevant_squares": [
+          "f1",
+          "h1",
+          "g2",
+          "h2"
+        ],
+        "evidence": "...Rxf1#: g2 and h2 trap the king."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "deflection"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1CUTN",
+    "Rating": 1126,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "dovetail_mate",
+        "status": "PARTIAL",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rd8+",
+          "Qf8#"
+        ],
+        "relevant_pieces": [
+          "White queen f8",
+          "Black king g7",
+          "Black pawn g6",
+          "Black pawn h7",
+          "White rook d8"
+        ],
+        "relevant_squares": [
+          "f8",
+          "g7",
+          "g6",
+          "h7",
+          "d8"
+        ],
+        "evidence": "Textbook dovetail shape (only g6 and h7 are not covered by the queen, both own pawns). King on g7 is not in a corner as the project definition requires."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "0r0vR",
+    "Rating": 1135,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxg6+",
+          "h7#"
+        ],
+        "relevant_pieces": [
+          "White rook g6",
+          "Black pawn h7",
+          "White pawn h6"
+        ],
+        "relevant_squares": [
+          "g6",
+          "h7",
+          "h6"
+        ],
+        "evidence": "Rxg6+ hxg6 h7#: the rook is given to drag the h7 pawn off the file."
+      }
+    ],
+    "other_observed_motifs": [
+      "clearance_sacrifice",
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0L1cy",
+    "Rating": 1136,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "arabian_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rc8+",
+          "Rxg8#"
+        ],
+        "relevant_pieces": [
+          "White rook g8",
+          "White knight f6",
+          "Black king h8"
+        ],
+        "relevant_squares": [
+          "g8",
+          "f6",
+          "h8"
+        ],
+        "evidence": "Rc8+ Rg8 Rxg8#: Nf6 guards g8 and h7 beside the corner king."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1S0Rp",
+    "Rating": 1148,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "trapped_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nxe3",
+          "Qxd1"
+        ],
+        "relevant_pieces": [
+          "Black knight e3",
+          "White queen d1"
+        ],
+        "relevant_squares": [
+          "e3",
+          "d1"
+        ],
+        "evidence": "...Nxe3 attacks Qd1, whose only legal move is Qc2, which loses it; after dxe3 comes ...Qxd1."
+      }
+    ],
+    "other_observed_motifs": [
+      "clearance"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1aILM",
+    "Rating": 1155,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxh3#"
+        ],
+        "relevant_pieces": [
+          "Black queen f2",
+          "White pawn g2",
+          "White king h2",
+          "Black rook h3"
+        ],
+        "relevant_squares": [
+          "f2",
+          "g2",
+          "h2",
+          "h3"
+        ],
+        "evidence": "...Rxh3#: the g2 pawn is absolutely pinned by Black’s Qf2 and cannot capture h3."
+      }
+    ],
+    "other_observed_motifs": [
+      "absolute_pin"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1pUKj",
+    "Rating": 1156,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "double_check",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "gxf1=Q#"
+        ],
+        "relevant_pieces": [
+          "Black queen f1",
+          "Black rook g8",
+          "White king g1"
+        ],
+        "relevant_squares": [
+          "f1",
+          "g8",
+          "g1"
+        ],
+        "evidence": "...gxf1=Q# checks with the new queen and uncovers Black’s Rg8."
+      },
+      {
+        "concept_id": "promotion_tactics",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "gxf1=Q#"
+        ],
+        "relevant_pieces": [
+          "Black queen f1"
+        ],
+        "relevant_squares": [
+          "f1"
+        ],
+        "evidence": "The capture-promotion delivers the mate."
+      }
+    ],
+    "other_observed_motifs": [
+      "deflection",
+      "discovered_attack"
+    ],
+    "overall_confidence": "high",
+    "notes": "...gxf1=R# also mates, so the queen choice is not unique."
+  },
+  {
+    "PuzzleId": "1YKCR",
+    "Rating": 1159,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ng6+",
+          "Nxe5"
+        ],
+        "relevant_pieces": [
+          "White knight g6",
+          "Black king h8",
+          "Black queen e5"
+        ],
+        "relevant_squares": [
+          "g6",
+          "h8",
+          "e5"
+        ],
+        "evidence": "Ng6+ forks Black’s Kh8 and Black’s Qe5; Nxe5 collects."
+      },
+      {
+        "concept_id": "attraction",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rh8+"
+        ],
+        "relevant_pieces": [
+          "White rook h8",
+          "Black king h7"
+        ],
+        "relevant_squares": [
+          "h8",
+          "h7"
+        ],
+        "evidence": "Rh8+ forces ...Kxh8 onto the forking square."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rh8+"
+        ],
+        "relevant_pieces": [
+          "White rook h8"
+        ],
+        "relevant_squares": [
+          "h8"
+        ],
+        "evidence": "The rook is given on h8 and recovered with a queen."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "01M89",
+    "Rating": 1175,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rf1",
+          "Rxe1+"
+        ],
+        "relevant_pieces": [
+          "Black rook f1",
+          "White rook e1",
+          "White king b1"
+        ],
+        "relevant_squares": [
+          "f1",
+          "e1",
+          "b1"
+        ],
+        "evidence": "...Rf1 absolutely pins Re1 to Kb1; ...Rxe1+ wins it."
+      },
+      {
+        "concept_id": "hanging_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "fxe2"
+        ],
+        "relevant_pieces": [
+          "Black pawn e2"
+        ],
+        "relevant_squares": [
+          "e2"
+        ],
+        "evidence": "...fxe2 takes the undefended knight on e2."
+      }
+    ],
+    "other_observed_motifs": [
+      "absolute_pin",
+      "passed_pawn"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0W8hL",
+    "Rating": 1175,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "interference",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nc2+",
+          "Bxc4#"
+        ],
+        "relevant_pieces": [
+          "Black knight c2",
+          "Black bishop c4",
+          "White bishop f1",
+          "White king e2"
+        ],
+        "relevant_squares": [
+          "c2",
+          "c4",
+          "f1",
+          "e2"
+        ],
+        "evidence": "...Nc2+ forces Ke2, putting White's king on the f1-c4 line so Bf1 cannot answer ...Bxc4#. The interference is induced self-blocking."
+      }
+    ],
+    "other_observed_motifs": [
+      "attraction",
+      "mating_combination"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "0qWpT",
+    "Rating": 1177,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qf2+",
+          "Qf1+",
+          "Rxf1#"
+        ],
+        "relevant_pieces": [
+          "Black queen f2",
+          "Black queen f1"
+        ],
+        "relevant_squares": [
+          "f2",
+          "f1"
+        ],
+        "evidence": "The queen is given on f1 (...Qf1+ Rxf1) to deliver the rook mate."
+      },
+      {
+        "concept_id": "back_rank_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxf1#"
+        ],
+        "relevant_pieces": [
+          "Black rook f1",
+          "White king h1",
+          "White pawn g2",
+          "White pawn h2"
+        ],
+        "relevant_squares": [
+          "f1",
+          "h1",
+          "g2",
+          "h2"
+        ],
+        "evidence": "...Rxf1#: g2 and h2 trap the king."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1bBnw",
+    "Rating": 1185,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "anastasia_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxh4#"
+        ],
+        "relevant_pieces": [
+          "Black queen h4",
+          "Black knight e2",
+          "White king h2",
+          "White pawn g2",
+          "White rook h1"
+        ],
+        "relevant_squares": [
+          "h4",
+          "e2",
+          "h2",
+          "g2",
+          "h1"
+        ],
+        "evidence": "...Qxh4#: Black’s Ne2 takes g1 and g3, the queen holds the h-file, g2 is White's pawn."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1ukq1",
+    "Rating": 1193,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bc4",
+          "dxc4"
+        ],
+        "relevant_pieces": [
+          "White bishop c4",
+          "Black queen e6",
+          "Black king g8"
+        ],
+        "relevant_squares": [
+          "c4",
+          "e6",
+          "g8"
+        ],
+        "evidence": "Bc4 absolutely pins Black’s Qe6 to Black’s Kg8; ...Qxc4 dxc4 wins the queen."
+      }
+    ],
+    "other_observed_motifs": [
+      "absolute_pin"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "12fNU",
+    "Rating": 1202,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Be5",
+          "Qxe5+"
+        ],
+        "relevant_pieces": [
+          "Black bishop e5",
+          "White queen g3",
+          "White king h2",
+          "Black queen d6"
+        ],
+        "relevant_squares": [
+          "e5",
+          "g3",
+          "h2",
+          "d6"
+        ],
+        "evidence": "...Be5 pins Qg3 to Kh2 (queen behind on d6); ...Qxe5+ wins material."
+      },
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "e4+"
+        ],
+        "relevant_pieces": [
+          "Black pawn e4",
+          "Black queen d6",
+          "White king h2"
+        ],
+        "relevant_squares": [
+          "e4",
+          "d6",
+          "h2"
+        ],
+        "evidence": "...e4+ uncovers Black’s Qd6 on the king along d6-h2."
+      },
+      {
+        "concept_id": "clearance",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "e4+",
+          "Be5"
+        ],
+        "relevant_pieces": [
+          "Black pawn e4",
+          "Black bishop e5"
+        ],
+        "relevant_squares": [
+          "e4",
+          "e5"
+        ],
+        "evidence": "...e4+ vacates e5 for the bishop, which makes the pin."
+      }
+    ],
+    "other_observed_motifs": [
+      "battery",
+      "absolute_pin"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0iqc6",
+    "Rating": 1203,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nb5+",
+          "Nxd4"
+        ],
+        "relevant_pieces": [
+          "Black knight b5",
+          "White king c7",
+          "White bishop d4"
+        ],
+        "relevant_squares": [
+          "b5",
+          "c7",
+          "d4"
+        ],
+        "evidence": "...Nb5+ attacks Kc7 and Bd4; after ...Kxb7, ...Nxd4."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0DZ4c",
+    "Rating": 1209,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "deflection",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qg6+",
+          "Rxe8+"
+        ],
+        "relevant_pieces": [
+          "White queen g6",
+          "Black king f7",
+          "Black knight e8",
+          "Black king g8"
+        ],
+        "relevant_squares": [
+          "g6",
+          "f7",
+          "e8",
+          "g8"
+        ],
+        "evidence": "Qg6+ pushes the king from f7, where it guarded Black’s Ne8, to g8; then Rxe8+ Rxe8 Qxe8+. ...Kf8 would keep the guard but fares worse."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "1ji4o",
+    "Rating": 1210,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "intermezzo",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxf7+",
+          "Rxh6#"
+        ],
+        "relevant_pieces": [
+          "White queen f7",
+          "White rook h6",
+          "Black pawn h6"
+        ],
+        "relevant_squares": [
+          "f7",
+          "h6"
+        ],
+        "evidence": "Before retaking on h6, Qxf7+ is inserted; after ...Kh8, Rxh6#."
+      }
+    ],
+    "other_observed_motifs": [
+      "intermezzo_with_check",
+      "mating_combination"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1y9UQ",
+    "Rating": 1226,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "x_ray_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "g4+",
+          "Rxg4"
+        ],
+        "relevant_pieces": [
+          "White rook g8",
+          "Black rook g5",
+          "White pawn g4",
+          "Black king h5"
+        ],
+        "relevant_squares": [
+          "g8",
+          "g5",
+          "g4",
+          "h5"
+        ],
+        "evidence": "g4+ is protected by Rg8 through Black’s Rg5: after ...Rxg4 the file is open and Rxg4 recaptures."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0XicM",
+    "Rating": 1232,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "interference",
+        "status": "INCORRECT",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rb7+",
+          "Rxc7+",
+          "Rxc4"
+        ],
+        "relevant_pieces": [
+          "White rook c7",
+          "Black king c5",
+          "Black rook c4"
+        ],
+        "relevant_squares": [
+          "c7",
+          "c5",
+          "c4"
+        ],
+        "evidence": "No piece cuts any defensive or attacking line. Rb7+ drives the king, Rxc7+ skewers Black’s Kc5 to Black’s Rc4, and Rxc4 wins the rook."
+      }
+    ],
+    "other_observed_motifs": [
+      "skewer"
+    ],
+    "overall_confidence": "medium",
+    "notes": "The motif actually shown is a skewer. Primary idea (not mapped): skewer."
+  },
+  {
+    "PuzzleId": "2NkpU",
+    "Rating": 1245,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "trapped_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bxg7",
+          "Qxh7",
+          "Qxg7"
+        ],
+        "relevant_pieces": [
+          "White bishop g7",
+          "Black rook h8",
+          "Black rook g8",
+          "White queen h7"
+        ],
+        "relevant_squares": [
+          "g7",
+          "h8",
+          "g8",
+          "h7"
+        ],
+        "evidence": "Bxg7 attacks Black’s Rh8; its squares g8 and f8 both lose material, and after Qxh7 the rook on g8 still has no safe move."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0MI0f",
+    "Rating": 1246,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "swallows_tail_mate",
+        "status": "PARTIAL",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qe3#"
+        ],
+        "relevant_pieces": [
+          "Black queen e3",
+          "White king f3",
+          "White queen g4",
+          "White pawn g2"
+        ],
+        "relevant_squares": [
+          "e3",
+          "f3",
+          "g4",
+          "g2"
+        ],
+        "evidence": "...Qe3# with own g4 and g2 on the rear diagonals is the sideways swallow's-tail shape; the corner/edge and verification conditions of the definition are not met."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "1F57u",
+    "Rating": 1253,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "skewer",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Re1+",
+          "Rxe7"
+        ],
+        "relevant_pieces": [
+          "Black rook e1",
+          "White king e2",
+          "White rook e7"
+        ],
+        "relevant_squares": [
+          "e1",
+          "e2",
+          "e7"
+        ],
+        "evidence": "...Re1+ checks Ke2 with Re7 behind; ...Rxe7 wins it."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "22LYK",
+    "Rating": 1260,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "en_passant_tactics",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "bxc6"
+        ],
+        "relevant_pieces": [
+          "White pawn c6",
+          "Black pawn c5"
+        ],
+        "relevant_squares": [
+          "c6",
+          "c5"
+        ],
+        "evidence": "...c5 is answered by bxc6 en passant, which keeps a winning king-and-pawn structure; other third moves lose the advantage."
+      }
+    ],
+    "other_observed_motifs": [
+      "pawn_breakthrough"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0Ox1r",
+    "Rating": 1283,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ne3+",
+          "Rxd7"
+        ],
+        "relevant_pieces": [
+          "Black knight e3",
+          "Black rook d1",
+          "White rook d7"
+        ],
+        "relevant_squares": [
+          "e3",
+          "d1",
+          "d7"
+        ],
+        "evidence": "...Ne3+ leaves d5 and opens Black’s Rd1 onto Rd7; after Kxg3, ...Rxd7."
+      }
+    ],
+    "other_observed_motifs": [
+      "double_attack"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1uamH",
+    "Rating": 1294,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "PARTIAL",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qg1+"
+        ],
+        "relevant_pieces": [
+          "Black bishop b7",
+          "White pawn g2",
+          "White king h1"
+        ],
+        "relevant_squares": [
+          "b7",
+          "g2",
+          "h1"
+        ],
+        "evidence": "Bb7 does pin g2 to Kh1, but no move in the solution depends on it: every White reply is already forced by check."
+      },
+      {
+        "concept_id": "double_check",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Nh3+"
+        ],
+        "relevant_pieces": [
+          "Black knight h3",
+          "Black queen b6",
+          "White king g1"
+        ],
+        "relevant_squares": [
+          "h3",
+          "b6",
+          "g1"
+        ],
+        "evidence": "...Nh3+ checks with the knight and uncovers Black’s Qb6."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qg1+"
+        ],
+        "relevant_pieces": [
+          "Black queen g1",
+          "White rook g1"
+        ],
+        "relevant_squares": [
+          "g1"
+        ],
+        "evidence": "...Qg1+ gives the queen so that Rxg1 boxes in the king."
+      },
+      {
+        "concept_id": "smothered_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nf2#"
+        ],
+        "relevant_pieces": [
+          "Black knight f2",
+          "White king h1",
+          "White rook g1",
+          "White pawn g2",
+          "White pawn h2"
+        ],
+        "relevant_squares": [
+          "f2",
+          "h1",
+          "g1",
+          "g2",
+          "h2"
+        ],
+        "evidence": "...Nf2#: g1, g2 and h2 are all White's own men."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "discovered_attack"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "0eDLW",
+    "Rating": 1295,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "removal_of_defender",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxd2",
+          "Qxc4"
+        ],
+        "relevant_pieces": [
+          "Black rook d2",
+          "White knight d2",
+          "White bishop c4"
+        ],
+        "relevant_squares": [
+          "d2",
+          "c4"
+        ],
+        "evidence": "...Rxd2 removes the knight guarding Bc4; after Bxd2, ...Qxc4."
+      }
+    ],
+    "other_observed_motifs": [
+      "exchange_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1Rl27",
+    "Rating": 1295,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "attraction",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxh7+",
+          "Rh4#"
+        ],
+        "relevant_pieces": [
+          "White queen h7",
+          "Black king h7",
+          "White rook h4"
+        ],
+        "relevant_squares": [
+          "h7",
+          "h4"
+        ],
+        "evidence": "Qxh7+ forces ...Kxh7 onto the h-file for Rh4#."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxh7+"
+        ],
+        "relevant_pieces": [
+          "White queen h7"
+        ],
+        "relevant_squares": [
+          "h7"
+        ],
+        "evidence": "The queen is given to force the mate."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1HSto",
+    "Rating": 1297,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "deflection",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rh8+",
+          "Qxg6"
+        ],
+        "relevant_pieces": [
+          "White rook h8",
+          "Black king h7",
+          "Black queen g6"
+        ],
+        "relevant_squares": [
+          "h8",
+          "h7",
+          "g6"
+        ],
+        "evidence": "Rh8+ forces ...Kxh8 (only), abandoning the queen on g6; Qxg6."
+      }
+    ],
+    "other_observed_motifs": [
+      "attraction"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "01k4m",
+    "Rating": 1300,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bc5+",
+          "Rxe2"
+        ],
+        "relevant_pieces": [
+          "Black bishop c5",
+          "Black rook e8",
+          "White queen e2"
+        ],
+        "relevant_squares": [
+          "c5",
+          "e8",
+          "e2"
+        ],
+        "evidence": "...Bc5+ clears e7 so Black’s Re8 hits Qe2; ...Rxe2 wins it."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1JEbo",
+    "Rating": 1305,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ra8"
+        ],
+        "relevant_pieces": [
+          "White rook a8",
+          "Black queen d8",
+          "Black king g8"
+        ],
+        "relevant_squares": [
+          "a8",
+          "d8",
+          "g8"
+        ],
+        "evidence": "Ra8 pins Black’s Qd8 to Black’s Kg8 on rank 8; it may only trade along the line."
+      }
+    ],
+    "other_observed_motifs": [
+      "absolute_pin"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2HMdu",
+    "Rating": 1305,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "smothered_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nf2#"
+        ],
+        "relevant_pieces": [
+          "Black knight f2",
+          "White king h1",
+          "White rook g1",
+          "White pawn g2",
+          "White pawn h2"
+        ],
+        "relevant_squares": [
+          "f2",
+          "h1",
+          "g1",
+          "g2",
+          "h2"
+        ],
+        "evidence": "...Nf2#: all three neighbouring squares hold White's own pieces."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "18yBn",
+    "Rating": 1307,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "deflection",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxf1",
+          "Qxc2+"
+        ],
+        "relevant_pieces": [
+          "Black rook f1",
+          "White queen f2",
+          "White rook c2"
+        ],
+        "relevant_squares": [
+          "f1",
+          "f2",
+          "c2"
+        ],
+        "evidence": "...Rxf1 forces Qxf1 in practice (Kxf1 is illegal), taking the queen off the guard of Rc2; ...Qxc2+."
+      }
+    ],
+    "other_observed_motifs": [
+      "removal_of_defender"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1rYug",
+    "Rating": 1309,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "hook_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Re6#"
+        ],
+        "relevant_pieces": [
+          "White rook e6",
+          "White knight f4",
+          "White pawn e3",
+          "Black king e5",
+          "Black pawn f5"
+        ],
+        "relevant_squares": [
+          "e6",
+          "f4",
+          "e3",
+          "e5",
+          "f5"
+        ],
+        "evidence": "Re6#: rook guarded by Nf4, knight guarded by pawns, f5 blocked by Black."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2OVzL",
+    "Rating": 1312,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "interference",
+        "status": "PARTIAL",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxd4+",
+          "Qxe5"
+        ],
+        "relevant_pieces": [
+          "Black queen d4",
+          "White bishop e3",
+          "White queen e2",
+          "White knight e5"
+        ],
+        "relevant_squares": [
+          "d4",
+          "e3",
+          "e2",
+          "e5"
+        ],
+        "evidence": "Be3 cuts Qe2 from Ne5, enabling ...Qxe5. It is White's own block and not forced: Kh1 or Kf1 keep the line open (Black is still winning)."
+      }
+    ],
+    "other_observed_motifs": [
+      "double_attack"
+    ],
+    "overall_confidence": "medium",
+    "notes": "Primary idea (not mapped): double attack with check."
+  },
+  {
+    "PuzzleId": "04p5R",
+    "Rating": 1313,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "deflection",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qg2+",
+          "Rxd1#"
+        ],
+        "relevant_pieces": [
+          "Black queen g2",
+          "White king d3",
+          "White rook d1"
+        ],
+        "relevant_squares": [
+          "g2",
+          "d3",
+          "d1"
+        ],
+        "evidence": "...Qg2+ forces Kd3, taking the king off the defence of Rd1; ...Rxd1#."
+      },
+      {
+        "concept_id": "epaulette_mate",
+        "status": "INCORRECT",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxd1#"
+        ],
+        "relevant_pieces": [
+          "Black rook d1",
+          "White king d3",
+          "White rook d6"
+        ],
+        "relevant_squares": [
+          "d1",
+          "d3",
+          "d6"
+        ],
+        "evidence": "No own rooks on the side squares of Kd3; only Rd6 remains, in front of the king."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "1H0jI",
+    "Rating": 1316,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "attraction",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxh2+"
+        ],
+        "relevant_pieces": [
+          "Black rook h2",
+          "White king h2"
+        ],
+        "relevant_squares": [
+          "h2"
+        ],
+        "evidence": "...Rxh2+ forces Kxh2 onto the h-file."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxh2+"
+        ],
+        "relevant_pieces": [
+          "Black rook h2"
+        ],
+        "relevant_squares": [
+          "h2"
+        ],
+        "evidence": "The rook is given to set up the mate."
+      },
+      {
+        "concept_id": "anastasia_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qh5#"
+        ],
+        "relevant_pieces": [
+          "Black queen h5",
+          "Black knight e2",
+          "White king h2",
+          "White pawn g2"
+        ],
+        "relevant_squares": [
+          "h5",
+          "e2",
+          "h2",
+          "g2"
+        ],
+        "evidence": "...Qh5#: Black’s Ne2 covers g1 and g3, g2 is own, the queen holds the h-file."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1vU0r",
+    "Rating": 1316,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "deflection",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Ne2+",
+          "Rxf1#"
+        ],
+        "relevant_pieces": [
+          "Black knight e2",
+          "White king g1",
+          "White rook f1"
+        ],
+        "relevant_squares": [
+          "e2",
+          "g1",
+          "f1"
+        ],
+        "evidence": "...Ne2+ forces Kh1, so the king no longer guards Rf1."
+      },
+      {
+        "concept_id": "back_rank_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxf1#"
+        ],
+        "relevant_pieces": [
+          "Black rook f1",
+          "White king h1",
+          "White pawn g2",
+          "White pawn h2"
+        ],
+        "relevant_squares": [
+          "f1",
+          "h1",
+          "g2",
+          "h2"
+        ],
+        "evidence": "...Rxf1#: g2 and h2 trap the king."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1xDYQ",
+    "Rating": 1316,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "zugzwang",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Kc5"
+        ],
+        "relevant_pieces": [
+          "White king c5",
+          "Black king c7"
+        ],
+        "relevant_squares": [
+          "c5",
+          "c7"
+        ],
+        "evidence": "Tested by passing the move: after Kc5 it is winning only because Black must move (otherwise level)."
+      }
+    ],
+    "other_observed_motifs": [
+      "opposition",
+      "passed_pawn"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2JDsj",
+    "Rating": 1327,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxh6+"
+        ],
+        "relevant_pieces": [
+          "White queen h6",
+          "Black pawn g7"
+        ],
+        "relevant_squares": [
+          "h6",
+          "g7"
+        ],
+        "evidence": "Qxh6+ gxh6 gives the queen to open the g-file."
+      },
+      {
+        "concept_id": "arabian_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rg8#"
+        ],
+        "relevant_pieces": [
+          "White rook g8",
+          "White knight f6",
+          "Black king h8"
+        ],
+        "relevant_squares": [
+          "g8",
+          "f6",
+          "h8"
+        ],
+        "evidence": "Rg8#: Nf6 protects g8 and covers h7."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0tcu6",
+    "Rating": 1338,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "epaulette_mate",
+        "status": "INCORRECT",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxf7#"
+        ],
+        "relevant_pieces": [
+          "White rook f7",
+          "Black king e7",
+          "Black rook e8",
+          "Black rook g8",
+          "Black knight e6"
+        ],
+        "relevant_squares": [
+          "f7",
+          "e7",
+          "e8",
+          "g8",
+          "e6"
+        ],
+        "evidence": "The rooks are on e8 and g8, not on both side squares d7 and f7 (f7 is the mating White rook)."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "medium",
+    "notes": "Qxf7# also mates. Primary idea (not mapped): direct mate."
+  },
+  {
+    "PuzzleId": "0giQY",
+    "Rating": 1340,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "removal_of_defender",
+        "status": "PARTIAL",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bxd4",
+          "Qxg6",
+          "Bxg7"
+        ],
+        "relevant_pieces": [
+          "White bishop d4",
+          "Black queen f6",
+          "Black bishop g7",
+          "White queen g6"
+        ],
+        "relevant_squares": [
+          "d4",
+          "f6",
+          "g7",
+          "g6"
+        ],
+        "evidence": "Bxd4 removes a blocker, not a defender. The real removal comes through Qxg6 fxg6, which takes away the Qf6 guarding Black’s Bg7, then Bxg7."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "1l221",
+    "Rating": 1343,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "clearance",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxc6+",
+          "Ba6#"
+        ],
+        "relevant_pieces": [
+          "White queen c4",
+          "White bishop e2",
+          "White bishop a6"
+        ],
+        "relevant_squares": [
+          "c4",
+          "e2",
+          "a6"
+        ],
+        "evidence": "Qxc6+ leaves c4, opening e2-a6 for the bishop."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxc6+"
+        ],
+        "relevant_pieces": [
+          "White queen c6",
+          "Black pawn b7"
+        ],
+        "relevant_squares": [
+          "c6",
+          "b7"
+        ],
+        "evidence": "The queen is given (...bxc6) to force mate."
+      },
+      {
+        "concept_id": "boden_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ba6#"
+        ],
+        "relevant_pieces": [
+          "White bishop a6",
+          "White bishop g3",
+          "Black king c8"
+        ],
+        "relevant_squares": [
+          "a6",
+          "g3",
+          "c8"
+        ],
+        "evidence": "Ba6#: the two bishops work on crossing diagonals against the boxed-in king."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "clearance_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2Pp7E",
+    "Rating": 1382,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "hanging_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Kxg1"
+        ],
+        "relevant_pieces": [
+          "Black queen g1",
+          "White king g1"
+        ],
+        "relevant_squares": [
+          "g1"
+        ],
+        "evidence": "Kxg1 takes the undefended queen; the later captures simply hold the gain."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0o4VB",
+    "Rating": 1383,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ba6+",
+          "Qxa8"
+        ],
+        "relevant_pieces": [
+          "Black bishop a6",
+          "Black queen d8",
+          "White queen a8"
+        ],
+        "relevant_squares": [
+          "a6",
+          "d8",
+          "a8"
+        ],
+        "evidence": "...Ba6+ clears the eighth rank so Black’s Qd8 attacks Qa8."
+      },
+      {
+        "concept_id": "attraction",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxf1+"
+        ],
+        "relevant_pieces": [
+          "Black queen f1",
+          "White king f1"
+        ],
+        "relevant_squares": [
+          "f1"
+        ],
+        "evidence": "...Qxf1+ forces Kxf1 onto the a6-f1 diagonal."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxf1+"
+        ],
+        "relevant_pieces": [
+          "Black queen f1"
+        ],
+        "relevant_squares": [
+          "f1"
+        ],
+        "evidence": "Queen for rook, regained with ...Qxa8."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1S6Ws",
+    "Rating": 1399,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "PARTIAL",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qg6+"
+        ],
+        "relevant_pieces": [
+          "White queen g6",
+          "Black king h7",
+          "Black knight h5"
+        ],
+        "relevant_squares": [
+          "g6",
+          "h7",
+          "h5"
+        ],
+        "evidence": "Qg6+ does attack Black’s Kh7 and Black’s Nh5 together, but the h5 knight is never used; the point is the mate on h6."
+      },
+      {
+        "concept_id": "deflection",
+        "status": "INCORRECT",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Nf8+"
+        ],
+        "relevant_pieces": [
+          "Black rook e8",
+          "White knight f8"
+        ],
+        "relevant_squares": [
+          "e8",
+          "f8"
+        ],
+        "evidence": "...Rxf8 just removes the checking knight; the rook abandons no duty that matters to the mate."
+      },
+      {
+        "concept_id": "clearance",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nf8+",
+          "Qg6+"
+        ],
+        "relevant_pieces": [
+          "White knight g6",
+          "White queen g6",
+          "White queen g3"
+        ],
+        "relevant_squares": [
+          "g6",
+          "g3"
+        ],
+        "evidence": "Nf8+ vacates g6 so the queen can use it with check."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Nf8+"
+        ],
+        "relevant_pieces": [
+          "White knight f8"
+        ],
+        "relevant_squares": [
+          "f8"
+        ],
+        "evidence": "The knight is given to make the clearance."
+      }
+    ],
+    "other_observed_motifs": [
+      "clearance_sacrifice",
+      "mating_combination"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "0zCLh",
+    "Rating": 1400,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "intermezzo",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nxf3+",
+          "Rxd8"
+        ],
+        "relevant_pieces": [
+          "Black knight f3",
+          "Black rook d8",
+          "White queen d8"
+        ],
+        "relevant_squares": [
+          "f3",
+          "d8"
+        ],
+        "evidence": "Before recapturing on d8, ...Nxf3+ is inserted; after gxf3, ...Rxd8 comes out a piece ahead."
+      }
+    ],
+    "other_observed_motifs": [
+      "intermezzo_with_check"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0OaLr",
+    "Rating": 1413,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bxg4+",
+          "Qh1+"
+        ],
+        "relevant_pieces": [
+          "Black bishop g4",
+          "Black queen h1"
+        ],
+        "relevant_squares": [
+          "g4",
+          "h1"
+        ],
+        "evidence": "...Bxg4+ and ...Qh1+ (forcing Rh2) lead to ...Qxh2#; the bishop is given to strip the king."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_sacrifice",
+      "deflection",
+      "discovered_attack"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1dvvt",
+    "Rating": 1414,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxf2+",
+          "Qf1+",
+          "Rxf1#"
+        ],
+        "relevant_pieces": [
+          "Black queen f2",
+          "Black queen f1"
+        ],
+        "relevant_squares": [
+          "f2",
+          "f1"
+        ],
+        "evidence": "The queen is given on f1 to force the rook mate."
+      },
+      {
+        "concept_id": "back_rank_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxf1#"
+        ],
+        "relevant_pieces": [
+          "Black rook f1",
+          "White king h1",
+          "White pawn g2",
+          "White pawn h2"
+        ],
+        "relevant_squares": [
+          "f1",
+          "h1",
+          "g2",
+          "h2"
+        ],
+        "evidence": "...Rxf1#: g2 and h2 trap the king."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2EgUf",
+    "Rating": 1421,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "dovetail_mate",
+        "status": "PARTIAL",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qe3#"
+        ],
+        "relevant_pieces": [
+          "Black queen e3",
+          "White king f2",
+          "White queen f1",
+          "White pawn g2",
+          "Black pawn d4"
+        ],
+        "relevant_squares": [
+          "e3",
+          "f2",
+          "f1",
+          "g2",
+          "d4"
+        ],
+        "evidence": "Textbook dovetail shape (f1 and g2 are own-occupied; d4 guards e3). The king on f2 is not in a corner."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "0wdxc",
+    "Rating": 1427,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "PARTIAL",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Nxc2+"
+        ],
+        "relevant_pieces": [
+          "Black knight c2",
+          "White king e1",
+          "White rook a1"
+        ],
+        "relevant_squares": [
+          "c2",
+          "e1",
+          "a1"
+        ],
+        "evidence": "...Nxc2+ attacks Ke1 and Ra1, but the rook is never taken; the line ends with ...Qd1#."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "medium",
+    "notes": "Primary idea (not mapped): mating combination."
+  },
+  {
+    "PuzzleId": "0fpEo",
+    "Rating": 1434,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "clearance",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "c2",
+          "Rc3"
+        ],
+        "relevant_pieces": [
+          "Black pawn c2",
+          "Black rook c3",
+          "Black rook b3"
+        ],
+        "relevant_squares": [
+          "c2",
+          "c3",
+          "b3"
+        ],
+        "evidence": "...c2 vacates c3, which the rook uses on the next move to support the pawn."
+      }
+    ],
+    "other_observed_motifs": [
+      "interference",
+      "passed_pawn",
+      "promotion_tactics"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0T46W",
+    "Rating": 1438,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "fxg6+",
+          "Rxf2"
+        ],
+        "relevant_pieces": [
+          "White rook f1",
+          "Black rook f2",
+          "Black king f7"
+        ],
+        "relevant_squares": [
+          "f1",
+          "f2",
+          "f7"
+        ],
+        "evidence": "fxg6+ leaves the f-file, so Rf1 pins Black’s Rf2 to Black’s Kf7."
+      },
+      {
+        "concept_id": "intermezzo",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "fxg6+",
+          "Rxf2"
+        ],
+        "relevant_pieces": [
+          "White pawn g6",
+          "White rook f2"
+        ],
+        "relevant_squares": [
+          "g6",
+          "f2"
+        ],
+        "evidence": "The check fxg6+ is inserted before recapturing on f2."
+      }
+    ],
+    "other_observed_motifs": [
+      "discovered_attack",
+      "intermezzo_with_check"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1GBm2",
+    "Rating": 1445,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "double_check",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Be3#"
+        ],
+        "relevant_pieces": [
+          "Black bishop e3",
+          "Black rook c8",
+          "White king c1"
+        ],
+        "relevant_squares": [
+          "e3",
+          "c8",
+          "c1"
+        ],
+        "evidence": "...Be3# checks with the bishop and uncovers Black’s Rc8."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1y2wA",
+    "Rating": 1450,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "attraction",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxh2+"
+        ],
+        "relevant_pieces": [
+          "Black queen h2",
+          "White king h2"
+        ],
+        "relevant_squares": [
+          "h2"
+        ],
+        "evidence": "...Qxh2+ forces Kxh2 onto the h-file."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxh2+"
+        ],
+        "relevant_pieces": [
+          "Black queen h2"
+        ],
+        "relevant_squares": [
+          "h2"
+        ],
+        "evidence": "The queen is given to start the mating net."
+      },
+      {
+        "concept_id": "anastasia_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxh7#"
+        ],
+        "relevant_pieces": [
+          "Black rook h7",
+          "Black knight e2",
+          "White king h2",
+          "White pawn g2"
+        ],
+        "relevant_squares": [
+          "h7",
+          "e2",
+          "h2",
+          "g2"
+        ],
+        "evidence": "...Rxh7#: Black’s Ne2 covers g1 and g3, g2 is own, the rook holds the h-file."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0IUxo",
+    "Rating": 1467,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "trapped_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bg5",
+          "Nxg5"
+        ],
+        "relevant_pieces": [
+          "White bishop g5",
+          "Black queen f6"
+        ],
+        "relevant_squares": [
+          "g5",
+          "f6"
+        ],
+        "evidence": "Bg5 attacks Black’s Qf6; engine tests show every queen move losing the queen or decisive material. ...Qxg5 Nxg5."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "14On0",
+    "Rating": 1473,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "skewer",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qh8+",
+          "Rxh8+",
+          "Rxa8"
+        ],
+        "relevant_pieces": [
+          "White queen h8",
+          "Black king f8",
+          "Black rook a8",
+          "White rook h8"
+        ],
+        "relevant_squares": [
+          "h8",
+          "f8",
+          "a8"
+        ],
+        "evidence": "Qh8+ skewers to Black’s Ra8; after ...Qxh8 Rxh8+ repeats it, and Rxa8 follows."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1MYtp",
+    "Rating": 1481,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "removal_of_defender",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxa1",
+          "Rxb2"
+        ],
+        "relevant_pieces": [
+          "Black rook a1",
+          "White bishop a1",
+          "White rook b2"
+        ],
+        "relevant_squares": [
+          "a1",
+          "b2"
+        ],
+        "evidence": "...Rxa1 removes the bishop guarding Rb2; after Rxa1, ...Rxb2."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "26rVp",
+    "Rating": 1489,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "hanging_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxc1+"
+        ],
+        "relevant_pieces": [
+          "Black rook c1",
+          "White rook c1"
+        ],
+        "relevant_squares": [
+          "c1"
+        ],
+        "evidence": "...Rxc1+ takes a rook with no defender."
+      }
+    ],
+    "other_observed_motifs": [
+      "zwischenzug"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0meIO",
+    "Rating": 1493,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "swallows_tail_mate",
+        "status": "PARTIAL",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qf6#"
+        ],
+        "relevant_pieces": [
+          "White queen f6",
+          "Black king f7",
+          "Black queen e8",
+          "Black rook g8",
+          "White pawn e5"
+        ],
+        "relevant_squares": [
+          "f6",
+          "f7",
+          "e8",
+          "g8",
+          "e5"
+        ],
+        "evidence": "Textbook swallow's-tail shape (own e8 and g8 behind, e5 guards f6). King on f7 is not in a corner or edge as the definition requires."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_combination"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "1nv9d",
+    "Rating": 1505,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "f8=N+",
+          "Qxg7#"
+        ],
+        "relevant_pieces": [
+          "White queen e7",
+          "Black pawn g7",
+          "White knight f8"
+        ],
+        "relevant_squares": [
+          "e7",
+          "g7",
+          "f8"
+        ],
+        "evidence": "f8=N+ vacates f7 and uncovers Qe7 against g7, enabling Qxg7#."
+      },
+      {
+        "concept_id": "underpromotion",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "f8=N+"
+        ],
+        "relevant_pieces": [
+          "White knight f8",
+          "Black king h7"
+        ],
+        "relevant_squares": [
+          "f8",
+          "h7"
+        ],
+        "evidence": "Only the knight promotion gives the needed check."
+      },
+      {
+        "concept_id": "promotion_tactics",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "f8=N+"
+        ],
+        "relevant_pieces": [
+          "White knight f8"
+        ],
+        "relevant_squares": [
+          "f8"
+        ],
+        "evidence": "Promotion is the first step of the mate."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1yvet",
+    "Rating": 1505,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "interference",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "gxf6+",
+          "Qxh8+"
+        ],
+        "relevant_pieces": [
+          "Black king d8",
+          "Black rook h8",
+          "Black rook b8",
+          "White pawn f6"
+        ],
+        "relevant_squares": [
+          "d8",
+          "h8",
+          "b8",
+          "f6"
+        ],
+        "evidence": "After gxf6+, ...Kd8 (the best defence) cuts Black’s Rb8 from Black’s Rh8, so Qxh8+ wins a rook. Induced self-interference."
+      }
+    ],
+    "other_observed_motifs": [
+      "discovered_attack",
+      "skewer"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "00wUm",
+    "Rating": 1510,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxf7+",
+          "Rb8+"
+        ],
+        "relevant_pieces": [
+          "White queen f7",
+          "White rook b8"
+        ],
+        "relevant_squares": [
+          "f7",
+          "b8"
+        ],
+        "evidence": "Qxf7+ Rxf7 Rb8+ Rf8 Rxf8#: the queen is given to force mate."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "back_rank_mate",
+      "deflection"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0R41m",
+    "Rating": 1512,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "x_ray_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxd1+",
+          "Rxd1+"
+        ],
+        "relevant_pieces": [
+          "Black rook d8",
+          "White rook d4",
+          "White rook d1"
+        ],
+        "relevant_squares": [
+          "d8",
+          "d4",
+          "d1"
+        ],
+        "evidence": "Black’s Rd8 bears on d1 through Black’s Rd4: after ...Qxd1+ Rxd1 the file opens and ...Rxd1+ lands."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1dr3U",
+    "Rating": 1521,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "PARTIAL",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Nhxf7+"
+        ],
+        "relevant_pieces": [
+          "White knight f7",
+          "Black king h8",
+          "Black queen d8"
+        ],
+        "relevant_squares": [
+          "f7",
+          "h8",
+          "d8"
+        ],
+        "evidence": "Nhxf7+ attacks Black’s Qd8 as well as giving check, but the queen is never taken; mate comes first."
+      },
+      {
+        "concept_id": "double_check",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nhxf7+"
+        ],
+        "relevant_pieces": [
+          "White knight f7",
+          "White queen h5",
+          "Black king h8"
+        ],
+        "relevant_squares": [
+          "f7",
+          "h5",
+          "h8"
+        ],
+        "evidence": "Nhxf7+ checks with the knight and uncovers Qh5."
+      }
+    ],
+    "other_observed_motifs": [
+      "discovered_attack",
+      "mating_combination"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "1xDjV",
+    "Rating": 1547,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "promotion_tactics",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "h4",
+          "h3",
+          "h2",
+          "h1=Q"
+        ],
+        "relevant_pieces": [
+          "Black pawn h4",
+          "Black queen h1"
+        ],
+        "relevant_squares": [
+          "h4",
+          "h1"
+        ],
+        "evidence": "...h4, ...h3, ...h2, ...h1=Q wins the race; other first moves lose."
+      }
+    ],
+    "other_observed_motifs": [
+      "passed_pawn",
+      "pawn_breakthrough"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "09c6n",
+    "Rating": 1550,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "PARTIAL",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qf2+"
+        ],
+        "relevant_pieces": [
+          "Black queen f2",
+          "White king g1",
+          "White knight e2"
+        ],
+        "relevant_squares": [
+          "f2",
+          "g1",
+          "e2"
+        ],
+        "evidence": "...Qf2+ attacks the loose Ne2 as well, but it is never captured; it is later forced to g1."
+      },
+      {
+        "concept_id": "smothered_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nf2#"
+        ],
+        "relevant_pieces": [
+          "Black knight f2",
+          "White king h1",
+          "White knight g1",
+          "White pawn g2",
+          "White pawn h2"
+        ],
+        "relevant_squares": [
+          "f2",
+          "h1",
+          "g1",
+          "g2",
+          "h2"
+        ],
+        "evidence": "...Nf2#: g1, g2, h2 are White's own men."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "2GLQy",
+    "Rating": 1557,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxd7+",
+          "Rxe5"
+        ],
+        "relevant_pieces": [
+          "White rook e1",
+          "Black knight e5",
+          "Black king e7"
+        ],
+        "relevant_squares": [
+          "e1",
+          "e5",
+          "e7"
+        ],
+        "evidence": "Black’s Ne5 is absolutely pinned by Re1, so once its guard on d7 goes it falls to Rxe5."
+      },
+      {
+        "concept_id": "intermezzo",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxd7+",
+          "Rxe5"
+        ],
+        "relevant_pieces": [
+          "White rook d7",
+          "White rook e5"
+        ],
+        "relevant_squares": [
+          "d7",
+          "e5"
+        ],
+        "evidence": "Rxd7+ is inserted before recapturing on e5."
+      }
+    ],
+    "other_observed_motifs": [
+      "removal_of_defender"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2JSp2",
+    "Rating": 1566,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "trapped_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bf4",
+          "Qxf4"
+        ],
+        "relevant_pieces": [
+          "White bishop f4",
+          "Black queen g3"
+        ],
+        "relevant_squares": [
+          "f4",
+          "g3"
+        ],
+        "evidence": "Bf4 attacks Black’s Qg3; every queen move loses the queen or heavy material. ...Qxf4 Qxf4."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2JMMo",
+    "Rating": 1573,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "attraction",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Ra1+"
+        ],
+        "relevant_pieces": [
+          "Black rook a1",
+          "White king a1"
+        ],
+        "relevant_squares": [
+          "a1"
+        ],
+        "evidence": "...Ra1+ Kxa1 pulls the king into the corner for the queen checks."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ra1+"
+        ],
+        "relevant_pieces": [
+          "Black rook a1"
+        ],
+        "relevant_squares": [
+          "a1"
+        ],
+        "evidence": "The rook is given with a forced mate following (...Qc2#)."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_sacrifice",
+      "mating_combination"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0zOSD",
+    "Rating": 1583,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bh6"
+        ],
+        "relevant_pieces": [
+          "White bishop h6",
+          "White queen g4",
+          "Black pawn g7",
+          "Black king g8"
+        ],
+        "relevant_squares": [
+          "h6",
+          "g4",
+          "g7",
+          "g8"
+        ],
+        "evidence": "Bh6 attacks g7, which Qg4 pins to Black’s Kg8."
+      },
+      {
+        "concept_id": "en_passant_tactics",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "exf6"
+        ],
+        "relevant_pieces": [
+          "Black pawn f5",
+          "White pawn f6"
+        ],
+        "relevant_squares": [
+          "f5",
+          "f6"
+        ],
+        "evidence": "...f5 tries to block and exf6 en passant removes it; other moves lose the advantage."
+      }
+    ],
+    "other_observed_motifs": [
+      "absolute_pin"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "28508",
+    "Rating": 1587,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "skewer",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rf8+",
+          "Rxf6+"
+        ],
+        "relevant_pieces": [
+          "White rook f8",
+          "Black king f7",
+          "Black queen f6"
+        ],
+        "relevant_squares": [
+          "f8",
+          "f7",
+          "f6"
+        ],
+        "evidence": "Rf8+ checks Black’s Kf7 with Black’s Qf6 behind; after ...Ke6, Rxf6+ takes the queen."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0pFA3",
+    "Rating": 1592,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "castling_tactics",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "O-O"
+        ],
+        "relevant_pieces": [
+          "White queen b7"
+        ],
+        "relevant_squares": [
+          "b7"
+        ],
+        "evidence": "...O-O is the only move keeping the large edge (the engine rates every alternative tested far lower): it makes the king safe and connects the rooks while Qb7 threatens a8."
+      }
+    ],
+    "other_observed_motifs": [
+      "counting_attackers_defenders"
+    ],
+    "overall_confidence": "medium",
+    "notes": "Primary idea (not mapped): material recovery through the exchanges on e5."
+  },
+  {
+    "PuzzleId": "1mkmA",
+    "Rating": 1592,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nxe5+",
+          "Nxc6"
+        ],
+        "relevant_pieces": [
+          "White knight e5",
+          "Black king d7",
+          "Black rook c6"
+        ],
+        "relevant_squares": [
+          "e5",
+          "d7",
+          "c6"
+        ],
+        "evidence": "Nxe5+ forks Black’s Kd7 and Black’s Rc6; Nxc6 collects."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1hrxW",
+    "Rating": 1601,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "skewer",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qh7+",
+          "Qxd3"
+        ],
+        "relevant_pieces": [
+          "White queen h7",
+          "Black king f5",
+          "Black knight d3"
+        ],
+        "relevant_squares": [
+          "h7",
+          "f5",
+          "d3"
+        ],
+        "evidence": "Qh7+ checks Black’s Kf5 with Black’s Nd3 behind on the diagonal; Qxd3."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0ccUL",
+    "Rating": 1606,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "trapped_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bb7",
+          "Qxb7"
+        ],
+        "relevant_pieces": [
+          "Black bishop b7",
+          "White queen a8"
+        ],
+        "relevant_squares": [
+          "b7",
+          "a8"
+        ],
+        "evidence": "...Bb7 attacks Qa8, which can only take on b7 or b8, losing the queen for a bishop or knight."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1M2AT",
+    "Rating": 1613,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxf7+"
+        ],
+        "relevant_pieces": [
+          "White rook f7"
+        ],
+        "relevant_squares": [
+          "f7"
+        ],
+        "evidence": "Rxf7+ Nxf7 gives the rook so the queen can mate on e6."
+      },
+      {
+        "concept_id": "dovetail_mate",
+        "status": "PARTIAL",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxe6#"
+        ],
+        "relevant_pieces": [
+          "White queen e6",
+          "Black king d7",
+          "Black pawn c7",
+          "Black rook d8"
+        ],
+        "relevant_squares": [
+          "e6",
+          "d7",
+          "c7",
+          "d8"
+        ],
+        "evidence": "Textbook dovetail shape (c7 and d8 own-occupied). King on d7 is not in a corner."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_sacrifice",
+      "deflection"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "0OscO",
+    "Rating": 1617,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "double_check",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nf6#"
+        ],
+        "relevant_pieces": [
+          "White knight f6",
+          "White rook e1",
+          "Black king e8"
+        ],
+        "relevant_squares": [
+          "f6",
+          "e1",
+          "e8"
+        ],
+        "evidence": "Nf6# checks with the knight and uncovers Re1."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "13l6O",
+    "Rating": 1638,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rc8+"
+        ],
+        "relevant_pieces": [
+          "White rook c8"
+        ],
+        "relevant_squares": [
+          "c8"
+        ],
+        "evidence": "Rc8+ is given to pull the bishop to c8."
+      },
+      {
+        "concept_id": "back_rank_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Re8#"
+        ],
+        "relevant_pieces": [
+          "White rook e8",
+          "Black king g8",
+          "Black pawn f7",
+          "Black pawn g7",
+          "Black pawn h7"
+        ],
+        "relevant_squares": [
+          "e8",
+          "g8",
+          "f7",
+          "g7",
+          "h7"
+        ],
+        "evidence": "Re8#: three own pawns trap the king."
+      }
+    ],
+    "other_observed_motifs": [
+      "deflection",
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "105j0",
+    "Rating": 1646,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "hanging_piece",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxg3"
+        ],
+        "relevant_pieces": [
+          "Black queen g3",
+          "White queen g3"
+        ],
+        "relevant_squares": [
+          "g3"
+        ],
+        "evidence": "...Qxg3 takes the undefended queen."
+      }
+    ],
+    "other_observed_motifs": [
+      "desperado",
+      "pin"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1F5Wy",
+    "Rating": 1688,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qb6#"
+        ],
+        "relevant_pieces": [
+          "White rook f8",
+          "Black knight c8",
+          "Black king b8"
+        ],
+        "relevant_squares": [
+          "f8",
+          "c8",
+          "b8"
+        ],
+        "evidence": "Black’s Nc8 is pinned by Rf8 and cannot capture on b6."
+      },
+      {
+        "concept_id": "epaulette_mate",
+        "status": "INCORRECT",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qb6#"
+        ],
+        "relevant_pieces": [
+          "White queen b6",
+          "Black king b8",
+          "Black rook a8",
+          "Black knight c8"
+        ],
+        "relevant_squares": [
+          "b6",
+          "b8",
+          "a8",
+          "c8"
+        ],
+        "evidence": "Side squares hold a rook (a8) and a knight (c8), not two rooks."
+      }
+    ],
+    "other_observed_motifs": [
+      "absolute_pin",
+      "mating_combination"
+    ],
+    "overall_confidence": "medium",
+    "notes": "Primary idea (not mapped): mate in one exploiting the pin."
+  },
+  {
+    "PuzzleId": "0CGLV",
+    "Rating": 1722,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "clearance",
+        "status": "UNCERTAIN",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxf4",
+          "Raf1"
+        ],
+        "relevant_pieces": [
+          "White rook f4",
+          "White rook f1"
+        ],
+        "relevant_squares": [
+          "f4",
+          "f1"
+        ],
+        "evidence": "Rxf4 does free f1 for Raf1, but this is ordinary reinforcement of the rook; no clear tactical clearance is shown."
+      }
+    ],
+    "other_observed_motifs": [
+      "double_attack",
+      "counting_attackers_defenders"
+    ],
+    "overall_confidence": "low",
+    "notes": "Primary idea (not mapped): queen double attack with Qg3+."
+  },
+  {
+    "PuzzleId": "1jm6u",
+    "Rating": 1729,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "deflection",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxa6"
+        ],
+        "relevant_pieces": [
+          "White rook a4",
+          "White bishop d4"
+        ],
+        "relevant_squares": [
+          "a4",
+          "d4"
+        ],
+        "evidence": "After ...Kd5 Ra4 guards Bd4; ...Rxa6 forces Rxa6 off the fourth rank, then ...Kxd4."
+      }
+    ],
+    "other_observed_motifs": [
+      "fork"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "125yA",
+    "Rating": 1744,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qd2+",
+          "Qd1+",
+          "Rxd1+"
+        ],
+        "relevant_pieces": [
+          "Black queen d1",
+          "Black rook d1"
+        ],
+        "relevant_squares": [
+          "d1"
+        ],
+        "evidence": "...Qd1+ Rxd1 gives the queen to bring the line to the mate."
+      },
+      {
+        "concept_id": "smothered_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nd2#"
+        ],
+        "relevant_pieces": [
+          "Black knight d2",
+          "White king b1",
+          "White rook a1",
+          "White knight c1",
+          "White pawn a2",
+          "White pawn b2",
+          "White pawn c2"
+        ],
+        "relevant_squares": [
+          "d2",
+          "b1",
+          "a1",
+          "c1",
+          "a2",
+          "b2",
+          "c2"
+        ],
+        "evidence": "...Nd2#: every neighbouring square holds a White piece."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1oucQ",
+    "Rating": 1755,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxg3+",
+          "Qxe3+"
+        ],
+        "relevant_pieces": [
+          "Black queen g3",
+          "White king g1",
+          "White bishop e3"
+        ],
+        "relevant_squares": [
+          "g3",
+          "g1",
+          "e3"
+        ],
+        "evidence": "...Qxg3+ checks and attacks Be3 (and Rh2); ...Qxe3+ picks up the bishop."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxh2"
+        ],
+        "relevant_pieces": [
+          "Black rook h2"
+        ],
+        "relevant_squares": [
+          "h2"
+        ],
+        "evidence": "...Rxh2 gives rook for pawn and recovers material with interest."
+      },
+      {
+        "concept_id": "removal_of_defender",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxh2",
+          "Qxg3+"
+        ],
+        "relevant_pieces": [
+          "Black rook h2",
+          "White pawn h2"
+        ],
+        "relevant_squares": [
+          "h2"
+        ],
+        "evidence": "...Rxh2 eliminates the h2 pawn, the guard of g3."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2HgA5",
+    "Rating": 1757,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxe6+",
+          "Rxe6+"
+        ],
+        "relevant_pieces": [
+          "White rook e6"
+        ],
+        "relevant_squares": [
+          "e6"
+        ],
+        "evidence": "Two rook captures on e6 give up material to open g6."
+      },
+      {
+        "concept_id": "boden_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bg6#"
+        ],
+        "relevant_pieces": [
+          "White bishop g6",
+          "White bishop c5",
+          "Black king e8",
+          "Black rook d8",
+          "Black knight d7"
+        ],
+        "relevant_squares": [
+          "g6",
+          "c5",
+          "e8",
+          "d8",
+          "d7"
+        ],
+        "evidence": "Bg6#: crossing bishops, with d8 and d7 blocked by own pieces."
+      }
+    ],
+    "other_observed_motifs": [
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0Zmzr",
+    "Rating": 1764,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bf5",
+          "Kxh3"
+        ],
+        "relevant_pieces": [
+          "White bishop f5",
+          "Black rook h3",
+          "Black queen d7"
+        ],
+        "relevant_squares": [
+          "f5",
+          "h3",
+          "d7"
+        ],
+        "evidence": "Bf5 attacks Black’s Rh3 and Black’s Qd7; Kxh3 wins the rook."
+      },
+      {
+        "concept_id": "interference",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Bf5",
+          "Kxh3"
+        ],
+        "relevant_pieces": [
+          "White bishop f5",
+          "Black queen d7",
+          "Black rook h3"
+        ],
+        "relevant_squares": [
+          "f5",
+          "d7",
+          "h3"
+        ],
+        "evidence": "f5 lies on d7-h3, so the bishop also cuts the queen's defence of the rook."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1O8XO",
+    "Rating": 1769,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "arabian_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxh2#"
+        ],
+        "relevant_pieces": [
+          "Black rook h2",
+          "Black knight f3",
+          "White king h1"
+        ],
+        "relevant_squares": [
+          "h2",
+          "f3",
+          "h1"
+        ],
+        "evidence": "...Rxh2#: Black’s Nf3 protects h2 and covers g1."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice",
+      "discovered_attack"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0sKJl",
+    "Rating": 1797,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qg3+",
+          "Qxf4"
+        ],
+        "relevant_pieces": [
+          "White queen g3",
+          "Black king g8",
+          "Black rook f4"
+        ],
+        "relevant_squares": [
+          "g3",
+          "g8",
+          "f4"
+        ],
+        "evidence": "Qg3+ checks and attacks Black’s Rf4; Qxf4 follows."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1vHTM",
+    "Rating": 1827,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ng5+",
+          "Nxe4"
+        ],
+        "relevant_pieces": [
+          "White knight g5",
+          "Black king f7",
+          "Black queen e4"
+        ],
+        "relevant_squares": [
+          "g5",
+          "f7",
+          "e4"
+        ],
+        "evidence": "Ng5+ forks Black’s Kf7 and Black’s Qe4; Nxe4."
+      },
+      {
+        "concept_id": "attraction",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Bxf7+"
+        ],
+        "relevant_pieces": [
+          "White bishop f7",
+          "Black king f7"
+        ],
+        "relevant_squares": [
+          "f7"
+        ],
+        "evidence": "Bxf7+ forces ...Kxf7 into the fork."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Bxf7+"
+        ],
+        "relevant_pieces": [
+          "White bishop f7"
+        ],
+        "relevant_squares": [
+          "f7"
+        ],
+        "evidence": "The bishop is given and the queen won."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "29DUK",
+    "Rating": 1837,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "b5",
+          "a5",
+          "c5"
+        ],
+        "relevant_pieces": [
+          "White pawn b5",
+          "White pawn a5",
+          "White pawn c5"
+        ],
+        "relevant_squares": [
+          "b5",
+          "a5",
+          "c5"
+        ],
+        "evidence": "b5, a5 and c5 give up two pawns so that a third breaks through."
+      }
+    ],
+    "other_observed_motifs": [
+      "pawn_breakthrough",
+      "passed_pawn"
+    ],
+    "overall_confidence": "high",
+    "notes": "The primary idea is the pawn breakthrough, which the mapping omits."
+  },
+  {
+    "PuzzleId": "1lhnQ",
+    "Rating": 1841,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "attraction",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxh7+",
+          "Rh1+"
+        ],
+        "relevant_pieces": [
+          "White rook h7",
+          "White rook h1",
+          "Black king h7"
+        ],
+        "relevant_squares": [
+          "h7",
+          "h1"
+        ],
+        "evidence": "Rxh7+ forces ...Kxh7 back onto the h-file."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rxh7+"
+        ],
+        "relevant_pieces": [
+          "White rook h7"
+        ],
+        "relevant_squares": [
+          "h7"
+        ],
+        "evidence": "The rook is given to reopen the file."
+      },
+      {
+        "concept_id": "anastasia_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxh3#"
+        ],
+        "relevant_pieces": [
+          "White rook h3",
+          "White knight e7",
+          "Black king h7",
+          "Black pawn g7"
+        ],
+        "relevant_squares": [
+          "h3",
+          "e7",
+          "h7",
+          "g7"
+        ],
+        "evidence": "Rxh3#: Ne7 covers g8 and g6, g7 is own, the rook holds the h-file."
+      }
+    ],
+    "other_observed_motifs": [
+      "discovered_attack",
+      "mating_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0gugF",
+    "Rating": 1876,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nf3",
+          "Rxd3"
+        ],
+        "relevant_pieces": [
+          "Black knight f3",
+          "Black rook d1",
+          "White knight d3"
+        ],
+        "relevant_squares": [
+          "f3",
+          "d1",
+          "d3"
+        ],
+        "evidence": "...Nf3 leaves d2, uncovering Black’s Rd1 on Nd3; ...Rxd3."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1rYGZ",
+    "Rating": 1878,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "hook_mate",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rb8+",
+          "Rd8#"
+        ],
+        "relevant_pieces": [
+          "White rook d8",
+          "White knight e6",
+          "White pawn d5",
+          "Black king d7"
+        ],
+        "relevant_squares": [
+          "d8",
+          "e6",
+          "d5",
+          "d7"
+        ],
+        "evidence": "Rb8+ Kd7 Rd8#: rook guarded by Ne6, knight guarded by d5."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0MeOI",
+    "Rating": 1889,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "intermezzo",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxf1+",
+          "Rxe4"
+        ],
+        "relevant_pieces": [
+          "Black queen f1",
+          "White queen e4"
+        ],
+        "relevant_squares": [
+          "f1",
+          "e4"
+        ],
+        "evidence": "...Qxf1+ is inserted before recapturing the queen on e4."
+      }
+    ],
+    "other_observed_motifs": [
+      "intermezzo_with_check"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1Ze97",
+    "Rating": 1893,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rb2#"
+        ],
+        "relevant_pieces": [
+          "Black rook c8",
+          "White bishop c3",
+          "White king c2"
+        ],
+        "relevant_squares": [
+          "c8",
+          "c3",
+          "c2"
+        ],
+        "evidence": "In the final position Bc3 is pinned by Black’s Rc8 and cannot take on b2."
+      },
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Be2+"
+        ],
+        "relevant_pieces": [
+          "Black bishop e2",
+          "Black rook c8",
+          "White king c2"
+        ],
+        "relevant_squares": [
+          "e2",
+          "c8",
+          "c2"
+        ],
+        "evidence": "...Be2+ moves off c4 and uncovers Black’s Rc8 on the king."
+      },
+      {
+        "concept_id": "epaulette_mate",
+        "status": "INCORRECT",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Rb2#"
+        ],
+        "relevant_pieces": [
+          "Black rook b2",
+          "White king c2",
+          "White rook d2"
+        ],
+        "relevant_squares": [
+          "b2",
+          "c2",
+          "d2"
+        ],
+        "evidence": "Only one own rook (d2) flanks the king; b2 holds the mating enemy rook."
+      }
+    ],
+    "other_observed_motifs": [
+      "absolute_pin",
+      "mating_combination"
+    ],
+    "overall_confidence": "medium"
+  },
+  {
+    "PuzzleId": "1TJ3j",
+    "Rating": 1996,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "deflection",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rd8+",
+          "Qxf7"
+        ],
+        "relevant_pieces": [
+          "White rook d8",
+          "Black king e8",
+          "Black queen f7"
+        ],
+        "relevant_squares": [
+          "d8",
+          "e8",
+          "f7"
+        ],
+        "evidence": "Rd8+ forces ...Kxd8 (only), abandoning the queen on f7; Qxf7."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Bxf7+",
+          "Rd8+"
+        ],
+        "relevant_pieces": [
+          "White bishop f7",
+          "White rook d8"
+        ],
+        "relevant_squares": [
+          "f7",
+          "d8"
+        ],
+        "evidence": "Bishop and rook are given to win the queen."
+      }
+    ],
+    "other_observed_motifs": [
+      "attraction",
+      "deflection_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1KNri",
+    "Rating": 2018,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "discovered_attack",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxd5",
+          "Bxb4+"
+        ],
+        "relevant_pieces": [
+          "Black bishop f8",
+          "Black queen c5",
+          "White bishop b4"
+        ],
+        "relevant_squares": [
+          "f8",
+          "c5",
+          "b4"
+        ],
+        "evidence": "...Qxd5 leaves c5, uncovering Black’s Bf8 on Bb4."
+      },
+      {
+        "concept_id": "deflection",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Qxd5",
+          "Bxb4+"
+        ],
+        "relevant_pieces": [
+          "White queen e4",
+          "White bishop b4"
+        ],
+        "relevant_squares": [
+          "e4",
+          "b4"
+        ],
+        "evidence": "Qxd5 draws Qe4 off the fourth rank, where it guarded Bb4."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxd5"
+        ],
+        "relevant_pieces": [
+          "Black queen d5"
+        ],
+        "relevant_squares": [
+          "d5"
+        ],
+        "evidence": "The queen is given for a knight and regained because ...Bxb4+ is check (...Rxd5 follows)."
+      },
+      {
+        "concept_id": "removal_of_defender",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxd5",
+          "Bxb4+"
+        ],
+        "relevant_pieces": [
+          "Black queen d5",
+          "White knight d5",
+          "White bishop b4"
+        ],
+        "relevant_squares": [
+          "d5",
+          "b4"
+        ],
+        "evidence": "...Qxd5 takes one guard of b4 and lures away the other."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "0fdMx",
+    "Rating": 2021,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "double_check",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Ne8+"
+        ],
+        "relevant_pieces": [
+          "White knight e8",
+          "White queen c3",
+          "Black king g7"
+        ],
+        "relevant_squares": [
+          "e8",
+          "c3",
+          "g7"
+        ],
+        "evidence": "Ne8+ checks with the knight and uncovers Qc3; Qg7+ follows."
+      }
+    ],
+    "other_observed_motifs": [
+      "discovered_attack"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "2MKJQ",
+    "Rating": 2032,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "removal_of_defender",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Rxd7",
+          "Rxc6"
+        ],
+        "relevant_pieces": [
+          "White rook d7",
+          "Black bishop d7",
+          "Black knight c6"
+        ],
+        "relevant_squares": [
+          "d7",
+          "c6"
+        ],
+        "evidence": "Rxd7 removes the bishop guarding Black’s Nc6; after ...Nxd7, Rxc6."
+      }
+    ],
+    "other_observed_motifs": [
+      "exchange_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1k37I",
+    "Rating": 2035,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "attraction",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Bxh2+"
+        ],
+        "relevant_pieces": [
+          "Black bishop h2",
+          "White king h2"
+        ],
+        "relevant_squares": [
+          "h2"
+        ],
+        "evidence": "...Bxh2+ Kxh2 brings the king to the queen's checking path (...Kh1 was legal)."
+      },
+      {
+        "concept_id": "sacrifice",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bxh2+",
+          "Qh4+",
+          "fxg2"
+        ],
+        "relevant_pieces": [
+          "Black bishop h2",
+          "Black pawn g2"
+        ],
+        "relevant_squares": [
+          "h2",
+          "g2"
+        ],
+        "evidence": "A bishop is given, then ...Qh4+ and ...fxg2 give a winning attack."
+      }
+    ],
+    "other_observed_motifs": [
+      "passed_pawn"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1X2lb",
+    "Rating": 2078,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "skewer",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Bh3+",
+          "Bxf1"
+        ],
+        "relevant_pieces": [
+          "Black bishop h3",
+          "White king g2",
+          "White rook f1"
+        ],
+        "relevant_squares": [
+          "h3",
+          "g2",
+          "f1"
+        ],
+        "evidence": "...Bh3+ checks Kg2 with Rf1 behind; ...Bxf1."
+      },
+      {
+        "concept_id": "attraction",
+        "status": "CONFIRMED",
+        "is_primary_motif": false,
+        "solution_moves_san": [
+          "Qxg2+"
+        ],
+        "relevant_pieces": [
+          "Black queen g2",
+          "White king g2"
+        ],
+        "relevant_squares": [
+          "g2"
+        ],
+        "evidence": "...Qxg2+ forces Kxg2 onto the skewer square."
+      }
+    ],
+    "other_observed_motifs": [
+      "queen_sacrifice"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "1ctAZ",
+    "Rating": 2140,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "pin",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "fxg5",
+          "Rf7"
+        ],
+        "relevant_pieces": [
+          "White queen c3",
+          "Black rook f6",
+          "Black king h8"
+        ],
+        "relevant_squares": [
+          "c3",
+          "f6",
+          "h8"
+        ],
+        "evidence": "Black’s Rf6 is pinned by Qc3 to Black’s Kh8; fxg5 and Rf7 hit it."
+      }
+    ],
+    "other_observed_motifs": [
+      "absolute_pin"
+    ],
+    "overall_confidence": "high"
+  },
+  {
+    "PuzzleId": "102c3",
+    "Rating": 2156,
+    "valid_solution": true,
+    "concept_validations": [
+      {
+        "concept_id": "fork",
+        "status": "CONFIRMED",
+        "is_primary_motif": true,
+        "solution_moves_san": [
+          "Nf6+",
+          "Nxd7"
+        ],
+        "relevant_pieces": [
+          "White knight f6",
+          "Black king h7",
+          "Black queen d7"
+        ],
+        "relevant_squares": [
+          "f6",
+          "h7",
+          "d7"
+        ],
+        "evidence": "Nf6+ forks Black’s Kh7 and Black’s Qd7; Nxd7 wins the queen."
+      }
+    ],
+    "other_observed_motifs": [],
+    "overall_confidence": "high"
+  }
+]

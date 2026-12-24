@@ -1,0 +1,284 @@
+{
+  "mappings": [
+    {
+      "lichess_theme": "fork",
+      "concept_id": "fork",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Lichess fork puzzles and the fork concept both require one piece attacking multiple targets."
+    },
+    {
+      "lichess_theme": "pin",
+      "concept_id": "pin",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both use an occupied line and a piece unable to move without exposing a more valuable target."
+    },
+    {
+      "lichess_theme": "skewer",
+      "concept_id": "skewer",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe a line attack in which a front valuable target exposes a rear target."
+    },
+    {
+      "lichess_theme": "discoveredAttack",
+      "concept_id": "discovered_attack",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both require a move to reveal an attack by a friendly line piece."
+    },
+    {
+      "lichess_theme": "doubleCheck",
+      "concept_id": "double_check",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both require two friendly pieces to give check simultaneously."
+    },
+    {
+      "lichess_theme": "deflection",
+      "concept_id": "deflection",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe moving a defender away from a defensive duty."
+    },
+    {
+      "lichess_theme": "attraction",
+      "concept_id": "attraction",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe inducing a piece or king to a tactically unfavorable square."
+    },
+    {
+      "lichess_theme": "capturingDefender",
+      "concept_id": "removal_of_defender",
+      "classification": "partial",
+      "confidence": "medium",
+      "rationale": "This may involve removing a critical defender, but it does not prove diversion or deflection."
+    },
+    {
+      "lichess_theme": "hangingPiece",
+      "concept_id": "hanging_piece",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both cover a piece vulnerable to capture because it is undefended or insufficiently defended."
+    },
+    {
+      "lichess_theme": "trappedPiece",
+      "concept_id": "trapped_piece",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe a piece with limited or unsafe escapes."
+    },
+    {
+      "lichess_theme": "interference",
+      "concept_id": "interference",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both involve a piece interrupting a line or defensive relationship."
+    },
+    {
+      "lichess_theme": "clearance",
+      "concept_id": "clearance",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe vacating a square or line for a tactical follow-up."
+    },
+    {
+      "lichess_theme": "intermezzo",
+      "concept_id": "intermezzo",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "The Lichess description is the same inserted-forcing-move concept."
+    },
+    {
+      "lichess_theme": "xRayAttack",
+      "concept_id": "x_ray_attack",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe an attack or defense through an enemy or intermediate piece."
+    },
+    {
+      "lichess_theme": "sacrifice",
+      "concept_id": "sacrifice",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both require giving material for later compensation."
+    },
+    {
+      "lichess_theme": "promotion",
+      "concept_id": "promotion_tactics",
+      "classification": "partial",
+      "confidence": "medium",
+      "rationale": "Promotion can be tactical or straightforward; the theme alone does not prove underpromotion."
+    },
+    {
+      "lichess_theme": "underPromotion",
+      "concept_id": "underpromotion",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe promotion to a minor piece or rook rather than queen for a tactical reason."
+    },
+    {
+      "lichess_theme": "enPassant",
+      "concept_id": "en_passant_tactics",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both concern a tactical use of the en passant rule."
+    },
+    {
+      "lichess_theme": "castling",
+      "concept_id": "castling_tactics",
+      "classification": "partial",
+      "confidence": "medium",
+      "rationale": "Castling is often positional or defensive; this mapping is appropriate only when it creates a concrete tactic."
+    },
+    {
+      "lichess_theme": "backRankMate",
+      "concept_id": "back_rank_mate",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe a king trapped behind own pawns on the back rank."
+    },
+    {
+      "lichess_theme": "smotheredMate",
+      "concept_id": "smothered_mate",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe knight mate against a king surrounded by own pieces."
+    },
+    {
+      "lichess_theme": "anastasiaMate",
+      "concept_id": "anastasia_mate",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe the rook or queen and knight edge-escape mating geometry."
+    },
+    {
+      "lichess_theme": "arabianMate",
+      "concept_id": "arabian_mate",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe rook-and-knight corner mating cooperation."
+    },
+    {
+      "lichess_theme": "bodenMate",
+      "concept_id": "boden_mate",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe mate delivered by criss-crossing bishops."
+    },
+    {
+      "lichess_theme": "dovetailMate",
+      "concept_id": "dovetail_mate",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both use the named dovetail-corner mating pattern."
+    },
+    {
+      "lichess_theme": "epauletteMate",
+      "concept_id": "epaulette_mate",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe a king's side escape squares blocked by adjacent own rooks."
+    },
+    {
+      "lichess_theme": "hookMate",
+      "concept_id": "hook_mate",
+      "classification": "exact",
+      "confidence": "medium",
+      "rationale": "The names match, though exact positions still vary."
+    },
+    {
+      "lichess_theme": "swallowstailMate",
+      "concept_id": "swallows_tail_mate",
+      "classification": "exact",
+      "confidence": "medium",
+      "rationale": "Both use the named swallow-tail corner mate."
+    },
+    {
+      "lichess_theme": "zugzwang",
+      "concept_id": "zugzwang",
+      "classification": "exact",
+      "confidence": "high",
+      "rationale": "Both describe a position where every defensive move worsens the result."
+    },
+    {
+      "lichess_theme": "mateIn1",
+      "concept_id": "",
+      "classification": "unsuitable",
+      "confidence": "high",
+      "rationale": "Mate length is metadata and does not identify a ChessMentor tactical motif."
+    },
+    {
+      "lichess_theme": "mateIn2",
+      "concept_id": "",
+      "classification": "unsuitable",
+      "confidence": "high",
+      "rationale": "Mate length is metadata and does not identify a ChessMentor tactical motif."
+    },
+    {
+      "lichess_theme": "mateIn3",
+      "concept_id": "",
+      "classification": "unsuitable",
+      "confidence": "high",
+      "rationale": "Mate length is metadata and does not identify a ChessMentor tactical motif."
+    },
+    {
+      "lichess_theme": "mateIn4",
+      "concept_id": "",
+      "classification": "unsuitable",
+      "confidence": "high",
+      "rationale": "Mate length is metadata and does not identify a ChessMentor tactical motif."
+    },
+    {
+      "lichess_theme": "mateIn5",
+      "concept_id": "",
+      "classification": "unsuitable",
+      "confidence": "high",
+      "rationale": "Mate length is metadata and does not identify a ChessMentor tactical motif."
+    },
+    {
+      "lichess_theme": "advantage",
+      "concept_id": "",
+      "classification": "unsuitable",
+      "confidence": "high",
+      "rationale": "Evaluation category, not a tactical motif."
+    },
+    {
+      "lichess_theme": "crushing",
+      "concept_id": "",
+      "classification": "unsuitable",
+      "confidence": "high",
+      "rationale": "Evaluation category, not a tactical motif."
+    },
+    {
+      "lichess_theme": "equality",
+      "concept_id": "",
+      "classification": "unsuitable",
+      "confidence": "high",
+      "rationale": "Evaluation category, not a tactical motif."
+    },
+    {
+      "lichess_theme": "opening",
+      "concept_id": "",
+      "classification": "unsuitable",
+      "confidence": "high",
+      "rationale": "Game phase, not a tactical motif."
+    },
+    {
+      "lichess_theme": "middlegame",
+      "concept_id": "",
+      "classification": "unsuitable",
+      "confidence": "high",
+      "rationale": "Game phase, not a tactical motif."
+    },
+    {
+      "lichess_theme": "endgame",
+      "concept_id": "",
+      "classification": "unsuitable",
+      "confidence": "high",
+      "rationale": "Game phase, not a tactical motif."
+    }
+  ]
+}
