@@ -596,6 +596,7 @@ def _analyse_branch(
     resolved = False
     resolution_reason = ""
     terminal_result = None
+    material_state_at_resolution = None
 
     quiet_remaining = None
     attacker_capture_gain = 0.0
@@ -664,24 +665,30 @@ def _analyse_branch(
             resolution_reason = "Continuation ended in checkmate."
             break
 
-        if branch_board.is_stalemate():
+        if branch_board.is_game_over(claim_draw=False):
+            outcome = branch_board.outcome(claim_draw=False)
             terminal_result = "DRAW"
             resolved = True
-            resolution_reason = "Continuation ended in stalemate."
+            termination = outcome.termination.name.lower().replace("_", " ")
+            resolution_reason = (
+                f"Continuation ended in {termination}."
+            )
             break
 
-        if branch_board.is_insufficient_material():
-            terminal_result = "DRAW"
-            resolved = True
-            resolution_reason = "Continuation ended in insufficient material."
-            break
+        if resolved:
+            continue
 
         # If all attacking participants have been captured,
         # the tactical interaction is resolved.
         if _attackers_lost(participants):
             resolved = True
             resolution_reason = "All tracked attacking pieces were captured."
-            break
+            material_state_at_resolution = (
+                branch_board.copy(),
+                copy.deepcopy(participants),
+                attacker_capture_gain,
+            )
+            continue
 
         pressure_active = _attacked_participants_remain(
             branch_board,
@@ -705,7 +712,11 @@ def _analyse_branch(
                         "Tactical pressure disappeared and both sides "
                         "had an opportunity to respond."
                     )
-                    break
+                    material_state_at_resolution = (
+                        branch_board.copy(),
+                        copy.deepcopy(participants),
+                        attacker_capture_gain,
+                    )
 
     if not resolved and not resolution_reason:
         resolution_reason = (
@@ -713,13 +724,23 @@ def _analyse_branch(
             "interaction was resolved."
         )
 
+    material_board = branch_board
+    material_participants = participants
+    material_attacker_capture_gain = attacker_capture_gain
+    if terminal_result is None and material_state_at_resolution is not None:
+        (
+            material_board,
+            material_participants,
+            material_attacker_capture_gain,
+        ) = material_state_at_resolution
+
     material = _calculate_branch_material(
         original_board,
-        branch_board,
-        participants,
+        material_board,
+        material_participants,
         attacking_side,
         initial_capture_gain=initial_capture_gain,
-        attacker_capture_gain=attacker_capture_gain,
+        attacker_capture_gain=material_attacker_capture_gain,
     )
 
     return DefensiveBranch(
@@ -733,8 +754,8 @@ def _analyse_branch(
         global_material_delta=material["global"],
         participant_material_delta=material["participants"],
         conservative_net_gain=material["conservative"],
-        captured_targets=_capture_report(participants, "target"),
-        lost_attackers=_capture_report(participants, "attacker"),
+        captured_targets=_capture_report(material_participants, "target"),
+        lost_attackers=_capture_report(material_participants, "attacker"),
         terminal_result=terminal_result,
     )
 
@@ -842,7 +863,7 @@ def evaluate_tactical_outcome(
     # Immediate checkmate requires no material calculation.
     if position_after_move.is_checkmate():
         return TacticalOutcome(
-            status="CHECKMATE",
+            status="PROFITABLE",
             is_profitable=True,
             is_acceptable=True,
             reason="The tactical move delivers immediate checkmate.",
@@ -1022,14 +1043,38 @@ def evaluate_tactical_outcome(
             reason="A competitive defensive line delivers checkmate against the attacking side.",
         )
 
+    if all(
+        branch.terminal_result == "CHECKMATE_WIN"
+        for branch in competitive
+    ):
+        return TacticalOutcome(
+            status="PROFITABLE",
+            is_profitable=True,
+            is_acceptable=True,
+            engine_score_cp=best_defense.engine_score_cp,
+            best_defense_uci=best_defense.defense_uci,
+            best_defense_san=best_defense.defense_san,
+            branches_examined=len(branches),
+            competitive_branches=len(competitive),
+            branches=branches,
+            reason="Every competitive defensive line ends in checkmate for the attacking side.",
+        )
+
     # -----------------------------------------------------
     # 6. Calculate conservative worst-case material gain.
     # -----------------------------------------------------
 
+    def outcome_gain(branch):
+        if branch.terminal_result == "CHECKMATE_WIN":
+            return float("inf")
+        if branch.terminal_result == "DRAW":
+            return 0.0
+        return branch.conservative_net_gain
+
     gains = [
-        branch.conservative_net_gain
+        gain
         for branch in competitive
-        if branch.conservative_net_gain is not None
+        if (gain := outcome_gain(branch)) is not None
     ]
 
     if not gains:
@@ -1049,13 +1094,21 @@ def evaluate_tactical_outcome(
     worst_branch = min(
         competitive,
         key=lambda branch: (
-            branch.conservative_net_gain
-            if branch.conservative_net_gain is not None
+            outcome_gain(branch)
+            if outcome_gain(branch) is not None
             else float("-inf")
         ),
     )
 
-    if net_gain < min_gain_threshold:
+    if net_gain == 0 and any(
+        branch.terminal_result == "DRAW"
+        for branch in competitive
+    ):
+        status = "DRAW"
+        acceptable = True
+        profitable = False
+
+    elif net_gain < min_gain_threshold:
         status = "UNPROFITABLE"
         acceptable = False
         profitable = False
