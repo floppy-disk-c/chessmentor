@@ -6,6 +6,7 @@ from core.chess_com import (
     get_archives,
     parse_game,
 )
+from database import db
 
 
 def _api_game(game_id, end_time, time_class="rapid"):
@@ -199,13 +200,18 @@ def test_summary_recognizes_draw_termination_for_either_player():
 
 
 def test_api_response_cache_is_account_scoped_and_returns_independent_values(
+    tmp_path,
     monkeypatch,
 ):
-    monkeypatch.setattr("core.chess_com._api_cache", {})
+    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(db, "DATABASE_PATH", tmp_path / "cache.sqlite")
+    db.init_database()
     response = type(
         "Response",
         (),
         {
+            "status_code": 200,
+            "headers": {"Cache-Control": "public, max-age=60"},
             "raise_for_status": lambda self: None,
             "json": lambda self: {"archives": ["alice-archive"]},
         },

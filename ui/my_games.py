@@ -1,19 +1,20 @@
 import streamlit as st
 
-from core.chess_com import get_active_username, get_current_rapid_rating
+from core.chess_com import get_active_username
+from core.chess_com_sync import request_account_sync
 from core.game_import import (
     import_status_message,
     load_more_games,
-    sync_recent_games,
 )
 from database.db import (
+    get_chess_com_rapid_rating,
     get_game_count,
     get_game_sync_state,
     get_import_progress,
-    get_latest_review_rating,
     get_recent_games,
     get_reviewed_game_ids,
 )
+from ui.chess_com_sync_status import show_chess_com_sync_status
 
 
 PAGE_SIZE = 10
@@ -109,18 +110,10 @@ def _game_row(game):
 
 
 def _profile_panel(games, username):
-    rating = (
-        st.session_state.get("analysis_rating")
-        if st.session_state.get(
-            "analysis_rating_username",
-            "",
-        ).casefold() == username.casefold()
-        else None
-    )
+    saved_rating = get_chess_com_rapid_rating(username)
     reviewed_ids = get_reviewed_game_ids(username)
     games_count = get_game_count(username=username)
-    if rating is None:
-        rating = get_latest_review_rating(username)
+    rating = saved_rating["rating"] if saved_rating else None
 
     st.markdown("#### Your profile")
     st.markdown(f"**{username or 'Chess.com player'}**")
@@ -130,9 +123,9 @@ def _profile_panel(games, username):
     st.caption("CURRENT RAPID")
     st.markdown(f"### {rating if rating is not None else '—'}")
     st.caption(
-        "Synced during your latest game review."
-        if rating is not None
-        else "Analyze a game to sync your rating."
+        f"Last successful sync · {saved_rating['last_successful_sync_at']} UTC"
+        if saved_rating
+        else "Your Chess.com Rapid rating will appear after synchronization."
     )
 
     if username and st.button(
@@ -141,13 +134,11 @@ def _profile_panel(games, username):
         use_container_width=True,
     ):
         try:
-            with st.spinner("Syncing your Chess.com rating..."):
-                st.session_state["analysis_rating"] = (
-                    get_current_rapid_rating(username)
-                )
-                st.session_state["analysis_rating_username"] = (
-                    username.casefold()
-                )
+            request_account_sync(
+                username,
+                sync_types=("rapid",),
+                force=True,
+            )
             st.rerun()
         except Exception as error:
             st.error(f"Could not sync Rapid rating: {error}")
@@ -242,17 +233,17 @@ def show_my_games():
         st.info("Set your Chess.com account in Settings to view your games.")
         return
 
+    show_chess_com_sync_status(username)
     progress = get_import_progress(username)
     refresh_column, sync_column = st.columns([1, 2.5], vertical_alignment="center")
     with refresh_column:
         if st.button("↻ Refresh games", key="refresh_recent_games", type="primary"):
             try:
-                with st.spinner("Checking your latest Chess.com games..."):
-                    result = sync_recent_games(username)
-                st.session_state["game_import_notice"] = {
-                    "username": username.casefold(),
-                    "message": import_status_message(result),
-                }
+                request_account_sync(
+                    username,
+                    sync_types=("games",),
+                    force=True,
+                )
                 st.rerun()
             except Exception as error:
                 st.error(f"Could not refresh games. Your saved library is unchanged: {error}")

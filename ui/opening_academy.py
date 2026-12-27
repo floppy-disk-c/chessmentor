@@ -574,6 +574,7 @@ def _practice_snapshot(state):
         "path": list(state["path"]),
         "opponent_choices": state.get("opponent_choices"),
         "opponent_response": state.get("opponent_response"),
+        "opponent_responses": list(state.get("opponent_responses", [])),
         "complete": state.get("complete", False),
         "history_index": state.get("history_index", 0),
     }
@@ -607,28 +608,37 @@ def _save_repertoire_practice(username, study, chapter, state):
             "undo_snapshot": state.get("undo_snapshot"),
             "opponent_choices": state.get("opponent_choices"),
             "opponent_response": state.get("opponent_response"),
+            "opponent_responses": state.get("opponent_responses", []),
             "complete": state.get("complete", False),
         },
         status="completed" if state.get("complete") else "active",
     )
 
 
-def _advance_practice_opponent(chapter, state):
+def _advance_practice_opponent(
+    chapter,
+    state,
+    *,
+    prior_moves=(),
+    animation_sequence=(),
+):
     board = chess.Board(state["fen"])
     user_color = chess.WHITE if state["side"] == "white" else chess.BLACK
     choices = get_documented_move_options(chapter["pgn"], state["path"])
+    responses = list(prior_moves)
+    animated = list(animation_sequence)
     if board.turn == user_color:
+        state["opponent_responses"] = responses
+        state["animation_sequence"] = animated
         state["complete"] = not choices
         return
     state["opponent_choices"] = None
-    if choices:
-        state["opponent_response"] = choices[0]
-        state["opponent_choices"] = {
-            "path": list(state["path"]),
-            "fen": state["fen"],
-            "options": choices,
-            "selected_index": 0,
-        } if len(choices) > 1 else None
+    state["opponent_choices"] = {
+        "path": list(state["path"]),
+        "fen": state["fen"],
+        "options": choices,
+        "selected_index": 0,
+    } if len(choices) > 1 else None
     result = advance_opponent_mainline(
         chapter["pgn"], state["path"], state["fen"], state["side"]
     )
@@ -638,9 +648,14 @@ def _advance_practice_opponent(chapter, state):
         state["path"] = path
         state["fen"] = position_for_path(chapter["pgn"], path).fen()
         state["opponent_response"] = move
+        responses.append(move)
+        state["opponent_responses"] = list(responses)
+        animated.append({"uci": move["uci"], "fen": state["fen"]})
         _append_practice_history(state)
     if not result["moves"]:
         state["opponent_response"] = None
+    state["opponent_responses"] = responses
+    state["animation_sequence"] = animated
     state["complete"] = (
         chess.Board(state["fen"]).turn != user_color
         or not get_documented_move_options(chapter["pgn"], state["path"])
@@ -662,6 +677,9 @@ def _start_repertoire_practice(chapter, side, mode):
         "feedback": None,
         "out_of_repertoire": False,
         "opponent_choices": None,
+        "opponent_response": None,
+        "opponent_responses": [],
+        "animation_sequence": [],
         "complete": False,
     }
     _append_practice_history(state)
@@ -686,6 +704,8 @@ def _restore_practice_session(saved):
         "undo_snapshot": saved["state"].get("undo_snapshot"),
         "opponent_choices": saved["state"].get("opponent_choices"),
         "opponent_response": saved["state"].get("opponent_response"),
+        "opponent_responses": saved["state"].get("opponent_responses", []),
+        "animation_sequence": [],
         "complete": saved["state"].get("complete", False),
     }
 
@@ -717,6 +737,9 @@ def _process_repertoire_move(chapter, state, uci):
     if result["status"] == "not_covered":
         state["fen"] = result["fen"]
         state["out_of_repertoire"] = True
+        state["animation_sequence"] = [
+            {"uci": result["move"], "fen": result["fen"]},
+        ]
         state["feedback"] = {
             "status": "not_covered",
             "move": result["move"],
@@ -726,15 +749,24 @@ def _process_repertoire_move(chapter, state, uci):
 
     state["path"] = result["path"]
     state["fen"] = result["fen"]
+    state["animation_sequence"] = [
+        {"uci": result["move"]["uci"], "fen": result["fen"]},
+    ]
     state["out_of_repertoire"] = False
     state["feedback"] = {
         "status": "matched",
         "move": result["move"],
     }
     state["opponent_response"] = None
+    state["opponent_choices"] = None
+    state["opponent_responses"] = []
     state["complete"] = False
     _append_practice_history(state)
-    _advance_practice_opponent(chapter, state)
+    _advance_practice_opponent(
+        chapter,
+        state,
+        animation_sequence=state["animation_sequence"],
+    )
 
 
 def _choose_opponent_branch(chapter, state, selected_index):
@@ -751,7 +783,12 @@ def _choose_opponent_branch(chapter, state, selected_index):
     state["path"] = [*response["path"], selected["branch_index"]]
     state["fen"] = board.fen()
     response["selected_index"] = selected_index
-    _advance_practice_opponent(chapter, state)
+    _advance_practice_opponent(
+        chapter,
+        state,
+        prior_moves=(selected,),
+        animation_sequence=({"uci": selected["uci"], "fen": state["fen"]},),
+    )
     history = state.get("history", [])
     index = state.get("history_index", len(history) - 1)
     if history and index == len(history) - 1:
@@ -760,10 +797,136 @@ def _choose_opponent_branch(chapter, state, selected_index):
         _append_practice_history(state)
 
 
+def _practice_move_list(chapter, path):
+    board = position_for_path(chapter["pgn"], [])
+    moves = []
+    for index, branch_index in enumerate(path):
+        options = get_documented_move_options(chapter["pgn"], path[:index])
+        selected = options[branch_index]
+        prefix = (
+            f"{board.fullmove_number}."
+            if board.turn == chess.WHITE
+            else f"{board.fullmove_number}..." if index == 0 else ""
+        )
+        moves.append(f"{prefix} {selected['san']}".strip())
+        board.push_uci(selected["uci"])
+    return " ".join(moves) or "Starting position"
+
+
 def _show_practice_explanation(mode, feedback_status):
     return mode == "guided" or feedback_status in {
         "matched", "not_covered", "illegal_move"
     }
+
+
+def _opening_workspace_layout():
+    st.markdown(
+        """
+        <style>
+        @media (min-width: 901px) {
+          body:has(.cm-opening-workspace-marker) [data-testid="stMain"] {
+            height: calc(100vh - 2.8rem);
+            overflow: hidden;
+          }
+          body:has(.cm-opening-workspace-marker) [data-testid="stMainBlockContainer"] {
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+            padding-top: .35rem;
+            padding-bottom: .35rem;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] > div[data-testid="stVerticalBlock"] {
+            height: 100%;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            gap: .35rem;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] > div[data-testid="stVerticalBlock"]
+            > [data-testid="stLayoutWrapper"]:has(> .stHorizontalBlock > .stColumn:nth-child(3)) {
+            flex: 1 1 0%;
+            min-height: 0;
+            overflow: hidden;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:has(> .stColumn:nth-child(3)) {
+            flex: 1 1 0;
+            height: 100%;
+            min-height: 0;
+            align-items: stretch;
+            overflow: hidden;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] .stColumn {
+            height: 100%;
+            max-height: 100%;
+            min-height: 0;
+            overflow: hidden;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] .stColumn > [data-testid="stVerticalBlock"] {
+            height: 100%;
+            max-height: 100%;
+            min-height: 0;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlockBorderWrapper"] {
+            height: 100%;
+            min-height: 0;
+            max-height: 100%;
+            overflow-y: auto;
+            scrollbar-width: none;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] h1 {
+            font-size: 1.65rem;
+            margin: .1rem 0;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] .cm-eyebrow {
+            display: none;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] [data-testid="stCaptionContainer"] {
+            margin: 0;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlockBorderWrapper"]::-webkit-scrollbar {
+            display: none;
+          }
+          body:has(.cm-opening-workspace-marker) .cm-move-strip {
+            max-height: 86px;
+            overflow-y: auto;
+            scrollbar-width: none;
+          }
+          body:has(.cm-opening-workspace-marker) iframe {
+            max-width: 100%;
+            border: 0;
+          }
+        }
+        @media (max-width: 900px) {
+          body:has(.cm-opening-workspace-marker) [data-testid="stMain"] {
+            overflow-y: auto;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]:has(> .stColumn:nth-child(3)) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            overflow: visible;
+          }
+          body:has(.cm-opening-workspace-marker)
+            [data-testid="stMainBlockContainer"] .stColumn {
+            width: 100%;
+            min-width: 0;
+          }
+        }
+        </style>
+        <span class="cm-opening-workspace-marker" aria-hidden="true"></span>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def _repertoire_practice_view(username, study, chapter, chapters):
@@ -776,6 +939,16 @@ def _repertoire_practice_view(username, study, chapter, chapters):
         username, study["study_id"], chapter["chapter_id"]
     )
     starter = get_starter_content(study["study_id"])
+    if (
+        state
+        and not state.get("out_of_repertoire")
+        and state.get("history_index", 0) >= len(state.get("history", [])) - 1
+        and not state.get("complete")
+    ):
+        user_color = chess.WHITE if state["side"] == "white" else chess.BLACK
+        if chess.Board(state["fen"]).turn != user_color:
+            _advance_practice_opponent(chapter, state)
+            _save_repertoire_practice(username, study, chapter, state)
 
     left, centre, right = st.columns([.72, 2.4, .9], gap="medium")
     with left:
@@ -921,6 +1094,8 @@ def _repertoire_practice_view(username, study, chapter, chapters):
                 arrows=arrows,
                 highlighted_squares=highlighted,
                 allow_moves=can_play,
+                animate_moves=True,
+                animation_sequence=state.pop("animation_sequence", []),
             )
             board_event = _consume_board_event(event, component_key, board)
             if board_event:
@@ -938,6 +1113,12 @@ def _repertoire_practice_view(username, study, chapter, chapters):
                     state["feedback"] = {"status": board_event["status"]}
                     _save_repertoire_practice(username, study, chapter, state)
                     st.rerun()
+            st.markdown(
+                '<div class="cm-move-strip">'
+                + escape(_practice_move_list(chapter, state["path"]))
+                + "</div>",
+                unsafe_allow_html=True,
+            )
             previous, following, reset, undo = st.columns(4)
             if previous.button(
                 "← Previous",
@@ -949,6 +1130,10 @@ def _repertoire_practice_view(username, study, chapter, chapters):
                 state["fen"], state["path"] = saved_position["fen"], saved_position["path"]
                 state["opponent_choices"] = saved_position.get("opponent_choices")
                 state["opponent_response"] = saved_position.get("opponent_response")
+                state["opponent_responses"] = saved_position.get(
+                    "opponent_responses", []
+                )
+                state["animation_sequence"] = []
                 state["complete"] = saved_position.get("complete", False)
                 _save_repertoire_practice(username, study, chapter, state)
                 st.rerun()
@@ -962,6 +1147,10 @@ def _repertoire_practice_view(username, study, chapter, chapters):
                 state["fen"], state["path"] = saved_position["fen"], saved_position["path"]
                 state["opponent_choices"] = saved_position.get("opponent_choices")
                 state["opponent_response"] = saved_position.get("opponent_response")
+                state["opponent_responses"] = saved_position.get(
+                    "opponent_responses", []
+                )
+                state["animation_sequence"] = []
                 state["complete"] = saved_position.get("complete", False)
                 _save_repertoire_practice(username, study, chapter, state)
                 st.rerun()
@@ -982,6 +1171,10 @@ def _repertoire_practice_view(username, study, chapter, chapters):
                     state["fen"], state["path"] = snapshot["fen"], snapshot["path"]
                     state["opponent_choices"] = snapshot.get("opponent_choices")
                     state["opponent_response"] = snapshot.get("opponent_response")
+                    state["opponent_responses"] = snapshot.get(
+                        "opponent_responses", []
+                    )
+                    state["animation_sequence"] = []
                     state["history_index"] = snapshot.get(
                         "history_index", state.get("history_index", 0)
                     )
@@ -1036,12 +1229,17 @@ def _repertoire_practice_view(username, study, chapter, chapters):
             if move and move.get("comment"):
                 st.markdown("#### Study annotation")
                 st.write(move["comment"])
-            opponent_move = state.get("opponent_response")
-            if opponent_move:
+            opponent_moves = state.get("opponent_responses") or (
+                [state["opponent_response"]]
+                if state.get("opponent_response")
+                else []
+            )
+            if opponent_moves:
                 st.markdown("#### Opponent response")
-                st.write(opponent_move["san"])
-                if opponent_move.get("comment"):
-                    st.write(opponent_move["comment"])
+                for opponent_move in opponent_moves:
+                    st.write(opponent_move["san"])
+                    if opponent_move.get("comment"):
+                        st.write(opponent_move["comment"])
             if status == "not_covered" and feedback.get("alternatives"):
                 st.markdown("#### Try a repertoire alternative")
                 for option in feedback["alternatives"]:
@@ -1091,8 +1289,10 @@ def _study_workspace(username, study):
         learning_modes,
         horizontal=True,
         key=f"learning_mode:{study['study_id']}:{chapter['chapter_id']}",
+        label_visibility="collapsed",
     )
     if mode == "Play against my repertoire":
+        _opening_workspace_layout()
         _repertoire_practice_view(username, study, chapter, chapters)
         return
     if mode == "Recall practice":
@@ -1110,6 +1310,7 @@ def _study_workspace(username, study):
             _study_progress(username, study, chapter, lines)
         return
 
+    _opening_workspace_layout()
     left, centre, right = st.columns([.72, 2.4, .9], gap="medium")
     with left:
         with st.container(border=True):
@@ -1222,6 +1423,7 @@ def _study_workspace(username, study):
                 orientation=orientation,
                 arrows=annotation_arrows,
                 highlighted_squares=highlighted_squares,
+                animate_moves=True,
             )
             submitted_move = _consume_board_event(
                 board_event, board_component_key, board

@@ -36,6 +36,21 @@ matched by move ID and sorted by game ply. These generated files are ignored by
 Git. Existing saved reviews are reused; **Re-analyze Game** creates a fresh
 packet and response.
 
+## Chess.com synchronization
+
+The active Chess.com account's current Rapid rating and Recent Games are
+synchronized automatically when first needed, when their saved refresh window
+expires, and periodically while the app remains open. Cached ratings and games
+remain visible during refreshes and if Chess.com is unavailable. Recent game
+refreshes inspect only the latest archive months; **Load More Games** retains
+its separate pagination through older games.
+
+ChessMentor honors PubAPI `Cache-Control`, `ETag`, and `Last-Modified` headers,
+including conditional requests and `304 Not Modified`. `429` responses and
+network failures retain local data and schedule a retry with backoff. Refresh
+windows can be changed with `CHESS_COM_RAPID_REFRESH_SECONDS` (default 21600)
+and `CHESS_COM_GAMES_REFRESH_SECONDS` (default 1800), in seconds.
+
 ## Puzzle Training
 
 Puzzle Training fetches one fresh puzzle at a time from the official Lichess
@@ -93,4 +108,7 @@ into a curriculum: identical move sequences are recognized together while
 every source remains attributed, and conflicting branches are retained
 separately.
 Theory and practice progress, attempts, and configurable long-term mastery
-criteria are stored locally in SQLite.
+criteria are stored locally in SQLite. The study workspace uses a fixed-height
+three-panel desktop layout. In repertoire practice, only the selected side is
+playable; opposing moves advance automatically from the imported PGN, with the
+main line selected by default and documented alternatives available.

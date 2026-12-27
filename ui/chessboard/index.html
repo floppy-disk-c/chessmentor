@@ -7,7 +7,7 @@
     :root { color-scheme: dark; font-family: system-ui, sans-serif; }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 4px; background: transparent; color: #e8ece8; }
-    #wrap { width: min(100%, 680px); margin: 0 auto; }
+    #wrap { width: min(100%, 680px, var(--board-max, 680px)); margin: 0 auto; }
     #board {
       display: grid; grid-template-columns: repeat(8, 1fr);
       width: 100%; aspect-ratio: 1; position: relative; overflow: hidden;
@@ -22,6 +22,12 @@
     .light { background: #d8b98b; }
     .dark { background: #805b3b; }
     .piece { cursor: grab; z-index: 1; filter: drop-shadow(0 1px 1px #0007); }
+    .piece.animation-hidden { visibility: hidden; }
+    .move-overlay {
+      position: absolute; z-index: 4; display: flex; align-items: center;
+      justify-content: center; line-height: 1; pointer-events: none;
+      filter: drop-shadow(0 1px 1px #0007);
+    }
     .piece:active { cursor: grabbing; }
     .white-piece { color: #fffdf5; text-shadow: 0 1px 2px #30271f, 0 0 2px #30271f; }
     .black-piece { color: #24211e; text-shadow: 0 1px 1px #eee8; }
@@ -56,6 +62,9 @@
       color: #eee; border: 0;
     }
     .promotion-piece:hover { background: #527d35; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
@@ -83,6 +92,25 @@
     let eventCounter = 0;
     let dragFrom = null;
     let files = "abcdefgh";
+    let renderedFen = null;
+    let renderVersion = 0;
+    let activeSequenceId = null;
+    let activeTargetFen = null;
+    let animationInProgress = false;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function frameHeight() {
+      try {
+        return window.parent.innerHeight;
+      } catch {
+        return window.innerHeight;
+      }
+    }
+    function updateBoardLimit() {
+      const available = Math.max(260, Math.min(680, frameHeight() - 350));
+      document.documentElement.style.setProperty("--board-max", available + "px");
+      render();
+    }
 
     function squareCoords(square) {
       return {file: files.indexOf(square[0]), rank: Number(square[1])};
@@ -106,6 +134,7 @@
       return result;
     }
     function sendMove(uci) {
+      if (animationInProgress) return;
       eventCounter += 1;
       statusEl.textContent = "Checking move…";
       window.parent.postMessage({
@@ -189,8 +218,108 @@
         arrowSvg.append(line);
       }
     }
-    function render() {
-      const pieces = fenPieces(args.fen || "8/8/8/8/8/8/8/8 w - - 0 1");
+    function squareRect(square) {
+      const element = boardEl.querySelector(`[data-square="${square}"]`);
+      if (!element) return null;
+      const rect = element.getBoundingClientRect();
+      const boardRect = boardEl.getBoundingClientRect();
+      return {
+        left: rect.left - boardRect.left,
+        top: rect.top - boardRect.top,
+        width: rect.width,
+        height: rect.height
+      };
+    }
+    function moveEffect(fen, moveUci) {
+      if (!moveUci || moveUci.length < 4) return null;
+      const [from, to] = [moveUci.slice(0, 2), moveUci.slice(2, 4)];
+      const oldPieces = fenPieces(fen);
+      const fromSquare = boardEl.querySelector(`[data-square="${from}"]`);
+      const movingPiece = fromSquare && fromSquare.querySelector(".piece");
+      if (!movingPiece) return null;
+      const movingClone = movingPiece.cloneNode(true);
+      const fromRect = squareRect(from);
+      const toRect = squareRect(to);
+      if (!fromRect || !toRect) return null;
+      const capturedSquare = oldPieces[to] ? to : (
+        oldPieces[from].toLowerCase() === "p" &&
+        from[0] !== to[0] ? to[0] + (
+          Number(to[1]) +
+          (oldPieces[from] === oldPieces[from].toUpperCase() ? -1 : 1)
+        ) : null
+      );
+      let captured = null;
+      if (capturedSquare) {
+        const capturedElement = boardEl.querySelector(
+          `[data-square="${capturedSquare}"] .piece`
+        );
+        if (capturedElement) {
+          captured = {
+            glyph: capturedElement.cloneNode(true),
+            rect: squareRect(capturedSquare)
+          };
+        }
+      }
+      const promotion = moveUci.length > 4 ? moveUci[4] : null;
+      const rookMove = Math.abs(files.indexOf(from[0]) - files.indexOf(to[0])) === 2
+        && oldPieces[from].toLowerCase() === "k"
+        ? {
+            from: (to[0] === "g" ? "h" : "a") + from[1],
+            to: (to[0] === "g" ? "f" : "d") + from[1]
+          }
+        : null;
+      const rookElement = rookMove && boardEl.querySelector(
+        `[data-square="${rookMove.from}"] .piece`
+      );
+      return {
+        from, to, movingClone, fromRect, toRect, captured, promotion,
+        rook: rookElement ? {
+          glyph: rookElement.cloneNode(true),
+          fromRect: squareRect(rookMove.from),
+          toRect: squareRect(rookMove.to),
+          destination: rookMove.to
+        } : null
+      };
+    }
+    function animateOverlay(glyph, fromRect, toRect) {
+      const overlay = glyph;
+      const fontSize = getComputedStyle(glyph).fontSize;
+      overlay.classList.add("move-overlay");
+      overlay.style.fontSize = fontSize;
+      overlay.style.left = fromRect.left + "px";
+      overlay.style.top = fromRect.top + "px";
+      overlay.style.width = fromRect.width + "px";
+      overlay.style.height = fromRect.height + "px";
+      boardEl.append(overlay);
+      const animation = overlay.animate([
+        {transform: "translate(0, 0)"},
+        {transform: `translate(${toRect.left - fromRect.left}px, ${toRect.top - fromRect.top}px)`}
+      ], {duration: 175, easing: "ease-out", fill: "forwards"});
+      return {overlay, animation};
+    }
+    function animateCapturedPiece(captured) {
+      if (!captured || !captured.rect) return null;
+      const overlay = captured.glyph;
+      overlay.classList.add("move-overlay");
+      overlay.style.fontSize = getComputedStyle(captured.glyph).fontSize;
+      overlay.style.left = captured.rect.left + "px";
+      overlay.style.top = captured.rect.top + "px";
+      overlay.style.width = captured.rect.width + "px";
+      overlay.style.height = captured.rect.height + "px";
+      boardEl.append(overlay);
+      const animation = overlay.animate([
+        {opacity: 1, transform: "scale(1)"},
+        {opacity: 0, transform: "scale(.45)"}
+      ], {duration: 150, easing: "ease-in"});
+      return {overlay, animation};
+    }
+    function render(transition = null) {
+      const positionFen = args.fen || "8/8/8/8/8/8/8/8 w - - 0 1";
+      const effect = transition && transition.animate
+        ? moveEffect(transition.fromFen, transition.moveUci)
+        : null;
+      boardEl.querySelectorAll(".move-overlay").forEach(element => element.remove());
+      const pieces = fenPieces(positionFen);
       const targets = selected ? movesFrom(selected).map(move => move.slice(2,4)) : [];
       boardEl.querySelectorAll(".square").forEach(square => square.remove());
       const orderedSquares = [];
@@ -217,6 +346,7 @@
           const glyph = document.createElement("span");
           glyph.className = "piece " + (piece === piece.toUpperCase() ? "white-piece" : "black-piece");
           glyph.textContent = symbols[piece];
+          if (effect && square === effect.to) glyph.classList.add("animation-hidden");
           glyph.draggable = true;
           glyph.addEventListener("dragstart", event => {
             dragFrom = square;
@@ -256,6 +386,60 @@
         });
         boardEl.insertBefore(el, arrowSvg);
       }
+      const animations = [];
+      if (effect) {
+        const destinationPiece = boardEl.querySelector(
+          `[data-square="${effect.to}"] .piece`
+        );
+        const moving = animateOverlay(
+          effect.movingClone,
+          effect.fromRect,
+          squareRect(effect.to)
+        );
+        animations.push(moving.animation.finished.catch(() => {}));
+        if (effect.captured) {
+          const captured = animateCapturedPiece(effect.captured);
+          if (captured) animations.push(captured.animation.finished.catch(() => {}));
+        }
+        if (effect.rook && effect.rook.fromRect && effect.rook.toRect) {
+          const rookDestination = boardEl.querySelector(
+            `[data-square="${effect.rook.destination}"] .piece`
+          );
+          if (rookDestination) rookDestination.classList.add("animation-hidden");
+          const rook = animateOverlay(
+            effect.rook.glyph,
+            effect.rook.fromRect,
+            effect.rook.toRect
+          );
+          animations.push(rook.animation.finished.catch(() => {}));
+        }
+        if (effect.promotion && destinationPiece) {
+          animations[0] = animations[0].then(() => {
+            effect.movingClone.textContent = promotionSymbols[effect.promotion];
+            effect.movingClone.classList.toggle(
+              "white-piece", positionFen.split(" ")[1] === "b"
+            );
+            effect.movingClone.classList.toggle(
+              "black-piece", positionFen.split(" ")[1] === "w"
+            );
+            return effect.movingClone.animate([
+              {transform: "scale(.7)"},
+              {transform: "scale(1)"}
+            ], {duration: 90, easing: "ease-out"}).finished.catch(() => {});
+          });
+        }
+        animationInProgress = animations.length > 0;
+        Promise.all(animations).then(() => {
+          if (destinationPiece) destinationPiece.classList.remove("animation-hidden");
+          boardEl.querySelectorAll(".animation-hidden").forEach(
+            element => element.classList.remove("animation-hidden")
+          );
+          boardEl.querySelectorAll(".move-overlay").forEach(element => element.remove());
+          animationInProgress = false;
+        });
+      } else {
+        animationInProgress = false;
+      }
       renderArrows();
       if (selected) {
         statusEl.textContent = "Choose a highlighted destination square.";
@@ -267,19 +451,85 @@
         type: "streamlit:setFrameHeight",
         height: Math.ceil(document.getElementById("wrap").getBoundingClientRect().height + 10)
       }, "*");
+      return Promise.all(animations);
     }
     function onRender(event) {
       if (event.data.type !== "streamlit:render") return;
       const nextArgs = event.data.args || {};
-      const positionChanged = args.fen !== nextArgs.fen;
+      const previousFen = renderedFen;
+      const positionChanged = previousFen !== nextArgs.fen;
+      const sequence = Array.isArray(nextArgs.animation_sequence)
+        ? nextArgs.animation_sequence
+        : [];
+      const sequenceId = sequence.length
+        ? JSON.stringify(sequence.map(move => move.uci))
+        : null;
+      if (animationInProgress && nextArgs.fen === activeTargetFen) return;
       args = nextArgs;
       legalMoves = Array.isArray(args.legal_moves) ? args.legal_moves : [];
-      if (positionChanged) {
-        selected = null;
-        promotionEl.classList.remove("show");
-        statusEl.textContent = "Drag a piece or select it, then choose a highlighted square.";
+      if (!positionChanged) {
+        render();
+        return;
       }
+      selected = null;
+      promotionEl.classList.remove("show");
+      statusEl.textContent = "Drag a piece or select it, then choose a highlighted square.";
+      const shouldAnimate = args.animate_moves && !reducedMotion.matches;
+      if (previousFen && shouldAnimate && sequence.length &&
+          sequenceId !== activeSequenceId) {
+        activeSequenceId = sequenceId;
+        activeTargetFen = nextArgs.fen;
+        const version = ++renderVersion;
+        playSequence(nextArgs, sequence, version).catch(() => {});
+      } else {
+        const version = ++renderVersion;
+        const moveUci = args.last_move_uci;
+        const finalArgs = args;
+        if (previousFen && shouldAnimate && moveUci) {
+          animationInProgress = true;
+          activeTargetFen = finalArgs.fen;
+          args = finalArgs;
+          render({fromFen: previousFen, moveUci, animate: true}).then(() => {
+            if (version === renderVersion) activeTargetFen = null;
+          });
+          renderedFen = finalArgs.fen;
+        } else {
+          render();
+          renderedFen = finalArgs.fen;
+        }
+        activeSequenceId = null;
+        if (!animationInProgress) activeTargetFen = null;
+        if (version === renderVersion) legalMoves = Array.isArray(finalArgs.legal_moves)
+          ? finalArgs.legal_moves
+          : [];
+      }
+    }
+    async function playSequence(finalArgs, sequence, version) {
+      let fromFen = renderedFen;
+      for (const move of sequence) {
+        if (version !== renderVersion) return;
+        args = {
+          ...finalArgs,
+          fen: move.fen,
+          last_move: [move.uci.slice(0, 2), move.uci.slice(2, 4)],
+          last_move_uci: move.uci,
+          legal_moves: []
+        };
+        const animation = render({
+          fromFen, moveUci: move.uci,
+          animate: Boolean(fromFen && args.animate_moves && !reducedMotion.matches)
+        });
+        renderedFen = move.fen;
+        fromFen = move.fen;
+        await animation;
+      }
+      if (version !== renderVersion) return;
+      args = finalArgs;
+      legalMoves = Array.isArray(args.legal_moves) ? args.legal_moves : [];
       render();
+      renderedFen = args.fen;
+      activeSequenceId = null;
+      activeTargetFen = null;
     }
     window.addEventListener("message", onRender);
     window.parent.postMessage({
@@ -287,6 +537,8 @@
       type: "streamlit:componentReady",
       apiVersion: 1
     }, "*");
+    window.addEventListener("resize", updateBoardLimit);
+    updateBoardLimit();
   </script>
 </body>
 </html>

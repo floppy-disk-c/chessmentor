@@ -24,6 +24,8 @@ def interactive_chessboard(
     arrows=(),
     highlighted_squares=(),
     allow_moves=True,
+    animate_moves=False,
+    animation_sequence=(),
 ):
     legal_moves = [move.uci() for move in board.legal_moves] if allow_moves else []
     return _component()(
@@ -35,8 +37,11 @@ def interactive_chessboard(
             if board.move_stack
             else None
         ),
+        last_move_uci=board.peek().uci() if board.move_stack else None,
         arrows=list(arrows),
         highlighted_squares=list(highlighted_squares),
+        animate_moves=bool(animate_moves),
+        animation_sequence=list(animation_sequence),
         key=key,
         default=None,
     )

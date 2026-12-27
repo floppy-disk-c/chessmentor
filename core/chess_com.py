@@ -1,13 +1,13 @@
 from datetime import datetime, timezone
 from copy import deepcopy
+from email.utils import parsedate_to_datetime
 import json
 from pathlib import Path
-import threading
-import time
 
 import requests
 
 from config import DATA_DIR
+from database import db
 
 
 BASE_URL = "https://api.chess.com/pub/player"
@@ -31,39 +31,112 @@ ACCOUNT_SESSION_KEYS = (
     "game_import_notice",
     "review_username",
 )
-_API_CACHE_TTL_SECONDS = 300
-_API_CACHE_MAX_ENTRIES = 128
-_api_cache = {}
-_api_cache_lock = threading.Lock()
+class ChessComRateLimitError(requests.HTTPError):
+    def __init__(self, retry_after_seconds, response=None):
+        self.retry_after_seconds = retry_after_seconds
+        super().__init__("Chess.com PubAPI rate limit exceeded", response=response)
+
+
+def _cache_max_age(cache_control):
+    if not cache_control:
+        return 0
+    for directive in cache_control.split(","):
+        key, separator, value = directive.strip().partition("=")
+        if key.casefold() == "no-cache":
+            return 0
+        if key.casefold() == "max-age" and separator:
+            try:
+                return max(0, int(value.strip('"')))
+            except ValueError:
+                return 0
+    return 0
+
+
+def _cache_is_fresh(cached, now):
+    if cached["max_age"] <= 0 or "no-cache" in (
+        cached.get("cache_control") or ""
+    ).casefold():
+        return False
+    try:
+        fetched_at = datetime.fromisoformat(cached["fetched_at"])
+    except (TypeError, ValueError):
+        return False
+    if fetched_at.tzinfo is None:
+        fetched_at = fetched_at.replace(tzinfo=timezone.utc)
+    return (now - fetched_at).total_seconds() < cached["max_age"]
+
+
+def _retry_after_seconds(value):
+    if not value:
+        return None
+    try:
+        return max(0, int(value))
+    except ValueError:
+        try:
+            retry_at = parsedate_to_datetime(value)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        if retry_at.tzinfo is None:
+            retry_at = retry_at.replace(tzinfo=timezone.utc)
+        return max(0, int((retry_at - datetime.now(timezone.utc)).total_seconds()))
 
 
 def _get_json(url, *, use_cache=True):
-    now = time.monotonic()
-    if use_cache:
-        with _api_cache_lock:
-            cached = _api_cache.get(url)
-            if cached and now - cached[0] < _API_CACHE_TTL_SECONDS:
-                return deepcopy(cached[1])
-
+    now = datetime.now(timezone.utc)
+    cached = db.get_chess_com_api_cache(url)
+    if use_cache and cached and _cache_is_fresh(cached, now):
+        return deepcopy(cached["payload"])
+    headers = {"User-Agent": "ChessMentor/1.0"}
+    if cached and cached.get("etag"):
+        headers["If-None-Match"] = cached["etag"]
+    if cached and cached.get("last_modified"):
+        headers["If-Modified-Since"] = cached["last_modified"]
     response = requests.get(
         url,
-        headers={"User-Agent": "ChessMentor/1.0"},
+        headers=headers,
         timeout=30,
     )
+    response_headers = getattr(response, "headers", {})
+    status_code = getattr(response, "status_code", 200)
+    if status_code == 429:
+        raise ChessComRateLimitError(
+            _retry_after_seconds(response_headers.get("Retry-After")),
+            response=response,
+        )
+    if status_code == 304:
+        if cached is None:
+            raise ValueError(
+                "Chess.com returned 304 without a cached API response"
+            )
+        cache_control = response_headers.get(
+            "Cache-Control", cached.get("cache_control")
+        )
+        max_age = _cache_max_age(cache_control)
+        if "no-store" in (cache_control or "").casefold():
+            db.delete_chess_com_api_cache(url)
+            return deepcopy(cached["payload"])
+        db.save_chess_com_api_cache(
+            url,
+            etag=response_headers.get("ETag"),
+            last_modified=response_headers.get("Last-Modified"),
+            cache_control=cache_control,
+            max_age=max_age,
+        )
+        return deepcopy(cached["payload"])
     response.raise_for_status()
     payload = response.json()
-
-    if use_cache:
-        with _api_cache_lock:
-            expired = [
-                key for key, (saved_at, _) in _api_cache.items()
-                if now - saved_at >= _API_CACHE_TTL_SECONDS
-            ]
-            for key in expired:
-                _api_cache.pop(key, None)
-            if len(_api_cache) >= _API_CACHE_MAX_ENTRIES:
-                _api_cache.pop(next(iter(_api_cache)))
-            _api_cache[url] = (now, deepcopy(payload))
+    cache_control = response_headers.get("Cache-Control")
+    if "no-store" in (cache_control or "").casefold():
+        db.delete_chess_com_api_cache(url)
+    else:
+        db.save_chess_com_api_cache(
+            url,
+            payload=payload,
+            etag=response_headers.get("ETag"),
+            last_modified=response_headers.get("Last-Modified"),
+            cache_control=cache_control,
+            max_age=_cache_max_age(cache_control),
+        )
     return payload
 
 
@@ -351,30 +424,13 @@ def fetch_all_games(username, limit=100):
     )["games"]
 
 def get_current_rapid_rating(username):
-
     url = f"{BASE_URL}/{username}/stats"
-
-    headers = {
-        "User-Agent": "ChessMentor/1.0"
-    }
-
-    response = requests.get(
-        url,
-        headers=headers,
-        timeout=20
-    )
-
-    response.raise_for_status()
-
-    stats = response.json()
-
-    rapid_data = stats.get("chess_rapid", {})
-
-    last_game = rapid_data.get("last", {})
-
+    stats = _get_json(url)
+    if not isinstance(stats, dict):
+        raise ValueError("Chess.com returned invalid player statistics.")
+    rapid_data = stats.get("chess_rapid") or {}
+    last_game = rapid_data.get("last") or {}
     rating = last_game.get("rating")
-
-    if rating is None:
+    if isinstance(rating, bool) or not isinstance(rating, int) or rating <= 0:
         raise ValueError("Could not find your Rapid rating.")
-
     return rating

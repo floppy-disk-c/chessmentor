@@ -29,6 +29,33 @@ def test_component_receives_fen_legal_uci_orientation_and_annotations(monkeypatc
     assert seen["arrows"][0]["from"] == "e2"
     assert seen["highlighted_squares"] == ["e4"]
     assert seen["key"] == "board-test"
+    assert seen["animate_moves"] is False
+
+
+def test_component_animation_is_opt_in_and_carries_opponent_sequence(monkeypatch):
+    seen = {}
+
+    def fake_component(**props):
+        seen.update(props)
+
+    monkeypatch.setattr(chessboard_component, "_component", lambda: fake_component)
+    board = chess.Board()
+    board.push_uci("e2e4")
+    reply = board.copy()
+    reply.push_uci("e7e5")
+    sequence = [{"uci": "e7e5", "fen": reply.fen()}]
+    chessboard_component.interactive_chessboard(
+        board,
+        key="animated-board",
+        orientation=chess.BLACK,
+        animate_moves=True,
+        animation_sequence=sequence,
+    )
+
+    assert seen["orientation"] == "black"
+    assert seen["last_move_uci"] == "e2e4"
+    assert seen["animate_moves"] is True
+    assert seen["animation_sequence"] == sequence
 
 
 def test_component_output_is_deduplicated_and_checked_against_python_board():

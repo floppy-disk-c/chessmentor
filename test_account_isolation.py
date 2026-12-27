@@ -204,7 +204,10 @@ def test_my_games_displays_only_the_selected_account():
             fake_st.text_input.return_value = ""
             fake_st.button.return_value = False
             fake_st.columns.return_value = (MagicMock(), MagicMock())
-            with patch("ui.my_games.st", fake_st):
+            with (
+                patch("ui.my_games.st", fake_st),
+                patch("ui.my_games.show_chess_com_sync_status"),
+            ):
                 for username in ("Alice", "Bob", "Alice"):
                     fake_st.session_state = {
                         "active_chess_com_username": username

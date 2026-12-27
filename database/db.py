@@ -32,6 +32,20 @@ def get_connection():
     return connection
 
 
+def _ensure_chess_com_api_cache_table(connection):
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS chess_com_api_cache (
+            url TEXT NOT NULL PRIMARY KEY,
+            payload_json TEXT NOT NULL,
+            etag TEXT,
+            last_modified TEXT,
+            cache_control TEXT,
+            max_age INTEGER NOT NULL DEFAULT 0,
+            fetched_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+
 def _create_games_table(connection, table_name="games"):
     connection.execute(f"""
         CREATE TABLE IF NOT EXISTS {table_name} (
@@ -148,6 +162,37 @@ def init_database():
             CREATE TABLE IF NOT EXISTS game_sync_state (
                 username TEXT NOT NULL PRIMARY KEY COLLATE NOCASE,
                 last_sync_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS chess_com_sync_state (
+                username TEXT NOT NULL COLLATE NOCASE,
+                sync_type TEXT NOT NULL CHECK (sync_type IN ('rapid', 'games')),
+                last_successful_sync_at TEXT,
+                last_attempt_at TEXT,
+                next_sync_at TEXT,
+                status TEXT NOT NULL DEFAULT 'idle',
+                last_error TEXT,
+                failure_count INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (username, sync_type)
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS chess_com_rapid_ratings (
+                username TEXT NOT NULL PRIMARY KEY COLLATE NOCASE,
+                rating INTEGER NOT NULL,
+                last_successful_sync_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS chess_com_api_cache (
+                url TEXT NOT NULL PRIMARY KEY,
+                payload_json TEXT NOT NULL,
+                etag TEXT,
+                last_modified TEXT,
+                cache_control TEXT,
+                max_age INTEGER NOT NULL DEFAULT 0,
+                fetched_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
         connection.execute("""
@@ -820,6 +865,190 @@ def get_game_sync_state(username):
             WHERE username = ? COLLATE NOCASE
         """, (username.strip(),)).fetchone()
     return dict(state) if state else None
+
+
+def get_chess_com_sync_state(username, sync_type):
+    if not username or not username.strip():
+        return None
+    if sync_type not in {"rapid", "games"}:
+        raise ValueError("Unsupported Chess.com synchronization type")
+    with get_connection() as connection:
+        state = connection.execute("""
+            SELECT last_successful_sync_at, last_attempt_at, next_sync_at,
+                status, last_error, failure_count
+            FROM chess_com_sync_state
+            WHERE username = ? COLLATE NOCASE AND sync_type = ?
+        """, (username.strip(), sync_type)).fetchone()
+    return dict(state) if state else None
+
+
+def save_chess_com_sync_state(
+    username,
+    sync_type,
+    *,
+    status,
+    next_sync_at=None,
+    last_error=None,
+    successful=False,
+    reset_failures=False,
+):
+    username = str(username or "").strip()
+    if not username:
+        raise ValueError("Chess.com username is required for sync state")
+    if sync_type not in {"rapid", "games"}:
+        raise ValueError("Unsupported Chess.com synchronization type")
+    if status not in {"idle", "syncing", "success", "error"}:
+        raise ValueError("Unsupported Chess.com synchronization status")
+    with get_connection() as connection:
+        connection.execute("""
+            INSERT INTO chess_com_sync_state (
+                username, sync_type, last_successful_sync_at, last_attempt_at,
+                next_sync_at, status, last_error, failure_count
+            )
+            VALUES (
+                ?, ?,
+                CASE WHEN ? THEN CURRENT_TIMESTAMP ELSE NULL END,
+                CURRENT_TIMESTAMP, ?, ?, ?,
+                CASE WHEN ? THEN 0
+                    WHEN ? = 'error' THEN 1 ELSE 0 END
+            )
+            ON CONFLICT(username, sync_type) DO UPDATE SET
+                last_successful_sync_at = CASE
+                    WHEN ? THEN CURRENT_TIMESTAMP
+                    ELSE chess_com_sync_state.last_successful_sync_at
+                END,
+                last_attempt_at = CURRENT_TIMESTAMP,
+                next_sync_at = excluded.next_sync_at,
+                status = excluded.status,
+                last_error = excluded.last_error,
+                failure_count = CASE
+                    WHEN ? THEN 0
+                    WHEN excluded.status = 'error'
+                        THEN chess_com_sync_state.failure_count + 1
+                    ELSE chess_com_sync_state.failure_count
+                END
+        """, (
+            username,
+            sync_type,
+            int(successful),
+            next_sync_at,
+            status,
+            last_error,
+            int(reset_failures or successful),
+            status,
+            int(successful),
+            int(reset_failures or successful),
+        ))
+
+
+def save_chess_com_rapid_rating(username, rating):
+    username = str(username or "").strip()
+    if not username:
+        raise ValueError("Chess.com username is required to save a rating")
+    if isinstance(rating, bool) or not isinstance(rating, int) or rating <= 0:
+        raise ValueError("Chess.com Rapid rating must be a positive integer")
+    with get_connection() as connection:
+        connection.execute("""
+            INSERT INTO chess_com_rapid_ratings (
+                username, rating, last_successful_sync_at
+            )
+            VALUES (?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(username) DO UPDATE SET
+                rating = excluded.rating,
+                last_successful_sync_at = CURRENT_TIMESTAMP
+        """, (username, rating))
+
+
+def get_chess_com_rapid_rating(username):
+    if not username or not username.strip():
+        return None
+    with get_connection() as connection:
+        rating = connection.execute("""
+            SELECT rating, last_successful_sync_at
+            FROM chess_com_rapid_ratings
+            WHERE username = ? COLLATE NOCASE
+        """, (username.strip(),)).fetchone()
+    return dict(rating) if rating else None
+
+
+def get_chess_com_api_cache(url):
+    with get_connection() as connection:
+        _ensure_chess_com_api_cache_table(connection)
+        cached = connection.execute("""
+            SELECT payload_json, etag, last_modified, cache_control,
+                max_age, fetched_at
+            FROM chess_com_api_cache
+            WHERE url = ?
+        """, (url,)).fetchone()
+    if cached is None:
+        return None
+    result = dict(cached)
+    result["payload"] = json.loads(result.pop("payload_json"))
+    return result
+
+
+def delete_chess_com_api_cache(url):
+    with get_connection() as connection:
+        _ensure_chess_com_api_cache_table(connection)
+        connection.execute(
+            "DELETE FROM chess_com_api_cache WHERE url = ?",
+            (url,),
+        )
+
+
+def save_chess_com_api_cache(
+    url,
+    *,
+    payload=None,
+    etag=None,
+    last_modified=None,
+    cache_control=None,
+    max_age=0,
+):
+    with get_connection() as connection:
+        _ensure_chess_com_api_cache_table(connection)
+        if payload is None:
+            cursor = connection.execute("""
+                UPDATE chess_com_api_cache
+                SET etag = COALESCE(?, etag),
+                    last_modified = COALESCE(?, last_modified),
+                    cache_control = COALESCE(?, cache_control),
+                    max_age = ?,
+                    fetched_at = CURRENT_TIMESTAMP
+                WHERE url = ?
+            """, (
+                etag,
+                last_modified,
+                cache_control,
+                max(0, int(max_age)),
+                url,
+            ))
+            if not cursor.rowcount:
+                raise ValueError(
+                    "Chess.com returned 304 without a locally cached response"
+                )
+            return
+        connection.execute("""
+            INSERT INTO chess_com_api_cache (
+                url, payload_json, etag, last_modified, cache_control,
+                max_age, fetched_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(url) DO UPDATE SET
+                payload_json = excluded.payload_json,
+                etag = excluded.etag,
+                last_modified = excluded.last_modified,
+                cache_control = excluded.cache_control,
+                max_age = excluded.max_age,
+                fetched_at = CURRENT_TIMESTAMP
+        """, (
+            url,
+            json.dumps(payload),
+            etag,
+            last_modified,
+            cache_control,
+            max(0, int(max_age)),
+        ))
 
 
 def save_game_sync_state(username):

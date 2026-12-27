@@ -8,7 +8,6 @@ from core.chess_com import (
     get_active_username,
     restore_active_account,
 )
-from core.game_import import import_recent_games, import_status_message
 from core.lichess_api import (
     LichessInvalidTokenError,
     LichessPermissionError,
@@ -21,6 +20,7 @@ from core.puzzle_training import (
     save_lichess_connection,
 )
 from database.db import get_game_by_id, save_game_review
+from ui.chess_com_sync_status import show_chess_com_sync_status
 
 REMEMBER_ME_WIDGET_KEY = "remember_chess_com_account_input"
 
@@ -118,6 +118,8 @@ def show_settings():
         st.markdown("#### Chess.com account")
         if active_username:
             st.markdown(f"**Active account · {active_username}**")
+            if not session_state.get("editing_chess_com_account"):
+                show_chess_com_sync_status(active_username)
         else:
             st.info("No Chess.com account is active.")
 
@@ -163,10 +165,4 @@ def show_settings():
             remember_me=remember_me,
         )
         session_state["editing_chess_com_account"] = False
-
-        try:
-            result = import_recent_games(get_active_username(session_state))
-            st.success(import_status_message(result))
-        except Exception as error:
-            st.error(f"Account saved, but games could not be fetched: {error}")
         st.rerun()

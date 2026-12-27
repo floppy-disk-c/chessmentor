@@ -99,7 +99,10 @@ def test_switching_accounts_clears_previous_workspace_state():
         assert key not in session
 
 
-def test_settings_save_imports_for_new_active_account(tmp_path, monkeypatch):
+def test_settings_save_defers_new_account_sync_to_the_background(
+    tmp_path,
+    monkeypatch,
+):
     settings_path = tmp_path / "account.json"
     monkeypatch.setattr(chess_com, "ACCOUNT_SETTINGS_PATH", settings_path)
     session = {
@@ -114,16 +117,12 @@ def test_settings_save_imports_for_new_active_account(tmp_path, monkeypatch):
 
     with (
         patch("ui.settings.st", fake_st),
-        patch(
-            "ui.settings.import_recent_games",
-            return_value={"status": "complete"},
-        ) as import_recent,
-        patch("ui.settings.import_status_message", return_value="Loaded"),
+        patch("ui.settings.show_chess_com_sync_status") as show_sync,
     ):
         show_settings()
 
     assert session["active_chess_com_username"] == "Alice"
-    import_recent.assert_called_once_with("Alice")
+    show_sync.assert_not_called()
     fake_st.checkbox.assert_called_once_with(
         "Remember me on this device",
         key="remember_chess_com_account_input",
@@ -162,18 +161,14 @@ def test_settings_switch_persists_old_analysis_before_clearing_session(
 
         with (
             patch("ui.settings.st", fake_st),
-            patch(
-                "ui.settings.import_recent_games",
-                return_value={"status": "complete"},
-            ) as import_recent,
-            patch("ui.settings.import_status_message", return_value="Loaded"),
+            patch("ui.settings.show_chess_com_sync_status") as show_sync,
         ):
             show_settings()
 
         assert session["active_chess_com_username"] == "Bob"
         assert "game_lessons" not in session
         assert "review_game_id" not in session
-        import_recent.assert_called_once_with("Bob")
+        show_sync.assert_not_called()
         saved = db.get_game_review("Alice", "alice-game")
         assert saved["lessons"] == lessons
         assert saved["rating"] == 1350

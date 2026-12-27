@@ -16,6 +16,8 @@ from ui.opening_academy import (
     _advance_practice_opponent,
     _choose_opponent_branch,
     _process_repertoire_move,
+    _restore_practice_session,
+    _save_repertoire_practice,
     _show_practice_explanation,
     _start_repertoire_practice,
 )
@@ -108,6 +110,84 @@ def test_full_guided_sequence_and_opponent_alternative_branch():
     assert branched["path"] == [0, 1]
     assert branched["opponent_response"]["san"] == "c5"
     assert chess.Board(branched["fen"]).turn == chess.WHITE
+
+
+def test_black_practice_automatically_plays_each_white_response():
+    chapter = {"pgn": PGN}
+    state = _start_repertoire_practice(chapter, "black", "guided")
+
+    assert state["path"] == [0]
+    assert state["opponent_response"]["san"] == "e4"
+    assert chess.Board(state["fen"]).turn == chess.BLACK
+
+    _process_repertoire_move(chapter, state, "e7e5")
+
+    assert state["path"] == [0, 0, 0]
+    assert [move["san"] for move in state["opponent_responses"]] == ["Nf3"]
+    assert chess.Board(state["fen"]).turn == chess.BLACK
+    assert [
+        move["uci"] for move in state["animation_sequence"]
+    ] == ["e7e5", "g1f3"]
+    assert state["animation_sequence"][-1]["fen"] == state["fen"]
+
+    before_path, before_fen = list(state["path"]), state["fen"]
+    _process_repertoire_move(chapter, state, "e2e4")
+    assert state["path"] == before_path
+    assert state["fen"] == before_fen
+    assert state["feedback"]["status"] == "illegal_move"
+
+
+def test_custom_starting_fen_and_resumed_session_advance_to_user_turn(
+    tmp_path,
+    monkeypatch,
+):
+    _init_test_db(monkeypatch, tmp_path)
+    custom_pgn = """[Event "Custom start"]
+[SetUp "1"]
+[FEN "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"]
+
+1... c5 2. Nf3 *
+"""
+    chapter = {"pgn": custom_pgn}
+    state = _start_repertoire_practice(chapter, "white", "guided")
+    assert state["path"] == [0]
+    assert state["opponent_response"]["san"] == "c5"
+    assert chess.Board(state["fen"]).turn == chess.WHITE
+
+    import_lichess_study(STUDY_ID, "Custom start", custom_pgn)
+    chapter_id = get_opening_chapters(STUDY_ID)[0]["chapter_id"]
+    _save_repertoire_practice(
+        "Alice",
+        {"study_id": STUDY_ID},
+        {"chapter_id": chapter_id},
+        state,
+    )
+    saved = get_opening_practice_session("Alice", STUDY_ID, chapter_id)
+    resumed = _restore_practice_session(saved)
+    previous_path = list(resumed["path"])
+    previous_fen = resumed["fen"]
+    _advance_practice_opponent(chapter, resumed)
+
+    assert resumed["path"] == previous_path
+    assert resumed["fen"] == previous_fen
+    assert chess.Board(resumed["fen"]).turn == chess.WHITE
+
+
+def test_alternative_opponent_branch_is_selected_from_pgn_node():
+    branch_pgn = """[Event "Branches"]
+
+1. e4 e5 (1... c5 2. Nf3 d6 3. d4) 2. Nf3 Nc6 *
+"""
+    chapter = {"pgn": branch_pgn}
+    state = _start_repertoire_practice(chapter, "black", "guided")
+    _process_repertoire_move(chapter, state, "c7c5")
+    assert state["path"] == [0, 1, 0]
+    assert state["opponent_response"]["san"] == "Nf3"
+
+    _process_repertoire_move(chapter, state, "d7d6")
+    assert state["path"] == [0, 1, 0, 0, 0]
+    assert state["opponent_response"]["san"] == "d4"
+    assert chess.Board(state["fen"]).turn == chess.BLACK
 
 
 def test_legal_uncovered_move_can_be_undone_and_modes_control_reveal():

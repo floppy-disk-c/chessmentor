@@ -12,11 +12,12 @@ from core.opening_academy import (
 from core.puzzle_training import get_puzzle_progress
 from database.db import (
     get_game_count,
-    get_latest_review_rating,
+    get_chess_com_rapid_rating,
     get_recent_games,
     get_reviewed_game_ids,
 )
 from ui.navigation import queue_navigation
+from ui.chess_com_sync_status import show_chess_com_sync_status
 
 
 def show_dashboard():
@@ -34,12 +35,13 @@ def show_dashboard():
         )
         return
 
+    show_chess_com_sync_status(username)
     games = get_recent_games(limit=5, username=username, include_pgn=False)
     reviewed = get_reviewed_game_ids(username)
     puzzle_progress = get_puzzle_progress(username)
     seed_starter_repertoire(username)
     openings = list_starter_openings(username)
-    rating = get_latest_review_rating(username)
+    rapid_rating = get_chess_com_rapid_rating(username)
     starter_ids = {opening["study_id"] for opening in openings}
     total_lines = completed_lines = 0
     for study in list_opening_studies():
@@ -57,7 +59,10 @@ def show_dashboard():
     opening_progress = completed_lines / total_lines if total_lines else 0
 
     first, second, third, fourth, fifth = st.columns(5)
-    first.metric("Rapid rating", rating if rating is not None else "—")
+    first.metric(
+        "Chess.com Rapid",
+        rapid_rating["rating"] if rapid_rating else "—",
+    )
     second.metric("Games in library", get_game_count(username=username))
     third.metric("Games reviewed", len(reviewed))
     fourth.metric("Puzzle accuracy", f"{puzzle_progress['accuracy']:.0%}")
