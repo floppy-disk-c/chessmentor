@@ -6,6 +6,8 @@ from database.db import init_database
 from ui.game_review import show_game_review
 from ui.mistake_library import show_mistake_library
 from ui.my_games import show_my_games, show_statistics
+from ui.opening_academy import show_opening_academy
+from ui.puzzle_training import show_puzzle_training
 from ui.progress import show_progress
 from ui.settings import show_settings
 
@@ -176,6 +178,8 @@ pages = [
     "▥  Statistics",
     "📈  Progress",
     "♙  Training",
+    "♜  Opening Academy",
+    "⚔  Puzzle Training",
     "⚙  Settings",
 ]
 
@@ -206,5 +210,9 @@ elif page == "📈  Progress":
     show_progress()
 elif page == "♙  Training":
     show_mistake_library()
+elif page == "♜  Opening Academy":
+    show_opening_academy()
+elif page == "⚔  Puzzle Training":
+    show_puzzle_training()
 elif page == "⚙  Settings":
     show_settings()

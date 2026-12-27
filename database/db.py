@@ -158,6 +158,192 @@ def init_database():
             CREATE INDEX IF NOT EXISTS games_username_end_time_idx
             ON games(username, end_time DESC, id DESC)
         """)
+        training_schema = """
+            CREATE TABLE IF NOT EXISTS puzzles (
+                puzzle_id TEXT PRIMARY KEY,
+                fen TEXT NOT NULL,
+                moves TEXT NOT NULL,
+                rating INTEGER NOT NULL,
+                rating_deviation INTEGER,
+                popularity INTEGER,
+                nb_plays INTEGER,
+                themes TEXT NOT NULL,
+                game_url TEXT,
+                imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                validation_status TEXT NOT NULL,
+                available INTEGER NOT NULL DEFAULT 1
+            );
+            CREATE INDEX IF NOT EXISTS puzzles_rating_idx
+                ON puzzles(rating, puzzle_id);
+            CREATE INDEX IF NOT EXISTS puzzles_available_idx
+                ON puzzles(available, rating);
+            CREATE VIEW IF NOT EXISTS one_move_puzzles AS
+                SELECT * FROM puzzles
+                WHERE length(moves) - length(replace(moves, ' ', '')) = 1;
+            CREATE TABLE IF NOT EXISTS puzzle_themes (
+                puzzle_id TEXT NOT NULL REFERENCES puzzles(puzzle_id)
+                    ON DELETE CASCADE,
+                theme TEXT NOT NULL COLLATE NOCASE,
+                PRIMARY KEY (puzzle_id, theme)
+            );
+            CREATE INDEX IF NOT EXISTS puzzle_themes_theme_idx
+                ON puzzle_themes(theme COLLATE NOCASE, puzzle_id);
+            CREATE TABLE IF NOT EXISTS puzzle_imports (
+                source_key TEXT PRIMARY KEY,
+                source_path TEXT NOT NULL,
+                processed_rows INTEGER NOT NULL DEFAULT 0,
+                imported_count INTEGER NOT NULL DEFAULT 0,
+                error_count INTEGER NOT NULL DEFAULT 0,
+                status TEXT NOT NULL DEFAULT 'in_progress',
+                last_error TEXT,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS puzzle_import_errors (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                source_key TEXT NOT NULL,
+                row_number INTEGER NOT NULL,
+                puzzle_id TEXT,
+                error TEXT NOT NULL,
+                logged_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(source_key, row_number)
+            );
+            CREATE TABLE IF NOT EXISTS puzzle_sessions (
+                username TEXT NOT NULL COLLATE NOCASE,
+                session_id TEXT NOT NULL,
+                started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (username, session_id)
+            );
+            CREATE TABLE IF NOT EXISTS puzzle_attempts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL COLLATE NOCASE,
+                session_id TEXT NOT NULL,
+                puzzle_id TEXT NOT NULL REFERENCES puzzles(puzzle_id),
+                correct INTEGER NOT NULL,
+                response_ms INTEGER NOT NULL,
+                attempted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE INDEX IF NOT EXISTS puzzle_attempts_user_date_idx
+                ON puzzle_attempts(username COLLATE NOCASE, attempted_at DESC);
+            CREATE INDEX IF NOT EXISTS puzzle_attempts_user_puzzle_idx
+                ON puzzle_attempts(username COLLATE NOCASE, puzzle_id);
+            CREATE TABLE IF NOT EXISTS puzzle_difficulty (
+                username TEXT PRIMARY KEY COLLATE NOCASE,
+                rapid_rating INTEGER NOT NULL,
+                rating_estimate INTEGER,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS puzzle_preferences (
+                username TEXT PRIMARY KEY COLLATE NOCASE,
+                theme TEXT,
+                one_move_only INTEGER NOT NULL DEFAULT 0,
+                show_themes INTEGER NOT NULL DEFAULT 1
+            );
+            CREATE TABLE IF NOT EXISTS puzzle_difficulty_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL COLLATE NOCASE,
+                old_rating INTEGER NOT NULL,
+                new_rating INTEGER NOT NULL,
+                reason TEXT NOT NULL,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE INDEX IF NOT EXISTS puzzle_difficulty_history_user_idx
+                ON puzzle_difficulty_history(username COLLATE NOCASE, id DESC);
+            CREATE TABLE IF NOT EXISTS opening_studies (
+                study_id TEXT PRIMARY KEY,
+                opening_name TEXT NOT NULL,
+                study_name TEXT NOT NULL,
+                author TEXT,
+                source_url TEXT NOT NULL,
+                license_info TEXT,
+                permission_status TEXT NOT NULL DEFAULT 'personal_only',
+                source_version TEXT,
+                imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                reviewed INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE IF NOT EXISTS opening_chapters (
+                study_id TEXT NOT NULL REFERENCES opening_studies(study_id)
+                    ON DELETE CASCADE,
+                chapter_id TEXT NOT NULL,
+                chapter_name TEXT NOT NULL,
+                eco TEXT,
+                pgn TEXT NOT NULL,
+                PRIMARY KEY (study_id, chapter_id)
+            );
+            CREATE TABLE IF NOT EXISTS opening_curricula (
+                curriculum_id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS opening_curriculum_studies (
+                curriculum_id TEXT NOT NULL
+                    REFERENCES opening_curricula(curriculum_id) ON DELETE CASCADE,
+                study_id TEXT NOT NULL
+                    REFERENCES opening_studies(study_id) ON DELETE CASCADE,
+                PRIMARY KEY (curriculum_id, study_id)
+            );
+            CREATE TABLE IF NOT EXISTS opening_sessions (
+                username TEXT NOT NULL COLLATE NOCASE,
+                session_id TEXT NOT NULL,
+                started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (username, session_id)
+            );
+            CREATE TABLE IF NOT EXISTS opening_theory_progress (
+                username TEXT NOT NULL COLLATE NOCASE,
+                study_id TEXT NOT NULL,
+                chapter_id TEXT NOT NULL,
+                variation_key TEXT NOT NULL,
+                completed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (username, study_id, chapter_id, variation_key),
+                FOREIGN KEY (study_id, chapter_id)
+                    REFERENCES opening_chapters(study_id, chapter_id)
+            );
+            CREATE TABLE IF NOT EXISTS opening_attempts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL COLLATE NOCASE,
+                session_id TEXT NOT NULL,
+                study_id TEXT NOT NULL,
+                chapter_id TEXT NOT NULL,
+                variation_key TEXT NOT NULL,
+                ply INTEGER NOT NULL,
+                expected_uci TEXT NOT NULL,
+                played_uci TEXT NOT NULL,
+                correct INTEGER NOT NULL,
+                response_ms INTEGER NOT NULL,
+                attempted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (study_id, chapter_id)
+                    REFERENCES opening_chapters(study_id, chapter_id)
+            );
+            CREATE INDEX IF NOT EXISTS opening_attempts_progress_idx
+                ON opening_attempts(
+                    username COLLATE NOCASE, study_id, chapter_id,
+                    variation_key, attempted_at DESC
+                );
+            CREATE TABLE IF NOT EXISTS opening_review_schedule (
+                username TEXT NOT NULL COLLATE NOCASE,
+                study_id TEXT NOT NULL,
+                chapter_id TEXT NOT NULL,
+                variation_key TEXT NOT NULL,
+                interval_days INTEGER NOT NULL DEFAULT 1,
+                due_at TEXT,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (
+                    username, study_id, chapter_id, variation_key
+                ),
+                FOREIGN KEY (study_id, chapter_id)
+                    REFERENCES opening_chapters(study_id, chapter_id)
+            );
+            CREATE TABLE IF NOT EXISTS opening_mastery_settings (
+                username TEXT PRIMARY KEY COLLATE NOCASE,
+                min_attempts INTEGER NOT NULL DEFAULT 20,
+                window_attempts INTEGER NOT NULL DEFAULT 20,
+                min_accuracy REAL NOT NULL DEFAULT 0.9,
+                min_sessions INTEGER NOT NULL DEFAULT 3,
+                delayed_recall_hours INTEGER NOT NULL DEFAULT 24
+            );
+        """
+        for statement in training_schema.split(";"):
+            if statement.strip():
+                connection.execute(statement)
 
 def save_games(games, username):
 
