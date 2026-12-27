@@ -1,4 +1,5 @@
 import csv
+from contextlib import nullcontext
 import io
 from pathlib import Path
 
@@ -6,20 +7,35 @@ import chess
 import pytest
 import zstandard
 
+from core import lichess_api
 from core.puzzle_training import (
     PuzzleAttempt,
+    PuzzleSelectionError,
     choose_puzzle,
-    download_lichess_puzzles,
+    difficulty_for_offset,
+    finalize_puzzle_attempt,
+    get_lichess_connection,
+    get_marked_puzzles,
+    get_puzzle_history_entry,
+    get_puzzle_rating_preferences,
     get_puzzle_count,
     get_puzzle_preferences,
     get_puzzle_progress,
     get_puzzle_target_rating,
     import_puzzle_file,
     list_puzzle_themes,
+    record_puzzle_for_display,
     record_puzzle_attempt,
+    save_lichess_connection,
     save_puzzle_preferences,
+    save_puzzle_rating_preferences,
+    select_lichess_puzzle,
+    set_lichess_rating_updates,
+    set_lichess_submission_result,
+    set_puzzle_marked,
 )
 from database import db
+from ui import puzzle_training as puzzle_ui
 
 
 FIELDS = (
@@ -229,37 +245,367 @@ def test_one_move_puzzle_collection_and_adaptive_rating_are_separate(tmp_path, m
     assert history[-1]["reason"] == "rapid_rating_changed"
 
 
-def test_official_dataset_download_resumes_partial_file(tmp_path, monkeypatch):
-    destination = tmp_path / "lichess.csv.zst"
-    partial = destination.with_suffix(".zst.part")
-    partial.write_bytes(b"first")
+def _live_puzzle(puzzle_id="live-1", rating=1500, solution=None):
+    solution = solution or ["e2e4", "e7e5", "g1f3"]
+    return {
+        "puzzle_id": puzzle_id,
+        "fen": chess.STARTING_FEN,
+        "moves": " ".join(solution),
+        "solution": solution,
+        "solution_only": True,
+        "rating": rating,
+        "themes": "fork mateIn1",
+        "game_url": f"https://lichess.org/{puzzle_id}",
+        "source": "lichess_api",
+    }
+
+
+def test_lichess_account_uses_puzzle_perf_and_auth_errors_are_clear(monkeypatch):
+    with pytest.raises(lichess_api.LichessAuthenticationError, match="token"):
+        lichess_api.get_account("")
+
+    class Response:
+        status_code = 200
+
+        def json(self):
+            return {
+                "id": "alice",
+                "username": "Alice",
+                "perfs": {
+                    "rapid": {"rating": 2100},
+                    "puzzle": {"rating": 1634, "rd": 72},
+                },
+            }
+
+    seen = {}
+
+    def fake_get(url, **kwargs):
+        seen.update(url=url, **kwargs)
+        return Response()
+
+    monkeypatch.setattr(lichess_api.requests, "get", fake_get)
+    account = lichess_api.get_account("private-token")
+    assert account == {
+        "username": "Alice",
+        "puzzle_rating": 1634,
+        "rating_deviation": 72,
+    }
+    assert seen["headers"]["Authorization"] == "Bearer private-token"
+    assert "ChessMentor" in seen["headers"]["User-Agent"]
+    assert seen["timeout"] == lichess_api.REQUEST_TIMEOUT
+
+    class Unauthorized(Response):
+        status_code = 401
+
+    monkeypatch.setattr(
+        lichess_api.requests,
+        "get",
+        lambda *args, **kwargs: Unauthorized(),
+    )
+    with pytest.raises(lichess_api.LichessAuthenticationError, match="rejected"):
+        lichess_api.get_account("invalid-token")
+
+
+def test_lichess_puzzle_response_is_validated_and_normalized():
+    response = {
+        "game": {"id": "Game1234", "pgn": "1. e4 e5 *"},
+        "puzzle": {
+            "id": "Puzzle1",
+            "rating": 1510,
+            "fen": chess.STARTING_FEN,
+            "solution": ["e2e4", "e7e5"],
+            "themes": ["fork", "short"],
+            "initialPly": 0,
+        },
+    }
+    puzzle = lichess_api.parse_next_puzzle(response)
+    assert puzzle["puzzle_id"] == "Puzzle1"
+    assert puzzle["rating"] == 1510
+    assert puzzle["solution"] == ["e2e4", "e7e5"]
+    assert puzzle["solution_only"] is True
+    assert puzzle["themes"] == "fork short"
+    assert puzzle["game_url"] == "https://lichess.org/Game1234"
+
+    response["puzzle"]["solution"] = ["e2e5"]
+    with pytest.raises(lichess_api.LichessResponseError, match="illegal"):
+        lichess_api.parse_next_puzzle(response)
+
+
+def test_puzzle_next_uses_official_endpoint_and_can_derive_fen(monkeypatch):
+    response_data = {
+        "game": {"id": "Game1234", "pgn": "1. e4 e5 *"},
+        "puzzle": {
+            "id": "NoFen",
+            "rating": 1500,
+            "initialPly": 2,
+            "solution": ["g1f3"],
+            "themes": ["opening"],
+        },
+    }
     seen = {}
 
     class Response:
-        status_code = 206
-        headers = {"Content-Range": "bytes 5-9/10"}
-        exception = None
+        status_code = 200
+
+        def json(self):
+            return response_data
+
+    def fake_get(url, **kwargs):
+        seen.update(url=url, **kwargs)
+        return Response()
+
+    monkeypatch.setattr(lichess_api.requests, "get", fake_get)
+    puzzle = lichess_api.get_next_puzzle(
+        "token", difficulty="harder", theme="fork"
+    )
+    assert seen["url"] == "https://lichess.org/api/puzzle/next"
+    assert seen["params"] == {"difficulty": "harder", "angle": "fork"}
+    assert puzzle["fen"] == chess.Board("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2").fen()
+
+
+def test_puzzle_api_rate_limit_is_reported_without_response_body(monkeypatch):
+    class Response:
+        status_code = 429
+
+    monkeypatch.setattr(
+        lichess_api.requests,
+        "get",
+        lambda *args, **kwargs: Response(),
+    )
+    with pytest.raises(lichess_api.LichessRateLimitError, match="rate limiting"):
+        lichess_api.get_account("token")
+
+
+def test_difficulty_categories_and_token_resolution(monkeypatch):
+    assert [difficulty_for_offset(offset) for offset in (-500, -200, 0, 200, 500)] == [
+        "easiest", "easier", "normal", "harder", "hardest",
+    ]
+    monkeypatch.setenv("LICHESS_API_TOKEN", "global-secret")
+    monkeypatch.setenv("LICHESS_API_TOKEN_ALICE", "alice-secret")
+    assert lichess_api.configured_token("Alice") == "alice-secret"
+    assert lichess_api.configured_token("Bob") == "global-secret"
+    assert lichess_api.configured_token(
+        "Alice", {"lichess": {"tokens": {"alice": "secret-map"}}}
+    ) == "alice-secret"
+    monkeypatch.delenv("LICHESS_API_TOKEN", raising=False)
+    monkeypatch.delenv("LICHESS_API_TOKEN_ALICE", raising=False)
+
+    class MissingSecrets:
+        def get(self, key, default=None):
+            raise RuntimeError("no secrets file")
+
+    assert lichess_api.configured_token("Alice", MissingSecrets()) == ""
+
+
+def test_live_puzzle_selection_enforces_rating_window_and_skips_duplicates(
+    tmp_path, monkeypatch
+):
+    _init_test_db(monkeypatch, tmp_path)
+    duplicate = _live_puzzle("seen", 1500)
+    assert record_puzzle_for_display("Alice", "old-session", duplicate)
+    returned = iter([
+        _live_puzzle("too-low", 1300),
+        duplicate,
+        _live_puzzle("selected", 1580),
+    ])
+    calls = []
+
+    def fake_next(token, *, difficulty, theme):
+        calls.append((token, difficulty, theme))
+        return next(returned)
+
+    monkeypatch.setattr("core.puzzle_training.get_next_puzzle", fake_next)
+    selected = select_lichess_puzzle(
+        "Alice",
+        "session-a",
+        "token",
+        1500,
+        accepted_deviation=100,
+        theme="fork",
+    )
+    assert selected["puzzle_id"] == "selected"
+    assert calls == [("token", "normal", "fork")] * 3
+    assert get_puzzle_history_entry("Alice", "too-low") is None
+    assert get_puzzle_history_entry("Alice", "seen") is not None
+    assert get_puzzle_history_entry("Bob", "seen") is None
+    db.init_database()
+    assert get_puzzle_history_entry("Alice", "selected")["source"] == "lichess_api"
+
+
+def test_live_puzzle_selection_has_a_hard_retry_limit(tmp_path, monkeypatch):
+    _init_test_db(monkeypatch, tmp_path)
+    calls = []
+    monkeypatch.setattr(
+        "core.puzzle_training.get_next_puzzle",
+        lambda *args, **kwargs: calls.append(kwargs) or _live_puzzle(
+            f"outside-{len(calls)}", 1900
+        ),
+    )
+    with pytest.raises(PuzzleSelectionError, match="after 2 Lichess requests"):
+        select_lichess_puzzle(
+            "Alice", "session-a", "token", 1500,
+            accepted_deviation=100, max_attempts=2,
+        )
+    assert len(calls) == 2
+    assert get_puzzle_history_entry("Alice", "outside-1") is None
+
+
+def test_live_puzzle_attempt_autoplays_replies_and_finishes(tmp_path, monkeypatch):
+    _init_test_db(monkeypatch, tmp_path)
+    puzzle = _live_puzzle()
+    record_puzzle_for_display("Alice", "session-a", puzzle)
+    attempt = PuzzleAttempt.start(puzzle)
+    assert attempt.board.fen() == chess.STARTING_FEN
+    assert attempt.submit("e2e4")["correct"]
+    assert attempt.board.piece_at(chess.E5).symbol() == "p"
+    result = attempt.submit("g1f3")
+    assert result["correct"] and result["complete"]
+    assert attempt.solution_uci() == ("e2e4", "e7e5", "g1f3")
+
+
+def test_history_marks_and_account_settings_persist_without_tokens(
+    tmp_path, monkeypatch
+):
+    _init_test_db(monkeypatch, tmp_path)
+    puzzle = _live_puzzle("mark-me")
+    assert record_puzzle_for_display("Alice", "session-a", puzzle)
+    assert not record_puzzle_for_display("alice", "session-b", puzzle)
+    assert set_puzzle_marked("Alice", "mark-me", True)
+    assert get_marked_puzzles("Alice")[0]["solution"] == puzzle["solution"]
+    db.init_database()
+    assert get_marked_puzzles("Alice")[0]["puzzle_id"] == "mark-me"
+    assert set_puzzle_marked("Alice", "mark-me", False)
+    assert get_marked_puzzles("Alice") == []
+
+    save_lichess_connection("Alice", {
+        "username": "lichessAlice",
+        "puzzle_rating": 1600,
+        "rating_deviation": 55.0,
+    })
+    set_lichess_rating_updates("Alice", True)
+    assert get_lichess_connection("Alice")["rating_updates_enabled"] == 1
+    assert get_lichess_connection("Bob") is None
+    save_lichess_connection("Alice", {
+        "username": "differentLichessUser",
+        "puzzle_rating": 1700,
+        "rating_deviation": 60.0,
+    })
+    assert get_lichess_connection("Alice")["rating_updates_enabled"] == 0
+    save_puzzle_rating_preferences(
+        "Alice", target_offset=150, accepted_deviation=125
+    )
+    assert get_puzzle_rating_preferences("Alice") == {
+        "target_offset": 150,
+        "accepted_deviation": 125,
+    }
+    db.init_database()
+    with db.get_connection() as connection:
+        columns = {
+            row["name"] for row in connection.execute(
+                "PRAGMA table_info(lichess_connections)"
+            )
+        }
+    assert "token" not in columns and "api_token" not in columns
+
+
+def test_marked_puzzle_analysis_is_only_a_disabled_placeholder(
+    tmp_path, monkeypatch
+):
+    _init_test_db(monkeypatch, tmp_path)
+    record_puzzle_for_display("Alice", "session-a", _live_puzzle("analysis"))
+    set_puzzle_marked("Alice", "analysis", True)
+
+    class Column:
+        def __init__(self, parent):
+            self.parent = parent
 
         def __enter__(self):
             return self
 
         def __exit__(self, exc_type, exc_value, traceback):
-            self.exception = (exc_type, exc_value, traceback)
-            return None
+            return False
 
-        def raise_for_status(self):
-            return None
+        def button(self, label, **kwargs):
+            self.parent.buttons.append((label, kwargs))
+            return False
 
-        def iter_content(self, chunk_size):
-            assert chunk_size == 1024 * 1024
-            yield b"tail!"
+    class FakeStreamlit:
+        def __init__(self):
+            self.buttons = []
+            self.markdown_values = []
 
-    def fake_get(url, *, headers, stream, timeout):
-        seen.update(url=url, headers=headers, stream=stream, timeout=timeout)
+        def expander(self, *args, **kwargs):
+            return nullcontext()
+
+        def caption(self, *args, **kwargs):
+            pass
+
+        def markdown(self, value, **kwargs):
+            self.markdown_values.append(value)
+
+        def button(self, label, **kwargs):
+            self.buttons.append((label, kwargs))
+            return False
+
+        def columns(self, count):
+            return [Column(self) for _ in range(count)]
+
+        def container(self, **kwargs):
+            return nullcontext()
+
+        def info(self, *args, **kwargs):
+            pass
+
+    fake = FakeStreamlit()
+    monkeypatch.setattr(puzzle_ui, "st", fake)
+    puzzle_ui._marked_puzzles_view("Alice")
+    assert "**Puzzle Analysis — Coming Soon**" in fake.markdown_values
+    analysis_button = next(
+        kwargs for label, kwargs in fake.buttons if label == "Analyze puzzle"
+    )
+    assert analysis_button["disabled"] is True
+
+
+def test_local_result_survives_failed_lichess_submission(tmp_path, monkeypatch):
+    _init_test_db(monkeypatch, tmp_path)
+    record_puzzle_for_display("Alice", "session-a", _live_puzzle("result"))
+    assert finalize_puzzle_attempt("Alice", "result", False)
+    set_lichess_submission_result(
+        "Alice", "result", status="failed", error="Lichess unavailable"
+    )
+    entry = get_puzzle_history_entry("Alice", "result")
+    assert entry["attempt_result"] == 0
+    assert entry["submission_status"] == "failed"
+    assert entry["submission_error"] == "Lichess unavailable"
+
+
+def test_lichess_result_submission_sends_explicit_rated_choice(monkeypatch):
+    seen = {}
+
+    class Response:
+        status_code = 200
+
+        def json(self):
+            return {
+                "rounds": [{"id": "submitted", "win": True, "ratingDiff": 8}],
+                "glicko": {"rating": 1608, "deviation": 50.0},
+            }
+
+    def fake_post(url, **kwargs):
+        seen.update(url=url, **kwargs)
         return Response()
 
-    monkeypatch.setattr("core.puzzle_training.requests.get", fake_get)
-    download_lichess_puzzles(destination)
-    assert destination.read_bytes() == b"firsttail!"
-    assert seen["headers"]["Range"] == "bytes=5-"
-    assert seen["stream"]
+    monkeypatch.setattr(lichess_api.requests, "post", fake_post)
+    result = lichess_api.submit_puzzle_result(
+        "token", "submitted", True, rated=True
+    )
+    assert seen["url"].endswith("/puzzle/batch/mix")
+    assert seen["json"] == {
+        "solutions": [{"id": "submitted", "win": True, "rated": True}],
+    }
+    assert result == {"rating_diff": 8, "rating": 1608, "deviation": 50.0}
+
+    lichess_api.submit_puzzle_result("token", "practice", False, rated=False)
+    assert seen["json"]["solutions"][0] == {
+        "id": "practice", "win": False, "rated": False,
+    }

@@ -125,7 +125,7 @@ def test_settings_save_imports_for_new_active_account(tmp_path, monkeypatch):
     assert session["active_chess_com_username"] == "Alice"
     import_recent.assert_called_once_with("Alice")
     fake_st.checkbox.assert_called_once_with(
-        "Remember me",
+        "Remember me on this device",
         key="remember_chess_com_account_input",
     )
     assert session["remember_chess_com_account"] is False

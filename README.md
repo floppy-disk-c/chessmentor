@@ -38,31 +38,52 @@ packet and response.
 
 ## Puzzle Training
 
-Use **Puzzle Training** to import the official
-[Lichess puzzle database](https://database.lichess.org/#puzzles) directly, or
-point the importer at an existing `.csv.zst` file. The download and CSV import
-are streamed; import checkpoints and puzzle records are stored in the existing
-SQLite database, and repeated imports are deduplicated by PuzzleId. Puzzle
-training works offline after import. Only positions and complete UCI sequences
-that pass local `python-chess` validation are made available.
+Puzzle Training fetches one fresh puzzle at a time from the official Lichess
+`GET /api/puzzle/next` endpoint. It does not download or enumerate the full
+puzzle database. Configure a personal Lichess token in `.streamlit/secrets.toml`:
 
-The original Lichess rating, rating deviation, popularity, play count, themes,
-and game URL are retained. The official sequence's first move is played
-automatically before the user is asked to solve. One-move practice is a
-separate filtered collection containing exactly two original UCI moves. The
-dataset provides no authored solution explanations, so ChessMentor does not
-invent them from theme tags. The initial internal difficulty target is the
-current Chess.com Rapid rating plus 200; later changes are gradual and kept
-separate from that external rating.
+```toml
+[lichess]
+api_token = "YOUR_TOKEN"
+```
+
+Alternatively set `LICHESS_API_TOKEN` in the server environment. The token must
+have `puzzle:read`; enable **Update my Lichess puzzle rating** only when the
+token also has `puzzle:write`. Per ChessMentor account, tokens may be supplied
+in `[lichess.tokens]` using the ChessMentor account name as the key, or through
+`LICHESS_API_TOKEN_<USERNAME>`. Tokens are never stored in SQLite. Keep token
+values out of source control and logs.
+
+Settings shows whether a token is missing, configured but not validated, or
+validated for a connected Lichess account. Use **Validate token and connect
+account** to check the account and `puzzle:read` permission. A `puzzle:write`
+permission is optional and is only needed for rated puzzle-result submissions.
+This personal-token validation is not an OAuth redirect login.
+
+The displayed rating comes from the authenticated Lichess account's puzzle
+performance, never from Chess.com Rapid. The default target is that rating with
+a +/-100 accepted window. ChessMentor maps the target offset to a supported
+Lichess difficulty, checks each returned puzzle's actual rating, and stops
+after a bounded number of unsuitable or previously displayed puzzles.
+Displayed IDs, puzzle data, local results, marks, and optional submission status
+are persisted per ChessMentor account. Rating updates are off by default; when
+enabled, completed attempts are submitted as rated results and the rating is
+refreshed from Lichess. Existing imported puzzle records and progress remain in
+SQLite, but the training page no longer requires a local puzzle collection.
 
 ## Opening Academy
 
-Opening Academy has no bundled opening repertoire. Import an individual
-public Lichess Study (or all of its chapters) from its study URL/ID, or select
-an exported PGN. The importer requests comments and variations from Lichess
-and retains the PGN, source link, study/chapter names, author when provided,
-annotations, and alternative branches. A user-provided author can be recorded
-when the PGN does not identify one.
+Opening Academy seeds five original beginner openings for White and five for
+Black on first access. These are starter choices, not a claim that they are
+objectively the best openings. Each includes annotated main lines, alternatives,
+beginner plans, and practice positions; users can disable any starter
+independently in each ChessMentor account.
+
+Use **Add My Own Study** to import an individual public Lichess Study or chapter
+from its URL/ID, or select an exported PGN. The importer requests comments and
+variations from Lichess and retains the PGN, source link, study/chapter names,
+author when provided, annotations, and alternative branches. A user-provided
+author can be recorded when the PGN does not identify one.
 
 Public accessibility is not redistribution permission. Imports default to
 local personal use; ChessMentor does not package or redistribute study

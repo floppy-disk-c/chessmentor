@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import chess
 import pytest
 
 from core.opening_academy import (
@@ -11,14 +12,18 @@ from core.opening_academy import (
     get_documented_move_options,
     get_opening_chapters,
     get_opening_mastery,
+    get_starter_content,
     import_lichess_study,
     is_theory_complete,
     is_variation_unlocked,
     list_opening_studies,
+    list_starter_openings,
     list_variation_lines,
     mark_theory_complete,
     record_opening_attempt,
+    seed_starter_repertoire,
     set_study_reviewed,
+    set_starter_opening_enabled,
     validate_documented_move,
 )
 from database import db
@@ -260,3 +265,74 @@ def test_combined_curriculum_groups_identical_lines_without_dropping_conflicts(
         for group in groups
         for source in group["sources"]
     } == set(study_ids)
+
+
+def test_starter_repertoire_seeds_once_and_preserves_user_changes(
+    tmp_path, monkeypatch
+):
+    _init_test_db(monkeypatch, tmp_path)
+    assert seed_starter_repertoire("Alice") == 10
+    assert len(list_starter_openings("Alice", side="white")) == 5
+    assert len(list_starter_openings("Alice", side="black")) == 5
+    assert seed_starter_repertoire("Alice") == 0
+
+    italian = next(
+        item for item in list_starter_openings("Alice", side="white")
+        if item["opening_name"] == "Italian Game"
+    )
+    assert italian["explanation"]
+    assert italian["plans"]
+    assert get_starter_content(italian["study_id"])["side"] == "white"
+    for starter in list_starter_openings("Alice", include_disabled=True):
+        for position in starter["practice_positions"]:
+            board = chess.Board(position["fen"])
+            assert board.is_valid()
+            assert board.turn == (
+                chess.WHITE if starter["side"] == "white" else chess.BLACK
+            )
+
+    with db.get_connection() as connection:
+        connection.execute(
+            "UPDATE opening_studies SET opening_name = ? WHERE study_id = ?",
+            ("My Italian notes", italian["study_id"]),
+        )
+        connection.execute(
+            "UPDATE opening_chapters SET chapter_name = ? WHERE study_id = ?",
+            ("My chapter name", italian["study_id"]),
+        )
+    seed_starter_repertoire("Alice")
+    study = next(
+        item for item in list_opening_studies()
+        if item["study_id"] == italian["study_id"]
+    )
+    assert study["opening_name"] == "My Italian notes"
+    assert get_opening_chapters(italian["study_id"])[0]["chapter_name"] == (
+        "My chapter name"
+    )
+
+
+def test_starter_enablement_is_account_scoped_and_manual_studies_remain(
+    tmp_path, monkeypatch
+):
+    _init_test_db(monkeypatch, tmp_path)
+    seed_starter_repertoire("Alice")
+    seed_starter_repertoire("Bob")
+    italian_id = next(
+        item["study_id"]
+        for item in list_starter_openings("Alice", side="white")
+        if item["opening_name"] == "Italian Game"
+    )
+    set_starter_opening_enabled("Alice", italian_id, False)
+    assert len(list_starter_openings("Alice", side="white")) == 4
+    assert len(list_starter_openings("Bob", side="white")) == 5
+    assert len(list_starter_openings(
+        "Alice", side="white", include_disabled=True
+    )) == 5
+
+    import_lichess_study(STUDY_ID, "London System", PGN)
+    assert any(
+        study["study_id"] == STUDY_ID
+        for study in list_opening_studies()
+    )
+    db.init_database()
+    assert len(list_starter_openings("Alice", side="black")) == 5

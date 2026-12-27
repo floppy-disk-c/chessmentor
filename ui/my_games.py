@@ -4,9 +4,11 @@ from core.chess_com import get_active_username, get_current_rapid_rating
 from core.game_import import (
     import_status_message,
     load_more_games,
+    sync_recent_games,
 )
 from database.db import (
     get_game_count,
+    get_game_sync_state,
     get_import_progress,
     get_latest_review_rating,
     get_recent_games,
@@ -27,7 +29,7 @@ def _reset_games_page():
 
 def _open_game(game_id):
     st.session_state["review_game_id"] = game_id
-    st.session_state["sidebar_navigation"] = "▣  Game Review"
+    st.session_state["sidebar_navigation"] = "▣ Game Review"
     st.session_state.pop("review_game_select", None)
 
 
@@ -183,7 +185,7 @@ def _show_history(games):
             "Import games",
             key="empty_history_import",
             on_click=lambda: st.session_state.update(
-                sidebar_navigation="▣  Game Review"
+                sidebar_navigation="▣ Game Review"
             ),
         )
         return
@@ -232,13 +234,41 @@ def show_statistics():
 
 
 def show_my_games():
-    st.markdown("### My Games")
-    st.caption("Your imported Chess.com games, ready to review.")
+    st.markdown('<div class="cm-eyebrow">Game library</div>', unsafe_allow_html=True)
+    st.title("Recent Games")
+    st.caption("Your locally saved Chess.com games. The library stays available if sync is offline.")
     username = get_active_username(st.session_state)
     if not username:
         st.info("Set your Chess.com account in Settings to view your games.")
         return
+
     progress = get_import_progress(username)
+    refresh_column, sync_column = st.columns([1, 2.5], vertical_alignment="center")
+    with refresh_column:
+        if st.button("↻ Refresh games", key="refresh_recent_games", type="primary"):
+            try:
+                with st.spinner("Checking your latest Chess.com games..."):
+                    result = sync_recent_games(username)
+                st.session_state["game_import_notice"] = {
+                    "username": username.casefold(),
+                    "message": import_status_message(result),
+                }
+                st.rerun()
+            except Exception as error:
+                st.error(f"Could not refresh games. Your saved library is unchanged: {error}")
+    with sync_column:
+        last_sync_at = (
+            progress["last_sync_at"]
+            if progress and progress["last_sync_at"]
+            else (
+                get_game_sync_state(username) or {}
+            ).get("last_sync_at")
+        )
+        if last_sync_at:
+            st.caption(f"Last synchronized · {last_sync_at} UTC")
+        else:
+            st.caption("Not synchronized yet · Refresh to import your latest games.")
+
     if st.button(
         "Load More Games",
         key="load_more_games_library",

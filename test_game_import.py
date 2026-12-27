@@ -3,7 +3,11 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from database import db
-from core.game_import import import_recent_games, load_more_games
+from core.game_import import (
+    import_recent_games,
+    load_more_games,
+    sync_recent_games,
+)
 
 
 def _game(game_id, end_time, white, black):
@@ -99,3 +103,58 @@ def test_import_pagination_is_persistent_and_scoped_by_username():
                 game["chess_com_game_id"]
                 for game in db.get_recent_games(username="Bob")
             ] == ["shared-url"]
+            assert db.get_game_sync_state("Alice")["last_sync_at"]
+
+
+def test_manual_sync_updates_only_recent_account_games_and_preserves_cursor():
+    with TemporaryDirectory() as directory:
+        data_directory = Path(directory)
+        with (
+            patch.object(db, "DATABASE_PATH", data_directory / "games.db"),
+            patch.object(db, "DATA_DIR", data_directory),
+        ):
+            db.init_database()
+            existing = _game("same-url", 200, "Alice", "Bob")
+            db.save_games([existing], "Alice")
+            db.save_games([existing], "OtherAccount")
+            db.save_import_progress(
+                "Alice",
+                archive_url="prior-cursor-archive",
+                game_id="prior-cursor-game",
+                has_more=True,
+                games_loaded=1,
+            )
+            updated = _game("same-url", 210, "Alice", "Carol")
+            updated["pgn"] = None
+            updated["white_rating"] = 1300
+            added = _game("new-url", 220, "Alice", "Dana")
+
+            with patch(
+                "core.game_import.fetch_latest_games",
+                return_value=[updated, added],
+            ) as fetch_latest:
+                result = sync_recent_games("Alice")
+
+            assert result["imported"] == 1
+            assert result["duplicates"] == 1
+            assert fetch_latest.call_args.kwargs == {
+                "force_refresh": True,
+            }
+            assert db.get_import_progress("Alice")["archive_url"] == (
+                "prior-cursor-archive"
+            )
+            assert db.get_import_progress("Alice")["game_id"] == (
+                "prior-cursor-game"
+            )
+            alice_games = db.get_recent_games(username="Alice")
+            alice_existing = next(
+                game for game in alice_games
+                if game["chess_com_game_id"] == "same-url"
+            )
+            assert alice_existing["black_player"] == "Carol"
+            assert alice_existing["white_rating"] == 1300
+            assert alice_existing["pgn"] == existing["pgn"]
+            other_game = db.get_recent_games(username="OtherAccount")[0]
+            assert other_game["black_player"] == "Bob"
+            assert db.get_game_count(username="Alice") == 2
+            assert db.get_game_sync_state("Alice")["last_sync_at"]

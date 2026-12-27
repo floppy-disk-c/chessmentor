@@ -1,0 +1,182 @@
+[
+  {
+    "study_id": "CMW00001",
+    "side": "white",
+    "opening_name": "Italian Game",
+    "explanation": "The Italian develops the kingside pieces quickly and points the bishop toward the vulnerable f7 square. The quiet d3 setup is a patient way to castle and improve pieces before opening the center.",
+    "plans": [
+      "Develop Nf3 and Bc4, then castle early.",
+      "Use c3 and d4 when development is ready to challenge the center.",
+      "Watch f7, but do not sacrifice there without checking the opponent's replies."
+    ],
+    "practice_positions": [
+      {
+        "moves": ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "g8f6"],
+        "prompt": "Find a developing move that prepares castling and keeps pressure on the center."
+      }
+    ],
+    "pgn": "[Event \"ChessMentor Starter\"]\n[Opening \"Italian Game\"]\n[ChapterName \"A calm center and active bishops\"]\n[Annotator \"ChessMentor\"]\n[ECO \"C50\"]\n\n1. e4 {Take central space and open lines for the bishop and queen.} e5 2. Nf3 {Develop while attacking the e5 pawn.} Nc6 3. Bc4 {Aim at f7 and prepare to castle.} Bc5 (3... Nf6 4. d3 {Choose a steady setup and finish development before opening the center.}) 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ *"
+  },
+  {
+    "study_id": "CMW00002",
+    "side": "white",
+    "opening_name": "London System",
+    "explanation": "The London builds a reliable development shape with the dark-squared bishop outside the pawn chain. Learn the setup, but still respond to central moves rather than playing the same moves automatically.",
+    "plans": [
+      "Develop Bf4 before closing the diagonal with e3.",
+      "Support the center with Nf3, c3, and often Bd3.",
+      "Castle, then decide whether e4 or a queenside expansion fits the position."
+    ],
+    "practice_positions": [
+      {
+        "moves": ["d2d4", "d7d5", "c1f4", "g8f6", "e2e3", "e7e6", "g1f3", "f8d6"],
+        "prompt": "Choose a natural developing move that reinforces the center and helps prepare castling."
+      }
+    ],
+    "pgn": "[Event \"ChessMentor Starter\"]\n[Opening \"London System\"]\n[ChapterName \"A sound setup with active development\"]\n[Annotator \"ChessMentor\"]\n[ECO \"D02\"]\n\n1. d4 {Claim central space and make room for the light-squared bishop.} d5 2. Bf4 {Develop the bishop before playing e3.} Nf6 (2... c5 3. e3 Nc6 {Black challenges the center early; develop and keep d4 supported.}) 3. e3 {Support d4 and open the dark-squared bishop.} e6 4. Nf3 {Develop toward the center.} Bd6 5. Bg3 {Keep the bishop pair without trading automatically.} *"
+  },
+  {
+    "study_id": "CMW00003",
+    "side": "white",
+    "opening_name": "Scotch Game",
+    "explanation": "The Scotch opens the center early with d4. White trades the d-pawn for Black's e-pawn and gets active central squares; development and king safety matter more than keeping every pawn.",
+    "plans": [
+      "Use Nxd4 to recapture and place a knight in the center.",
+      "Develop the bishops and castle before starting a kingside attack.",
+      "If Black exchanges on c6, recapture while keeping the center active."
+    ],
+    "practice_positions": [
+      {
+        "moves": ["e2e4", "e7e5", "g1f3", "b8c6", "d2d4", "e5d4", "f3d4", "f8c5"],
+        "prompt": "The central knight is active. Develop a piece that supports it and keeps your king safe."
+      }
+    ],
+    "pgn": "[Event \"ChessMentor Starter\"]\n[Opening \"Scotch Game\"]\n[ChapterName \"Open the center with preparation\"]\n[Annotator \"ChessMentor\"]\n[ECO \"C45\"]\n\n1. e4 {Claim the center.} e5 2. Nf3 Nc6 3. d4 {Open the position while Black's king is still in the center.} exd4 4. Nxd4 {Recapture with a piece and occupy a central square.} Bc5 (4... Nf6 5. Nxc6 bxc6 {Black accepts doubled pawns in exchange for active lines.}) 5. Nb3 Bb6 *"
+  },
+  {
+    "study_id": "CMW00004",
+    "side": "white",
+    "opening_name": "Vienna Game",
+    "explanation": "The Vienna develops the queen's knight before choosing a central plan. The f-pawn advance can create attacking chances, but it also loosens the king, so develop and castle with care.",
+    "plans": [
+      "Develop Nc3 and support e4 before choosing an attack.",
+      "After f4, be ready to meet central counterplay with accurate development.",
+      "Use Nf3 and castle rather than moving the same attacking piece repeatedly."
+    ],
+    "practice_positions": [
+      {
+        "moves": ["e2e4", "e7e5", "b1c3", "g8f6", "f2f4", "d7d5"],
+        "prompt": "Black has challenged the center. Look for a legal way to keep the e-pawn active."
+      }
+    ],
+    "pgn": "[Event \"ChessMentor Starter\"]\n[Opening \"Vienna Game\"]\n[ChapterName \"Develop first, then choose the f-pawn plan\"]\n[Annotator \"ChessMentor\"]\n[ECO \"C25\"]\n\n1. e4 {Take central space.} e5 2. Nc3 {Develop and support e4.} Nf6 3. f4 {Choose an ambitious plan, accepting that the king side becomes less sheltered.} (3. g3 Nc6 4. Bg2 {A quieter development scheme keeps the king safer.}) d5 4. fxe5 Nxe4 5. Nf3 *"
+  },
+  {
+    "study_id": "CMW00005",
+    "side": "white",
+    "opening_name": "Queen's Gambit",
+    "explanation": "The Queen's Gambit offers the c-pawn to influence the center; it is not a forced pawn sacrifice. Against the declined setup, White builds central space and develops naturally.",
+    "plans": [
+      "Use c4 to challenge d5 and make room for the c1 bishop.",
+      "Develop Nc3 and Nf3, then support the center with e3.",
+      "If Black accepts c4, recover the pawn when it is safe instead of rushing."
+    ],
+    "practice_positions": [
+      {
+        "moves": ["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6"],
+        "prompt": "Choose a developing move that adds pressure to d5 and supports the center."
+      }
+    ],
+    "pgn": "[Event \"ChessMentor Starter\"]\n[Opening \"Queen's Gambit\"]\n[ChapterName \"Central pressure against declined and accepted setups\"]\n[Annotator \"ChessMentor\"]\n[ECO \"D30\"]\n\n1. d4 {Claim central space.} d5 2. c4 {Challenge Black's central pawn.} e6 (2... dxc4 3. e3 Nf6 4. Bxc4 {White can calmly recover the pawn while developing.}) 3. Nc3 {Develop and increase pressure on d5.} Nf6 4. Bg5 {Develop with a useful pin.} Be7 5. e3 O-O {Black completes a sound setup.} *"
+  },
+  {
+    "study_id": "CMB00001",
+    "side": "black",
+    "opening_name": "Caro-Kann Defence",
+    "explanation": "The Caro-Kann supports ...d5 with a pawn before challenging White's e-pawn. Black usually gets a sturdy structure and a clear plan to develop the light-squared bishop.",
+    "plans": [
+      "Play ...c6 and ...d5 to contest the center.",
+      "After ...dxe4 and Nxe4, develop the c8 bishop actively, often to f5.",
+      "Avoid making extra pawn moves while pieces remain undeveloped."
+    ],
+    "practice_positions": [
+      {
+        "moves": ["e2e4", "c7c6", "d2d4", "d7d5", "b1c3", "d5e4", "c3e4"],
+        "prompt": "White has recaptured on e4. Find a useful developing move for Black's light-squared bishop."
+      }
+    ],
+    "pgn": "[Event \"ChessMentor Starter\"]\n[Opening \"Caro-Kann Defence\"]\n[ChapterName \"A sturdy center and active bishop\"]\n[Annotator \"ChessMentor\"]\n[ECO \"B15\"]\n\n1. e4 {White claims the center.} c6 {Prepare ...d5 without blocking the c-pawn's support.} 2. d4 d5 3. Nc3 (3. e5 Bf5 4. Nf3 e6 {Black develops behind a stable pawn chain and plans ...c5.}) dxe4 4. Nxe4 {White recaptures; now develop with tempo in mind.} Bf5 {Develop the bishop outside the pawn chain.} 5. Ng3 Bg6 *"
+  },
+  {
+    "study_id": "CMB00002",
+    "side": "black",
+    "opening_name": "French Defence",
+    "explanation": "The French places a pawn on e6 to prepare ...d5. Black challenges White's center from the side with ...c5, while planning how to free the light-squared bishop.",
+    "plans": [
+      "Establish ...e6 and ...d5, then attack d4 with ...c5.",
+      "Develop the knights before opening the position further.",
+      "Plan a route for the c8 bishop, often using ...b6 and ...Ba6 or a timely ...Bd7."
+    ],
+    "practice_positions": [
+      {
+        "moves": ["e2e4", "e7e6", "d2d4", "d7d5", "b1c3", "g8f6", "e4e5", "f6d7", "g1f3"],
+        "prompt": "White has advanced the e-pawn. Find Black's usual pawn break against d4."
+      }
+    ],
+    "pgn": "[Event \"ChessMentor Starter\"]\n[Opening \"French Defence\"]\n[ChapterName \"Challenge the center with ...c5\"]\n[Annotator \"ChessMentor\"]\n[ECO \"C00\"]\n\n1. e4 {White takes central space.} e6 {Prepare a strong reply in the center.} 2. d4 d5 3. Nc3 Nf6 {Develop and put pressure on e4.} (3... Bb4 4. e5 c5 {The pin is another way to pressure the center before it becomes fixed.}) 4. e5 Nfd7 {Retreat to a useful square and prepare counterplay.} 5. f4 c5 *"
+  },
+  {
+    "study_id": "CMB00003",
+    "side": "black",
+    "opening_name": "Scandinavian Defence",
+    "explanation": "The Scandinavian challenges e4 immediately. The queen recaptures on d5 and may move again, so Black should use the time to develop pieces and choose a safe queen square.",
+    "plans": [
+      "After ...Qxd5, move the queen when Nc3 attacks it and develop a piece each turn.",
+      "Develop ...Nf6 and ...Bf5 or ...Bg4 before launching a flank attack.",
+      "Keep the king safe; the opening is about sound development, not a queen chase."
+    ],
+    "practice_positions": [
+      {
+        "moves": ["e2e4", "d7d5", "e4d5", "d8d5", "b1c3", "d5a5", "d2d4", "g8f6", "g1f3"],
+        "prompt": "Develop another piece and prepare to castle rather than moving the queen again."
+      }
+    ],
+    "pgn": "[Event \"ChessMentor Starter\"]\n[Opening \"Scandinavian Defence\"]\n[ChapterName \"Meet the early queen with development\"]\n[Annotator \"ChessMentor\"]\n[ECO \"B01\"]\n\n1. e4 {White claims the center.} d5 {Challenge it at once.} 2. exd5 Qxd5 3. Nc3 {Develop with tempo by attacking the queen.} Qa5 (3... Qd6 4. d4 Nf6 {The queen can also retreat to d6; Black still needs quick development.}) 4. d4 Nf6 5. Nf3 c6 *"
+  },
+  {
+    "study_id": "CMB00004",
+    "side": "black",
+    "opening_name": "Queen's Gambit Declined",
+    "explanation": "The Queen's Gambit Declined keeps a pawn on d5 and supports it with ...e6. Black accepts a little less space in return for a solid center and straightforward development.",
+    "plans": [
+      "Support d5 with ...e6 and develop ...Nf6 and ...Be7.",
+      "Castle before looking for a freeing ...c5 or ...e5 break.",
+      "Avoid blocking the c8 bishop permanently; plan its development after the center is secure."
+    ],
+    "practice_positions": [
+      {
+        "moves": ["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6", "c1g5", "f8e7", "e2e3", "e8g8", "g1f3"],
+        "prompt": "Black has castled. Choose a freeing central plan while keeping d5 protected."
+      }
+    ],
+    "pgn": "[Event \"ChessMentor Starter\"]\n[Opening \"Queen's Gambit Declined\"]\n[ChapterName \"A solid center and timely pawn breaks\"]\n[Annotator \"ChessMentor\"]\n[ECO \"D30\"]\n\n1. d4 {White claims space.} d5 2. c4 {White challenges the center.} e6 {Support d5 and open the f8 bishop.} 3. Nc3 Nf6 4. Bg5 {Develop and pin the knight.} Be7 (4... Bb4 5. e3 {The bishop can pin the knight instead; White supports c4 and develops.}) 5. e3 O-O {Finish development before choosing a central break.} *"
+  },
+  {
+    "study_id": "CMB00005",
+    "side": "black",
+    "opening_name": "Slav Defence",
+    "explanation": "The Slav supports d5 with ...c6 while leaving the c8 bishop free to develop. Black's position is solid, and the accepted line shows how to hold the extra c-pawn only when development allows it.",
+    "plans": [
+      "Use ...c6 to support d5 without trapping the c8 bishop behind ...e6.",
+      "If taking on c4, develop the bishop actively and be ready to return the pawn.",
+      "Develop ...Nf6 and ...Bf5 or ...Bg4, then castle."
+    ],
+    "practice_positions": [
+      {
+        "moves": ["d2d4", "d7d5", "c2c4", "c7c6", "g1f3", "g8f6", "b1c3", "d5c4", "a2a4"],
+        "prompt": "White is trying to recover the c4 pawn. Develop the c8 bishop to an active square."
+      }
+    ],
+    "pgn": "[Event \"ChessMentor Starter\"]\n[Opening \"Slav Defence\"]\n[ChapterName \"Support d5 and free the light-squared bishop\"]\n[Annotator \"ChessMentor\"]\n[ECO \"D10\"]\n\n1. d4 {White takes central space.} d5 2. c4 c6 {Support d5 and keep the c8 bishop's diagonal open.} 3. Nf3 Nf6 4. Nc3 dxc4 {Accept the pawn only with a plan to develop and return it if needed.} (4... e6 5. e3 {The solid ...e6 setup transposes toward Queen's Gambit Declined structures.}) 5. a4 Bf5 6. e3 e6 *"
+  }
+]

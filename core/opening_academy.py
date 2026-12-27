@@ -1,7 +1,9 @@
 import hashlib
 import io
+import json
 import re
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 import uuid
 
 import chess
@@ -12,10 +14,150 @@ from database.db import get_connection
 
 
 LICHESS_API = "https://lichess.org/api/study"
+STARTER_DATA = Path(__file__).resolve().parents[1] / "data" / "opening_starters.json"
 
 
 def _scope(username):
     return str(username or "__local__").strip() or "__local__"
+
+
+def seed_starter_repertoire(username):
+    """Install original starter studies once and enable them for this account."""
+    with STARTER_DATA.open(encoding="utf-8") as source:
+        openings = json.load(source)
+    scope = _scope(username)
+    inserted = 0
+    with get_connection() as connection:
+        for opening in openings:
+            study_id = opening["study_id"]
+            pgn_text = opening["pgn"]
+            games = _read_games(pgn_text)
+            if len(games) != 1:
+                raise ValueError(f"Starter {study_id} must have one chapter")
+            source_version = "sha256:" + hashlib.sha256(
+                pgn_text.encode("utf-8")
+            ).hexdigest()
+            cursor = connection.execute("""
+                INSERT OR IGNORE INTO opening_studies (
+                    study_id, opening_name, study_name, author, source_url,
+                    license_info, permission_status, source_version, reviewed
+                )
+                VALUES (?, ?, ?, 'ChessMentor', '', 'Original ChessMentor content',
+                    'original', ?, 1)
+            """, (
+                study_id,
+                opening["opening_name"],
+                "ChessMentor Beginner Starter",
+                source_version,
+            ))
+            inserted += cursor.rowcount
+            game = games[0]
+            chapter_id = "main"
+            connection.execute("""
+                INSERT OR IGNORE INTO opening_chapters (
+                    study_id, chapter_id, chapter_name, eco, pgn
+                )
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                study_id,
+                chapter_id,
+                "Main lines and alternatives",
+                game.headers.get("ECO"),
+                _dump_game(game),
+            ))
+            positions = []
+            for position in opening["practice_positions"]:
+                board = chess.Board()
+                for uci in position["moves"]:
+                    move = chess.Move.from_uci(uci)
+                    if move not in board.legal_moves:
+                        raise ValueError(
+                            f"Illegal starter practice move in {study_id}: {uci}"
+                        )
+                    board.push(move)
+                positions.append({
+                    "fen": board.fen(),
+                    "prompt": position["prompt"],
+                })
+            connection.execute("""
+                INSERT OR IGNORE INTO opening_starter_content (
+                    study_id, side, explanation, plans_json,
+                    practice_positions_json
+                )
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                study_id,
+                opening["side"],
+                opening["explanation"],
+                json.dumps(opening["plans"]),
+                json.dumps(positions),
+            ))
+            connection.execute("""
+                INSERT OR IGNORE INTO opening_starter_preferences (
+                    username, study_id, enabled
+                )
+                VALUES (?, ?, 1)
+            """, (scope, study_id))
+    return inserted
+
+
+def list_starter_openings(username, *, side=None, include_disabled=False):
+    conditions = ["p.username = ? COLLATE NOCASE"]
+    parameters = [_scope(username)]
+    if side is not None:
+        if side not in {"white", "black"}:
+            raise ValueError("Starter side must be white or black")
+        conditions.append("c.side = ?")
+        parameters.append(side)
+    if not include_disabled:
+        conditions.append("p.enabled = 1")
+    with get_connection() as connection:
+        rows = connection.execute(f"""
+            SELECT s.study_id, s.opening_name, c.side, c.explanation,
+                c.plans_json, c.practice_positions_json, p.enabled
+            FROM opening_studies s
+            JOIN opening_starter_content c ON c.study_id = s.study_id
+            JOIN opening_starter_preferences p ON p.study_id = s.study_id
+            WHERE {' AND '.join(conditions)}
+            ORDER BY c.side, s.opening_name COLLATE NOCASE
+        """, parameters).fetchall()
+    result = []
+    for row in rows:
+        opening = dict(row)
+        opening["plans"] = json.loads(opening.pop("plans_json"))
+        opening["practice_positions"] = json.loads(
+            opening.pop("practice_positions_json")
+        )
+        opening["enabled"] = bool(opening["enabled"])
+        result.append(opening)
+    return result
+
+
+def set_starter_opening_enabled(username, study_id, enabled):
+    with get_connection() as connection:
+        cursor = connection.execute("""
+            UPDATE opening_starter_preferences SET enabled = ?,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE username = ? COLLATE NOCASE AND study_id = ?
+        """, (int(bool(enabled)), _scope(username), study_id))
+    if not cursor.rowcount:
+        raise ValueError("Starter opening is not available for this account")
+
+
+def get_starter_content(study_id):
+    with get_connection() as connection:
+        row = connection.execute("""
+            SELECT side, explanation, plans_json, practice_positions_json
+            FROM opening_starter_content WHERE study_id = ?
+        """, (study_id,)).fetchone()
+    if row is None:
+        return None
+    return {
+        "side": row["side"],
+        "explanation": row["explanation"],
+        "plans": json.loads(row["plans_json"]),
+        "practice_positions": json.loads(row["practice_positions_json"]),
+    }
 
 
 def _study_id(value):
@@ -319,6 +461,162 @@ def validate_documented_move(pgn_text, path, played_uci):
     }
 
 
+def position_for_path(pgn_text, path):
+    game = _read_games(pgn_text)[0]
+    board = game.board()
+    node = game
+    for branch_index in path:
+        if not isinstance(branch_index, int) or not 0 <= branch_index < len(
+            node.variations
+        ):
+            raise ValueError("Variation path is not present in the source study")
+        node = node.variations[branch_index]
+        board.push(node.move)
+    return board
+
+
+def validate_repertoire_move(pgn_text, path, fen, played_uci):
+    expected_board = position_for_path(pgn_text, path)
+    if not isinstance(fen, str):
+        return {"status": "illegal_position", "fen": expected_board.fen()}
+    try:
+        board = chess.Board(fen)
+        if not board.is_valid():
+            return {"status": "illegal_position", "fen": expected_board.fen()}
+    except (TypeError, ValueError):
+        return {"status": "illegal_position", "fen": expected_board.fen()}
+    if board.fen() != expected_board.fen():
+        return {"status": "stale_position", "fen": expected_board.fen()}
+    try:
+        move = chess.Move.from_uci(played_uci)
+    except (TypeError, ValueError):
+        return {"status": "illegal_move", "fen": board.fen()}
+    if move not in board.legal_moves:
+        return {"status": "illegal_move", "fen": board.fen()}
+    options = get_documented_move_options(pgn_text, path)
+    matching = next((option for option in options if option["uci"] == move.uci()), None)
+    board.push(move)
+    if matching is None:
+        return {
+            "status": "not_covered",
+            "fen": board.fen(),
+            "move": move.uci(),
+            "alternatives": options,
+        }
+    return {
+        "status": "matched",
+        "fen": board.fen(),
+        "move": matching,
+        "path": [*path, matching["branch_index"]],
+        "alternatives": options,
+    }
+
+
+def advance_opponent_mainline(pgn_text, path, fen, user_side):
+    if user_side not in {"white", "black"}:
+        raise ValueError("Practice side must be white or black")
+    board = chess.Board(fen)
+    moves = []
+    current_path = list(path)
+    user_color = chess.WHITE if user_side == "white" else chess.BLACK
+    while board.turn != user_color:
+        options = get_documented_move_options(pgn_text, current_path)
+        if not options:
+            break
+        response = options[0]
+        board.push_uci(response["uci"])
+        current_path.append(response["branch_index"])
+        moves.append(response)
+    return {"fen": board.fen(), "path": current_path, "moves": moves}
+
+
+def get_opening_practice_session(username, study_id, chapter_id):
+    with get_connection() as connection:
+        row = connection.execute("""
+            SELECT * FROM opening_practice_sessions
+            WHERE username = ? COLLATE NOCASE AND study_id = ?
+                AND chapter_id = ? AND status = 'active'
+            ORDER BY updated_at DESC, rowid DESC LIMIT 1
+        """, (_scope(username), study_id, chapter_id)).fetchone()
+    if row is None:
+        return None
+    session = dict(row)
+    session["node_path"] = json.loads(session.pop("node_path_json"))
+    session["completed_positions"] = json.loads(
+        session.pop("completed_positions_json")
+    )
+    session["state"] = json.loads(session.pop("state_json"))
+    return session
+
+
+def save_opening_practice_session(
+    username,
+    session_id,
+    study_id,
+    chapter_id,
+    side,
+    mode,
+    node_path,
+    fen,
+    completed_positions,
+    state,
+    *,
+    status="active",
+):
+    if side not in {"white", "black"}:
+        raise ValueError("Practice side must be white or black")
+    if mode not in {"guided", "test"}:
+        raise ValueError("Practice mode must be guided or test")
+    if status not in {"active", "completed"}:
+        raise ValueError("Practice status must be active or completed")
+    if not isinstance(node_path, list) or not isinstance(completed_positions, list):
+        raise ValueError("Practice path and completed positions must be lists")
+    if not isinstance(state, dict):
+        raise ValueError("Practice state must be an object")
+    board = chess.Board(fen)
+    if not board.is_valid():
+        raise ValueError("Practice session FEN is invalid")
+    with get_connection() as connection:
+        chapter = connection.execute("""
+            SELECT pgn FROM opening_chapters
+            WHERE study_id = ? AND chapter_id = ?
+        """, (study_id, chapter_id)).fetchone()
+        if chapter is None:
+            raise ValueError("Practice chapter is not available")
+        position_for_path(chapter["pgn"], node_path)
+        connection.execute("""
+            INSERT INTO opening_practice_sessions (
+                username, session_id, study_id, chapter_id, side, mode,
+                node_path_json, fen, completed_positions_json, state_json,
+                status, updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(username, session_id) DO UPDATE SET
+                study_id = excluded.study_id,
+                chapter_id = excluded.chapter_id,
+                side = excluded.side,
+                mode = excluded.mode,
+                node_path_json = excluded.node_path_json,
+                fen = excluded.fen,
+                completed_positions_json = excluded.completed_positions_json,
+                state_json = excluded.state_json,
+                status = excluded.status,
+                updated_at = CURRENT_TIMESTAMP
+        """, (
+            _scope(username),
+            session_id,
+            study_id,
+            chapter_id,
+            side,
+            mode,
+            json.dumps(node_path),
+            board.fen(),
+            json.dumps(completed_positions),
+            json.dumps(state),
+            status,
+        ))
+
+
 def list_opening_studies(*, reviewed_only=False):
     query = """
         SELECT s.*, COUNT(c.chapter_id) AS chapter_count
@@ -425,6 +723,33 @@ def get_opening_chapters(study_id):
                 WHERE study_id = ? ORDER BY chapter_id
             """, (study_id,))
         ]
+
+
+def is_chapter_bookmarked(username, study_id, chapter_id):
+    with get_connection() as connection:
+        bookmark = connection.execute("""
+            SELECT 1 FROM opening_bookmarks
+            WHERE username = ? COLLATE NOCASE
+                AND study_id = ? AND chapter_id = ?
+        """, (_scope(username), study_id, chapter_id)).fetchone()
+    return bookmark is not None
+
+
+def set_chapter_bookmarked(username, study_id, chapter_id, bookmarked):
+    with get_connection() as connection:
+        if bookmarked:
+            connection.execute("""
+                INSERT OR IGNORE INTO opening_bookmarks (
+                    username, study_id, chapter_id
+                )
+                VALUES (?, ?, ?)
+            """, (_scope(username), study_id, chapter_id))
+        else:
+            connection.execute("""
+                DELETE FROM opening_bookmarks
+                WHERE username = ? COLLATE NOCASE
+                    AND study_id = ? AND chapter_id = ?
+            """, (_scope(username), study_id, chapter_id))
 
 
 def set_study_reviewed(study_id, reviewed):

@@ -1,6 +1,11 @@
 from unittest.mock import patch
 
-from core.chess_com import fetch_games_page, parse_game
+from core.chess_com import (
+    fetch_games_page,
+    fetch_latest_games,
+    get_archives,
+    parse_game,
+)
 
 
 def _api_game(game_id, end_time, time_class="rapid"):
@@ -191,3 +196,45 @@ def test_summary_recognizes_draw_termination_for_either_player():
 
     assert summary["result"] == "1/2-1/2"
     assert summary["rated"] is None
+
+
+def test_api_response_cache_is_account_scoped_and_returns_independent_values(
+    monkeypatch,
+):
+    monkeypatch.setattr("core.chess_com._api_cache", {})
+    response = type(
+        "Response",
+        (),
+        {
+            "raise_for_status": lambda self: None,
+            "json": lambda self: {"archives": ["alice-archive"]},
+        },
+    )()
+    with patch("core.chess_com.requests.get", return_value=response) as request:
+        alice_archives = get_archives("alice")
+        alice_archives.clear()
+        assert get_archives("alice") == ["alice-archive"]
+        assert get_archives("bob") == ["alice-archive"]
+
+    assert request.call_count == 2
+    assert request.call_args_list[0].args[0].endswith("/alice/games/archives")
+    assert request.call_args_list[1].args[0].endswith("/bob/games/archives")
+
+
+def test_incremental_refresh_reads_only_the_two_latest_archives(monkeypatch):
+    monkeypatch.setattr(
+        "core.chess_com.get_archives",
+        lambda username, *, use_cache: ["old", "previous", "latest"],
+    )
+    fetched = []
+
+    def fetch_month(archive, *, use_cache):
+        fetched.append((archive, use_cache))
+        return _games(archive, 10, 2)
+
+    monkeypatch.setattr("core.chess_com.fetch_monthly_games", fetch_month)
+    games = fetch_latest_games("alice", force_refresh=True)
+
+    assert [archive for archive, _ in fetched] == ["previous", "latest"]
+    assert all(not use_cache for _, use_cache in fetched)
+    assert {game["archive_url"] for game in games} == {"previous", "latest"}

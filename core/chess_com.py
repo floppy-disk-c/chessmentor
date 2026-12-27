@@ -1,6 +1,9 @@
 from datetime import datetime, timezone
+from copy import deepcopy
 import json
 from pathlib import Path
+import threading
+import time
 
 import requests
 
@@ -28,6 +31,40 @@ ACCOUNT_SESSION_KEYS = (
     "game_import_notice",
     "review_username",
 )
+_API_CACHE_TTL_SECONDS = 300
+_API_CACHE_MAX_ENTRIES = 128
+_api_cache = {}
+_api_cache_lock = threading.Lock()
+
+
+def _get_json(url, *, use_cache=True):
+    now = time.monotonic()
+    if use_cache:
+        with _api_cache_lock:
+            cached = _api_cache.get(url)
+            if cached and now - cached[0] < _API_CACHE_TTL_SECONDS:
+                return deepcopy(cached[1])
+
+    response = requests.get(
+        url,
+        headers={"User-Agent": "ChessMentor/1.0"},
+        timeout=30,
+    )
+    response.raise_for_status()
+    payload = response.json()
+
+    if use_cache:
+        with _api_cache_lock:
+            expired = [
+                key for key, (saved_at, _) in _api_cache.items()
+                if now - saved_at >= _API_CACHE_TTL_SECONDS
+            ]
+            for key in expired:
+                _api_cache.pop(key, None)
+            if len(_api_cache) >= _API_CACHE_MAX_ENTRIES:
+                _api_cache.pop(next(iter(_api_cache)))
+            _api_cache[url] = (now, deepcopy(payload))
+    return payload
 
 
 def load_account_preference():
@@ -89,33 +126,13 @@ def activate_account(session_state, username, remember_me=False):
     return active_username
 
 
-def get_archives(username):
+def get_archives(username, *, use_cache=True):
     url = f"{BASE_URL}/{username}/games/archives"
-
-    headers = {
-        "User-Agent": "ChessMentor/1.0"
-    }
-
-    response = requests.get(url, headers=headers, timeout=20)
-    response.raise_for_status()
-
-    return response.json().get("archives", [])
+    return _get_json(url, use_cache=use_cache).get("archives", [])
 
 
-def fetch_monthly_games(archive_url):
-    headers = {
-        "User-Agent": "ChessMentor/1.0"
-    }
-
-    response = requests.get(
-        archive_url,
-        headers=headers,
-        timeout=30
-    )
-
-    response.raise_for_status()
-
-    return response.json().get("games", [])
+def fetch_monthly_games(archive_url, *, use_cache=True):
+    return _get_json(archive_url, use_cache=use_cache).get("games", [])
 
 
 def parse_game(game):
@@ -213,11 +230,16 @@ def fetch_games_page(
     cursor=None,
     limit=100,
     time_class="rapid",
+    force_refresh=False,
 ):
     if limit <= 0:
         raise ValueError("Page size must be greater than zero")
 
-    archives = get_archives(username)
+    archives = (
+        get_archives(username, use_cache=False)
+        if force_refresh
+        else get_archives(username)
+    )
     if not archives:
         return {
             "games": [],
@@ -244,7 +266,12 @@ def fetch_games_page(
 
     while archive_index >= 0 and len(collected) < limit:
         archive_url = archives[archive_index]
-        games = _newest_first(fetch_monthly_games(archive_url))
+        month_games = (
+            fetch_monthly_games(archive_url, use_cache=False)
+            if force_refresh
+            else fetch_monthly_games(archive_url)
+        )
+        games = _newest_first(month_games)
         start_index = 0
 
         if cursor and archive_url == cursor.get("archive_url"):
@@ -297,6 +324,23 @@ def fetch_games_page(
         "cursor": last_cursor,
         "has_more": False,
     }
+
+
+def fetch_latest_games(username, *, force_refresh=False):
+    """Fetch recent archive summaries only; never walk the account history."""
+    archives = get_archives(username, use_cache=not force_refresh)
+    if not archives:
+        return []
+
+    games = []
+    for archive_url in archives[-2:]:
+        for game in fetch_monthly_games(
+            archive_url,
+            use_cache=not force_refresh,
+        ):
+            game["archive_url"] = archive_url
+            games.append(parse_game(game))
+    return _newest_first(games)
 
 
 def fetch_all_games(username, limit=100):

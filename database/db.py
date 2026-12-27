@@ -145,6 +145,12 @@ def init_database():
             )
         """)
         connection.execute("""
+            CREATE TABLE IF NOT EXISTS game_sync_state (
+                username TEXT NOT NULL PRIMARY KEY COLLATE NOCASE,
+                last_sync_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        connection.execute("""
             CREATE TABLE IF NOT EXISTS game_reviews (
                 username TEXT NOT NULL COLLATE NOCASE,
                 chess_com_game_id TEXT NOT NULL,
@@ -269,6 +275,16 @@ def init_database():
                 pgn TEXT NOT NULL,
                 PRIMARY KEY (study_id, chapter_id)
             );
+            CREATE TABLE IF NOT EXISTS opening_bookmarks (
+                username TEXT NOT NULL COLLATE NOCASE,
+                study_id TEXT NOT NULL,
+                chapter_id TEXT NOT NULL,
+                bookmarked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (username, study_id, chapter_id),
+                FOREIGN KEY (study_id, chapter_id)
+                    REFERENCES opening_chapters(study_id, chapter_id)
+                    ON DELETE CASCADE
+            );
             CREATE TABLE IF NOT EXISTS opening_curricula (
                 curriculum_id TEXT PRIMARY KEY,
                 name TEXT NOT NULL,
@@ -286,6 +302,24 @@ def init_database():
                 session_id TEXT NOT NULL,
                 started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (username, session_id)
+            );
+            CREATE TABLE IF NOT EXISTS opening_practice_sessions (
+                username TEXT NOT NULL COLLATE NOCASE,
+                session_id TEXT NOT NULL,
+                study_id TEXT NOT NULL,
+                chapter_id TEXT NOT NULL,
+                side TEXT NOT NULL CHECK (side IN ('white', 'black')),
+                mode TEXT NOT NULL CHECK (mode IN ('guided', 'test')),
+                node_path_json TEXT NOT NULL,
+                fen TEXT NOT NULL,
+                completed_positions_json TEXT NOT NULL DEFAULT '[]',
+                state_json TEXT NOT NULL DEFAULT '{}',
+                status TEXT NOT NULL DEFAULT 'active',
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (username, session_id),
+                FOREIGN KEY (study_id, chapter_id)
+                    REFERENCES opening_chapters(study_id, chapter_id)
+                    ON DELETE CASCADE
             );
             CREATE TABLE IF NOT EXISTS opening_theory_progress (
                 username TEXT NOT NULL COLLATE NOCASE,
@@ -344,8 +378,91 @@ def init_database():
         for statement in training_schema.split(";"):
             if statement.strip():
                 connection.execute(statement)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS lichess_connections (
+                username TEXT NOT NULL PRIMARY KEY COLLATE NOCASE,
+                lichess_username TEXT NOT NULL,
+                puzzle_rating INTEGER NOT NULL,
+                rating_deviation REAL,
+                token_fingerprint TEXT,
+                rating_updates_enabled INTEGER NOT NULL DEFAULT 0,
+                connected_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        lichess_connection_columns = {
+            row["name"]
+            for row in connection.execute(
+                "PRAGMA table_info(lichess_connections)"
+            ).fetchall()
+        }
+        if "token_fingerprint" not in lichess_connection_columns:
+            connection.execute(
+                "ALTER TABLE lichess_connections ADD COLUMN token_fingerprint TEXT"
+            )
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS puzzle_rating_preferences (
+                username TEXT NOT NULL PRIMARY KEY COLLATE NOCASE,
+                target_offset INTEGER NOT NULL DEFAULT 0,
+                accepted_deviation INTEGER NOT NULL DEFAULT 100,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS puzzle_history (
+                username TEXT NOT NULL COLLATE NOCASE,
+                puzzle_id TEXT NOT NULL REFERENCES puzzles(puzzle_id),
+                source TEXT NOT NULL,
+                rating INTEGER NOT NULL,
+                themes TEXT NOT NULL DEFAULT '',
+                fen TEXT NOT NULL,
+                solution TEXT NOT NULL,
+                solution_only INTEGER NOT NULL DEFAULT 0,
+                game_url TEXT,
+                session_id TEXT NOT NULL,
+                retrieved_at TEXT NOT NULL,
+                displayed_at TEXT NOT NULL,
+                last_displayed_at TEXT NOT NULL,
+                attempt_result INTEGER,
+                attempted_at TEXT,
+                marked INTEGER NOT NULL DEFAULT 0,
+                marked_at TEXT,
+                analysis_json TEXT,
+                submission_status TEXT NOT NULL DEFAULT 'local_only',
+                submission_error TEXT,
+                rating_diff INTEGER,
+                rating_after INTEGER,
+                PRIMARY KEY (username, puzzle_id)
+            )
+        """)
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS puzzle_history_user_displayed_idx
+            ON puzzle_history(username COLLATE NOCASE, displayed_at DESC)
+        """)
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS puzzle_history_user_marked_idx
+            ON puzzle_history(username COLLATE NOCASE, marked, marked_at DESC)
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS opening_starter_content (
+                study_id TEXT NOT NULL PRIMARY KEY,
+                side TEXT NOT NULL CHECK (side IN ('white', 'black')),
+                explanation TEXT NOT NULL,
+                plans_json TEXT NOT NULL,
+                practice_positions_json TEXT NOT NULL
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS opening_starter_preferences (
+                username TEXT NOT NULL COLLATE NOCASE,
+                study_id TEXT NOT NULL,
+                enabled INTEGER NOT NULL DEFAULT 1,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (username, study_id)
+            )
+        """)
 
-def save_games(games, username):
+def save_games(games, username, *, update_existing=False):
 
     username = username.strip()
     if not username:
@@ -401,7 +518,44 @@ def save_games(games, username):
                 imported += 1
             else:
                 duplicates += 1
-                if game.get("end_time") is not None:
+                if update_existing:
+                    connection.execute("""
+                        UPDATE games
+                        SET white_player = COALESCE(NULLIF(?, ''), white_player),
+                            black_player = COALESCE(NULLIF(?, ''), black_player),
+                            result = COALESCE(NULLIF(?, ''), result),
+                            pgn = COALESCE(?, pgn),
+                            archive_url = COALESCE(?, archive_url),
+                            played_at = COALESCE(NULLIF(?, ''), played_at),
+                            end_time = COALESCE(?, end_time),
+                            time_control = COALESCE(NULLIF(?, ''), time_control),
+                            time_class = COALESCE(NULLIF(?, ''), time_class),
+                            rated = COALESCE(?, rated),
+                            white_rating = COALESCE(?, white_rating),
+                            black_rating = COALESCE(?, black_rating)
+                        WHERE username = ? COLLATE NOCASE
+                            AND chess_com_game_id = ?
+                    """, (
+                        game["white"],
+                        game["black"],
+                        game.get("result", "*"),
+                        game.get("pgn"),
+                        game.get("archive_url"),
+                        game.get("date", ""),
+                        game.get("end_time"),
+                        game.get("time_control", ""),
+                        game.get("time_class", ""),
+                        (
+                            None
+                            if game.get("rated") is None
+                            else int(bool(game["rated"]))
+                        ),
+                        game.get("white_rating"),
+                        game.get("black_rating"),
+                        username,
+                        game["game_id"],
+                    ))
+                elif game.get("end_time") is not None:
                     connection.execute("""
                         UPDATE games
                         SET end_time = ?
@@ -455,12 +609,6 @@ def get_recent_games(
         return []
 
     with get_connection() as connection:
-        existing_columns = {
-            row["name"]
-            for row in connection.execute(
-                "PRAGMA table_info(games)"
-            ).fetchall()
-        }
         selected_columns = [
             "id",
             "chess_com_game_id",
@@ -481,9 +629,7 @@ def get_recent_games(
             "time_control",
             "time_class",
         ):
-            selected_columns.append(
-                column if column in existing_columns else f"NULL AS {column}"
-            )
+            selected_columns.append(column)
         query = (
             f"SELECT {', '.join(selected_columns)} FROM games"
         )
@@ -503,12 +649,7 @@ def get_recent_games(
             parameters.extend([pattern] * 4)
         if conditions:
             query += " WHERE " + " AND ".join(conditions)
-        order = (
-            "end_time DESC, id DESC"
-            if "end_time" in existing_columns
-            else "id DESC"
-        )
-        query += f" ORDER BY {order} LIMIT ? OFFSET ?"
+        query += " ORDER BY end_time DESC, id DESC LIMIT ? OFFSET ?"
         parameters.extend((limit, offset))
         games = connection.execute(query, parameters).fetchall()
 
@@ -658,12 +799,40 @@ def get_import_progress(username):
 
     with get_connection() as connection:
         progress = connection.execute("""
-            SELECT username, archive_url, game_id, has_more, games_loaded
-            FROM game_import_progress
-            WHERE username = ? COLLATE NOCASE
+            SELECT p.username, p.archive_url, p.game_id, p.has_more,
+                p.games_loaded, s.last_sync_at
+            FROM game_import_progress p
+            LEFT JOIN game_sync_state s
+                ON s.username = p.username COLLATE NOCASE
+            WHERE p.username = ? COLLATE NOCASE
         """, (username.strip(),)).fetchone()
 
     return dict(progress) if progress else None
+
+
+def get_game_sync_state(username):
+    if not username or not username.strip():
+        return None
+    with get_connection() as connection:
+        state = connection.execute("""
+            SELECT last_sync_at
+            FROM game_sync_state
+            WHERE username = ? COLLATE NOCASE
+        """, (username.strip(),)).fetchone()
+    return dict(state) if state else None
+
+
+def save_game_sync_state(username):
+    username = str(username or "").strip()
+    if not username:
+        raise ValueError("Chess.com username is required for sync state")
+    with get_connection() as connection:
+        connection.execute("""
+            INSERT INTO game_sync_state (username, last_sync_at)
+            VALUES (?, CURRENT_TIMESTAMP)
+            ON CONFLICT(username) DO UPDATE SET
+                last_sync_at = CURRENT_TIMESTAMP
+        """, (username,))
 
 
 def save_import_progress(

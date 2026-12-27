@@ -5,7 +5,6 @@ import chess
 import chess.pgn
 import chess.svg
 import streamlit as st
-import streamlit.components.v1 as components
 import streamlit.components.v2 as components_v2
 
 from core.chess_com import (
@@ -742,13 +741,13 @@ def _panel_styles():
         """
         <style>
         :root {
-            --review-bg:#171916;
-            --review-panel:#20231f;
-            --review-panel-2:#292c27;
-            --review-line:rgba(238,242,234,.09);
-            --review-text:#f2f4ef;
-            --review-muted:#a6ada2;
-            --review-green:#81b64c;
+            --review-bg:var(--cm-bg);
+            --review-panel:var(--cm-panel);
+            --review-panel-2:var(--cm-panel-raised);
+            --review-line:var(--cm-border);
+            --review-text:var(--cm-text);
+            --review-muted:var(--cm-muted);
+            --review-green:var(--cm-green);
         }
         [data-testid="stAppViewContainer"] { background:var(--review-bg); }
         [data-testid="stMainBlockContainer"] { max-width:1720px; padding-top:1.1rem; }
@@ -878,11 +877,11 @@ def _panel_styles():
             letter-spacing: .12em; text-transform: uppercase;
         }
         .review-card {
-            background: #262421; border: 1px solid rgba(255,255,255,.08);
-            border-radius: 12px; padding: 1rem 1.1rem; margin-bottom: .65rem;
+            background: var(--cm-panel); border: 1px solid var(--cm-border);
+            border-radius: 5px; padding: 1rem 1.1rem; margin-bottom: .65rem;
         }
         .review-callout {
-            background: #fff; color: #262421; border-radius: 12px;
+            background: var(--cm-panel-raised); color: var(--cm-text); border-radius: 5px;
             padding: .9rem 1rem; font-weight: 550; margin: .4rem 0 1rem;
         }
         .review-score {
@@ -917,8 +916,8 @@ def _panel_styles():
         .review-progress-note { color:#aaa39a; margin-top:.4rem; }
         .review-layout-board { min-width:0; }
         .review-layout-panel {
-            background:#262421; border:1px solid rgba(255,255,255,.08);
-            border-radius:12px; padding:.9rem;
+            background:var(--cm-panel); border:1px solid var(--cm-border);
+            border-radius:5px; padding:.9rem;
         }
         .review-move-table {
             max-height:300px; overflow-y:auto; padding-right:.25rem;
@@ -1079,10 +1078,10 @@ def _show_summary(selected_game, lessons, moves, rating, player_color):
             '<div class="review-board-frame">',
             unsafe_allow_html=True,
         )
-        components.html(
-            board_svg,
-            height=650,
-            scrolling=False,
+        st.html(
+            '<div style="width:100%;max-width:760px;margin:auto">'
+            + board_svg
+            + "</div>"
         )
         st.markdown("</div>", unsafe_allow_html=True)
 

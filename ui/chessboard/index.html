@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 4px; background: transparent; color: #e8ece8; }
+    #wrap { width: min(100%, 680px); margin: 0 auto; }
+    #board {
+      display: grid; grid-template-columns: repeat(8, 1fr);
+      width: 100%; aspect-ratio: 1; position: relative; overflow: hidden;
+      border: 2px solid #252925; border-radius: 2px; touch-action: none;
+      user-select: none;
+    }
+    .square {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      aspect-ratio: 1; cursor: pointer; font-size: clamp(2rem, 9.7vw, 5.2rem);
+      line-height: 1; touch-action: none;
+    }
+    .light { background: #d8b98b; }
+    .dark { background: #805b3b; }
+    .piece { cursor: grab; z-index: 1; filter: drop-shadow(0 1px 1px #0007); }
+    .piece:active { cursor: grabbing; }
+    .white-piece { color: #fffdf5; text-shadow: 0 1px 2px #30271f, 0 0 2px #30271f; }
+    .black-piece { color: #24211e; text-shadow: 0 1px 1px #eee8; }
+    .selected { box-shadow: inset 0 0 0 5px #f4ed54; }
+    .last-move { background-image: linear-gradient(#e9dc4a88, #e9dc4a88); }
+    .annotation { background-image: linear-gradient(#58a95b88, #58a95b88); }
+    .target::after {
+      content: ""; position: absolute; width: 25%; height: 25%; border-radius: 50%;
+      background: #10151055; pointer-events: none;
+    }
+    .target.occupied::after {
+      width: 86%; height: 86%; border: 5px solid #10151066; background: transparent;
+    }
+    .coordinate {
+      position: absolute; z-index: 2; left: 3px; bottom: 1px;
+      font: 700 clamp(9px, 1.7vw, 13px)/1 system-ui;
+      pointer-events: none;
+    }
+    .light .coordinate { color: #805b3b; }
+    .dark .coordinate { color: #ead4b5; }
+    #arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #controls { min-height: 35px; display: flex; align-items: center; gap: 8px; padding-top: 5px; }
+    #status { color: #a0aaa2; font-size: 13px; }
+    #promotion {
+      position: absolute; z-index: 5; inset: 0; display: none; align-items: center;
+      justify-content: center; background: #0009;
+    }
+    #promotion.show { display: flex; }
+    #promotion-options { display: flex; background: #242824; border: 1px solid #aaa; }
+    .promotion-piece {
+      padding: 5px 9px; font-size: 46px; cursor: pointer; background: transparent;
+      color: #eee; border: 0;
+    }
+    .promotion-piece:hover { background: #527d35; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="board" role="application" aria-label="Interactive chessboard">
+      <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+      <div id="promotion"><div id="promotion-options"></div></div>
+    </div>
+    <div id="controls"><span id="status">Drag a piece or select it, then choose a highlighted square.</span></div>
+  </div>
+  <script>
+    const boardEl = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    const promotionEl = document.getElementById("promotion");
+    const promotionOptions = document.getElementById("promotion-options");
+    const arrowSvg = document.getElementById("arrows");
+    const symbols = {
+      K:"♔", Q:"♕", R:"♖", B:"♗", N:"♘", P:"♙",
+      k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟"
+    };
+    const promotionSymbols = {q:"♛",r:"♜",b:"♝",n:"♞"};
+    let args = {};
+    let selected = null;
+    let legalMoves = [];
+    let eventCounter = 0;
+    let dragFrom = null;
+    let files = "abcdefgh";
+
+    function squareCoords(square) {
+      return {file: files.indexOf(square[0]), rank: Number(square[1])};
+    }
+    function orient(square) {
+      const {file, rank} = squareCoords(square);
+      return args.orientation === "black"
+        ? {x: 7-file, y: rank-1}
+        : {x: file, y: 8-rank};
+    }
+    function fenPieces(fen) {
+      const rows = fen.split(" ")[0].split("/");
+      const result = {};
+      rows.forEach((row, rowIndex) => {
+        let file = 0;
+        for (const token of row) {
+          if (/\d/.test(token)) file += Number(token);
+          else result[files[file++] + (8-rowIndex)] = token;
+        }
+      });
+      return result;
+    }
+    function sendMove(uci) {
+      eventCounter += 1;
+      statusEl.textContent = "Checking move…";
+      window.parent.postMessage({
+        isStreamlitMessage: true,
+        type: "streamlit:setComponentValue",
+        value: {eventId: Date.now() + ":" + eventCounter, uci, fen: args.fen}
+      }, "*");
+    }
+    function movesFrom(square) {
+      return legalMoves.filter(move => move.slice(0, 2) === square);
+    }
+    function moveTo(from, to) {
+      const candidates = movesFrom(from).filter(move => move.slice(2, 4) === to);
+      if (!candidates.length) return false;
+      if (candidates.length === 1 && candidates[0].length === 4) {
+        sendMove(candidates[0]);
+        return true;
+      }
+      showPromotion(candidates);
+      return true;
+    }
+    function showPromotion(candidates) {
+      promotionOptions.replaceChildren();
+      const pieceColor = args.fen.split(" ")[1] === "w" ? "white-piece" : "black-piece";
+      for (const move of candidates) {
+        const button = document.createElement("button");
+        button.className = "promotion-piece " + pieceColor;
+        button.type = "button";
+        button.textContent = promotionSymbols[move[4]];
+        button.setAttribute("aria-label", "Promote to " + move[4]);
+        button.onclick = () => {
+          promotionEl.classList.remove("show");
+          sendMove(move);
+        };
+        promotionOptions.append(button);
+      }
+      promotionEl.classList.add("show");
+    }
+    function squareClick(square) {
+      if (promotionEl.classList.contains("show")) return;
+      if (selected && moveTo(selected, square)) return;
+      const piece = fenPieces(args.fen)[square];
+      const turn = args.fen.split(" ")[1];
+      if (piece && ((turn === "w" && piece === piece.toUpperCase()) ||
+                    (turn === "b" && piece === piece.toLowerCase())) &&
+          movesFrom(square).length) {
+        selected = square;
+      } else {
+        selected = null;
+      }
+      render();
+    }
+    function squareFromEvent(event) {
+      const squareEl = event.target.closest("[data-square]");
+      return squareEl && squareEl.dataset.square;
+    }
+    function renderArrows() {
+      arrowSvg.replaceChildren();
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      const marker = document.createElementNS("http://www.w3.org/2000/svg", "marker");
+      marker.setAttribute("id", "arrowhead");
+      marker.setAttribute("markerWidth", "5");
+      marker.setAttribute("markerHeight", "5");
+      marker.setAttribute("refX", "4");
+      marker.setAttribute("refY", "2.5");
+      marker.setAttribute("orient", "auto");
+      const head = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      head.setAttribute("d", "M0,0 L5,2.5 L0,5 Z");
+      head.setAttribute("fill", "context-stroke");
+      marker.append(head); defs.append(marker); arrowSvg.append(defs);
+      for (const arrow of args.arrows || []) {
+        const from = orient(arrow.from);
+        const to = orient(arrow.to);
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", from.x + .5); line.setAttribute("y1", from.y + .5);
+        line.setAttribute("x2", to.x + .5); line.setAttribute("y2", to.y + .5);
+        line.setAttribute("stroke", arrow.color || "#81b64c");
+        line.setAttribute("stroke-width", ".13");
+        line.setAttribute("stroke-opacity", ".85");
+        line.setAttribute("marker-end", "url(#arrowhead)");
+        arrowSvg.append(line);
+      }
+    }
+    function render() {
+      const pieces = fenPieces(args.fen || "8/8/8/8/8/8/8/8 w - - 0 1");
+      const targets = selected ? movesFrom(selected).map(move => move.slice(2,4)) : [];
+      boardEl.querySelectorAll(".square").forEach(square => square.remove());
+      const orderedSquares = [];
+      for (let y=0; y<8; y++) for (let x=0; x<8; x++) {
+        const fileIndex = args.orientation === "black" ? 7-x : x;
+        const rank = args.orientation === "black" ? y+1 : 8-y;
+        orderedSquares.push(files[fileIndex] + rank);
+      }
+      const last = args.last_move || [];
+      for (const square of orderedSquares) {
+        const {file, rank} = squareCoords(square);
+        const piece = pieces[square];
+        const el = document.createElement("div");
+        el.className = "square " + ((file + rank) % 2 ? "dark" : "light");
+        el.dataset.square = square;
+        if (last.includes(square)) el.classList.add("last-move");
+        if ((args.highlighted_squares || []).includes(square)) el.classList.add("annotation");
+        if (square === selected) el.classList.add("selected");
+        if (targets.includes(square)) {
+          el.classList.add("target");
+          if (piece) el.classList.add("occupied");
+        }
+        if (piece) {
+          const glyph = document.createElement("span");
+          glyph.className = "piece " + (piece === piece.toUpperCase() ? "white-piece" : "black-piece");
+          glyph.textContent = symbols[piece];
+          glyph.draggable = true;
+          glyph.addEventListener("dragstart", event => {
+            dragFrom = square;
+            event.dataTransfer.setData("text/plain", square);
+            event.dataTransfer.effectAllowed = "move";
+            selected = square;
+            el.classList.add("selected");
+            for (const move of movesFrom(square)) {
+              const target = boardEl.querySelector(`[data-square="${move.slice(2,4)}"]`);
+              if (target) {
+                target.classList.add("target");
+                if (pieces[move.slice(2,4)]) target.classList.add("occupied");
+              }
+            }
+          });
+          el.append(glyph);
+        }
+        const showFile = args.orientation === "black" ? rank === 8 : rank === 1;
+        const showRank = args.orientation === "black" ? file === 7 : file === 0;
+        if (showFile || showRank) {
+          const coord = document.createElement("span");
+          coord.className = "coordinate";
+          coord.textContent = (showRank ? rank : "") + (showFile ? files[file] : "");
+          el.append(coord);
+        }
+        el.addEventListener("click", () => squareClick(square));
+        el.addEventListener("dragover", event => {
+          if (selected && movesFrom(selected).some(move => move.slice(2,4) === square)) {
+            event.preventDefault();
+          }
+        });
+        el.addEventListener("drop", event => {
+          event.preventDefault();
+          const from = dragFrom || event.dataTransfer.getData("text/plain");
+          dragFrom = null;
+          if (from) moveTo(from, square);
+        });
+        boardEl.insertBefore(el, arrowSvg);
+      }
+      renderArrows();
+      if (selected) {
+        statusEl.textContent = "Choose a highlighted destination square.";
+      } else if (statusEl.textContent === "Checking move…") {
+        statusEl.textContent = "Move submitted for Python-side validation.";
+      }
+      window.parent.postMessage({
+        isStreamlitMessage: true,
+        type: "streamlit:setFrameHeight",
+        height: Math.ceil(document.getElementById("wrap").getBoundingClientRect().height + 10)
+      }, "*");
+    }
+    function onRender(event) {
+      if (event.data.type !== "streamlit:render") return;
+      const nextArgs = event.data.args || {};
+      const positionChanged = args.fen !== nextArgs.fen;
+      args = nextArgs;
+      legalMoves = Array.isArray(args.legal_moves) ? args.legal_moves : [];
+      if (positionChanged) {
+        selected = null;
+        promotionEl.classList.remove("show");
+        statusEl.textContent = "Drag a piece or select it, then choose a highlighted square.";
+      }
+      render();
+    }
+    window.addEventListener("message", onRender);
+    window.parent.postMessage({
+      isStreamlitMessage: true,
+      type: "streamlit:componentReady",
+      apiVersion: 1
+    }, "*");
+  </script>
+</body>
+</html>
